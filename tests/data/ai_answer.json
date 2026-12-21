@@ -1,0 +1,31 @@
+﻿{
+  "candidates": [
+    {"id":"keyword_text_1","keep":false,"reason":"Give the opening question room."},
+    {"id":"keyword_text_2","keep":false,"reason":"The hook already carries this thought."},
+    {"id":"keyword_text_3","keep":false,"reason":"Emphasize the spoken word with the camera."},
+    {"id":"icon_pop_1","keep":false,"reason":"A generic action icon would repeat the captions."},
+    {"id":"icon_pop_2","keep":false,"reason":"Keep the emphasis on action."},
+    {"id":"keyword_text_4","keep":false,"reason":"The comment scene carries the context."},
+    {"id":"keyword_text_5","keep":false,"reason":"The comment scene carries the quote."},
+    {"id":"keyword_text_6","keep":false,"reason":"Give the speaker a beat."},
+    {"id":"keyword_text_7","keep":false,"reason":"Let the question run through the source cuts."},
+    {"id":"icon_pop_3","keep":false,"reason":"A generic icon would distract from the question."},
+    {"id":"keyword_text_8","keep":false,"reason":"Leave the aside with the speaker."},
+    {"id":"keyword_text_9","keep":false,"reason":"Use the mirror illustration for this instruction."},
+    {"id":"keyword_text_10","keep":false,"reason":"Hold the speaker through the payoff."},
+    {"id":"keyword_text_11","keep":false,"reason":"Leave the attribution in the speaker's delivery."},
+    {"id":"keyword_text_12","keep":false,"reason":"Give the aside room."}
+  ],
+  "shot_moods": [{"shot":0,"mood":"neutral"},{"shot":1,"mood":"neutral"},{"shot":2,"mood":"serious"}],
+  "events": [
+    {"id":"opening","kind":"overlay","candidate":"hook_title_1","anchor_word":8,"quote":{"first":8,"last":10},"reason":"Open with the tension."},
+    {"id":"action","kind":"camera","word":24,"intensity":"gentle","reason":"Emphasize the instruction on action."},
+    {"id":"comment","kind":"scene","template":"comment_mockup","window":{"first":28,"last":47},"quote":{"first":37,"last":43},"reason":"Show the quoted comment in generic UI."},
+    {"id":"question-angle-one","kind":"cut","shot":1,"preset":"cut","reason":"Continue the question across the cut."},
+    {"id":"question-angle-two","kind":"cut","shot":2,"preset":"cut","reason":"Continue the question across the cut."},
+    {"id":"mirror-entry","kind":"scene_transition","scene":"mirror","edge":"entry","preset":"wipe","reason":"Reveal the mirror illustration."},
+    {"id":"mirror-exit","kind":"scene_transition","scene":"mirror","edge":"exit","preset":"wipe","reason":"Return to the speaker for the payoff."},
+    {"id":"mirror","kind":"scene","template":"mirror_illustration","window":{"first":63,"last":74},"quote":{"first":63,"last":66},"reason":"Illustrate the physical instruction."},
+    {"id":"closing","kind":"overlay","candidate":"keyword_text_13","anchor_word":102,"quote":{"first":102,"last":104},"reason":"Highlight the closing contrast."}
+  ]
+}

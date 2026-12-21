@@ -1,0 +1,6 @@
+{
+  "name": "video-editor",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": { "hyperframes": "0.10.50" }
+}

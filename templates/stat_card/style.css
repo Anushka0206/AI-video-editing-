@@ -1,0 +1,29 @@
+/* stat_card: panel_bar | split_accent | ring | bold_line */
+.stat_card .in { display:flex; flex-direction:column; justify-content:center; align-items:center; }
+.stat_card .num { display:flex; align-items:baseline; white-space:pre; line-height:1.08; letter-spacing:-.02em; color:var(--accent); }
+.stat_card .num .q { font-size:.45em; letter-spacing:0; margin:0 .35em; }
+.stat_card .num .q:first-child { margin-left:0; }
+.stat_card .num .q:last-child { margin-right:0; }
+.stat_card .val { position:relative; }
+.stat_card .val .ghost { visibility:hidden; }
+.stat_card .val .live { position:absolute; right:0; top:0; }
+.stat_card .label { color:var(--text); line-height:1.3; text-align:center; }
+.stat_card .track { position:absolute; left:7%; right:7%; bottom:10%; height:4.5%; border-radius:99px; overflow:hidden; background:color-mix(in srgb,var(--text) 16%,transparent); }
+.stat_card .track .fill { width:100%; height:100%; border-radius:99px; background:var(--accent); transform-origin:0 50%; }
+.stat_card.panel_bar .in.hasbar { padding-bottom:3%; }
+
+.stat_card.split_accent .in { flex-direction:row; overflow:hidden; }
+.stat_card.split_accent .left { width:52%; height:100%; display:flex; align-items:center; justify-content:center; background:var(--accent); }
+.stat_card.split_accent .left .num { color:var(--on-accent); }
+.stat_card.split_accent .right { flex:1; padding:0 4%; }
+.stat_card.split_accent .label { text-align:left; }
+
+.stat_card.ring .in { flex-direction:row; justify-content:flex-start; gap:5%; padding:0 5%; }
+.stat_card.ring svg { height:70%; aspect-ratio:1; flex:none; transform:rotate(-90deg); }
+.stat_card.ring circle { fill:none; stroke-width:13; }
+.stat_card.ring .bg { stroke:color-mix(in srgb,var(--text) 16%,transparent); }
+.stat_card.ring .fg { stroke:var(--accent); stroke-linecap:round; }
+.stat_card.ring .label { text-align:left; }
+
+.stat_card.bold_line .num { color:var(--glow); }
+.stat_card.bold_line .label { margin-top:1%; padding:.12em .7em; border-radius:99px; background:var(--bg2); }

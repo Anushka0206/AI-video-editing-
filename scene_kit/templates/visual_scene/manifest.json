@@ -1,0 +1,21 @@
+{
+  "name": "visual_scene",
+  "use_for": "A full-screen cutaway with one large animated picture or a rolling number, and the words below it. Use where the talk names something concrete: a number, a place, a thing. Needs an entry in visuals whose word lies in this scene.",
+  "fullscreen": true,
+  "seconds": [
+    1.3,
+    5.5
+  ],
+  "band": [
+    1120,
+    1560
+  ],
+  "styles": [
+    "big",
+    "serif",
+    "pill"
+  ],
+  "needs": [
+    "visual"
+  ]
+}

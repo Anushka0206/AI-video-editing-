@@ -1,0 +1,15 @@
+.env
+.env.*
+.venv/
+node_modules/
+output/
+models/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# videos, transcripts and archives stay on this computer
+samples/*.mp4
+samples/*.words.json
+reference/
+*.zip

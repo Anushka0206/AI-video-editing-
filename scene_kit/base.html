@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="hi" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/lottie_light.min.js"></script>
+<style>
+@font-face{font-family:KitSans;font-weight:100 900;font-display:block;src:url("assets/fonts/{{SANS}}") format("truetype")}
+@font-face{font-family:KitSans;font-weight:100 900;font-display:block;src:url("assets/fonts/{{HINDI}}") format("truetype");unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+A8E0-A8FF}
+@font-face{font-family:KitSerif;font-style:italic;font-display:block;src:url("assets/fonts/{{HINDI}}") format("truetype");unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+A8E0-A8FF}
+@font-face{font-family:KitSerif;font-style:italic;font-display:block;src:url("assets/fonts/{{SERIF}}") format("truetype")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body,#root{width:1080px;height:1920px;overflow:hidden;background:transparent}
+#root{position:relative;font-family:KitSans}
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.type{position:absolute;left:0;width:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;text-align:center}
+.line{display:flex;justify-content:center;gap:.24em;white-space:nowrap}
+.line span{display:inline-block}
+.small{font:600 66px/1.2 KitSans;letter-spacing:-.03em}
+.big{font:800 158px/1 KitSans;letter-spacing:-.055em}
+.serif{font:italic 400 184px/.92 KitSerif;letter-spacing:-.035em;padding-bottom:.08em}
+.small+.big,.small+.serif{margin-top:14px}
+.big+.small,.serif+.small{margin-top:20px}
+.accent{color:var(--accent)}
+.pill{font:italic 400 166px/1 KitSerif;letter-spacing:-.03em;margin-top:26px;padding:4px 58px 30px;border-radius:140px;background:var(--accent);color:var(--ink)}
+.flood{position:absolute;left:390px;top:850px;width:300px;height:300px;border-radius:50%;background:var(--accent);visibility:hidden;z-index:90}
+{{CSS}}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{DURATION}}" data-fps="{{FPS}}" data-width="1080" data-height="1920"></div>
+<script>
+(function () {
+  const P = {{DATA}}, B = P.brand, T = {}, root = document.getElementById("root"), tl = gsap.timeline({ paused: true });
+  ["accent", "ink", "paper"].forEach(k => root.style.setProperty("--" + k, B[k]));
+  function el(cls, parent, text, tag) {
+    const e = document.createElement(tag || "div");
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+  // One block of spoken words. Small words are ghosted and light up; hero words snap out of a blur on their own time.
+  function type(parent, g, band) {
+    const box = el("type", parent);
+    box.style.top = band[0] + "px"; box.style.height = band[1] - band[0] + "px";
+    tl.set(box, { opacity: 1 }, g.in);
+    g.lines.forEach(l => {
+      const line = el("line " + l.style + (l.accent ? " accent" : ""), box), pill = l.style === "pill";
+      line.style.fontSize = l.px + "px";
+      if (pill) tl.fromTo(line, { scale: .5, opacity: 0, filter: "blur(18px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: .38, ease: "back.out(1.5)" }, l.words[0].start - .06);
+      l.words.forEach(w => {
+        const e = el("", line, w.text, "span");
+        if (l.style === "small") tl.fromTo(e, { opacity: .42 }, { opacity: 1, duration: .1, ease: "none" }, w.start);
+        else if (!pill) tl.fromTo(e, { opacity: 0, scale: 1.18, filter: "blur(22px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: .26, ease: "power4.out" }, Math.max(g.in, w.start - .05));
+      });
+    });
+    if (!g.hold) tl.to(box, { opacity: 0, filter: "blur(12px)", duration: .14, ease: "power2.in" }, g.out - .14);
+    return box;
+  }
+  // An icon that draws itself, or a number that rolls, exactly on its word.
+  function visual(box, s) {
+    const v = s.visual, w = el("visual " + v.place + (v.lottie ? " emoji" : ""), box), dur = v.out - v.at;
+    w.style.cssText = `left:${v.x - v.size / 2}px;top:${v.y - v.size / 2}px;width:${v.size}px;height:${v.size}px`;
+    const disc = el("disc", w), on = v.place === "large" ? s.start + .04 : v.at;
+    tl.fromTo(disc, { scale: 0, rotation: -14 }, { scale: 1, rotation: v.place === "badge" ? -5 : 0, duration: .42, ease: "back.out(1.6)" }, on);
+    if (v.digits) {
+      const n = el("number", w);
+      n.style.fontSize = v.px + "px"; n.style.marginTop = -v.px / 2 + "px";
+      tl.fromTo(n, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .22, ease: "power3.out" }, v.at);
+      [...v.digits].forEach((c, i) => {
+        if (c < "0" || c > "9") return el("", n, c, "span");
+        const strip = el("", el("slot", n)), count = 11 + +c;
+        for (let k = 0; k < count; k++) el("", strip, String(k % 10), "span");
+        tl.fromTo(strip, { yPercent: 0 }, { yPercent: -100 * (count - 1) / count, duration: Math.min(.75, dur * .6) + i * .08, ease: "power3.out" }, v.at);
+      });
+    } else if (v.lottie) {
+      // an animated emoji, moved frame by frame by the timeline so every render is identical
+      const art = el("art", w), data = v.lottie, frames = Math.max(1, data.op - data.ip), at = { t: 0 };
+      const anim = window.lottie.loadAnimation({ container: art, renderer: "svg", loop: false, autoplay: false, animationData: data });
+      tl.fromTo(art, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .4, ease: "back.out(2)" }, v.at);
+      tl.fromTo(at, { t: 0 }, { t: dur, duration: dur, ease: "none", onUpdate: () => anim.goToAndStop(Math.floor(at.t * data.fr) % frames, true) }, v.at);
+      anim.goToAndStop(0, true);
+    } else {
+      const art = el("art", w), NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", v.place === "large" ? "1.5" : "2"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+      art.appendChild(svg);
+      v.paths.forEach((d, i) => {
+        const p = document.createElementNS(NS, "path"), t = v.at + .06 + i * .05;
+        p.setAttribute("d", d); p.setAttribute("pathLength", "1"); p.setAttribute("stroke-dasharray", "1 1");
+        svg.appendChild(p);
+        tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: .02 }, t);
+        tl.fromTo(p, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .36, ease: "power2.out" }, t);
+      });
+      const t = v.at + .4, rest = Math.max(.3, dur - .4), beats = n => Math.max(1, 2 * Math.floor(rest / n / 2) + 1);
+      ({
+        spin: () => tl.fromTo(art, { rotation: 0 }, { rotation: 70 * rest, duration: rest, ease: "sine.inOut" }, t),
+        swing: () => tl.fromTo(art, { rotation: -9 }, { rotation: 9, duration: .42, ease: "sine.inOut", yoyo: true, repeat: beats(.42) }, v.at),
+        shake: () => tl.fromTo(art, { x: 0, rotation: 0 }, { x: v.size * .035, rotation: 5, duration: .07, ease: "sine.inOut", yoyo: true, repeat: 7 }, t),
+        pulse: () => tl.fromTo(art, { scale: 1 }, { scale: 1.16, duration: .3, ease: "sine.inOut", yoyo: true, repeat: beats(.3) }, t),
+        rise: () => tl.fromTo(art, { y: v.size * .14 }, { y: -v.size * .04, duration: Math.min(1.2, dur), ease: "power3.out" }, v.at),
+        slide: () => tl.fromTo(art, { x: -v.size * .22 }, { x: v.size * .05, duration: Math.min(1.4, dur), ease: "power2.out" }, v.at),
+        flip: () => tl.fromTo(art, { rotationY: 0 }, { rotationY: 360, duration: .8, ease: "power2.inOut" }, t),
+        pop: () => tl.fromTo(art, { scale: .55 }, { scale: 1, duration: .5, ease: "back.out(2.6)" }, v.at)
+      })[v.motion]();
+    }
+    if (!s.fullscreen && !s.exit) tl.to(w, { opacity: 0, scale: .8, duration: .14, ease: "power2.in" }, v.out - .14);
+  }
+{{JS}}
+  const EXIT = {
+    // an accent disc grows out of the speaker and becomes the next scene's ground
+    circle(box, s) {
+      const d = el("flood", root);
+      tl.set(d, { visibility: "visible" }, s.end - .34);
+      tl.fromTo(d, { scale: 0 }, { scale: 8.2, duration: .34, ease: "power3.in" }, s.end - .34);
+      tl.set(d, { visibility: "hidden" }, s.end + .02);
+    },
+    // the camera flies through the pill
+    zoom_through(box, s) {
+      const last = [...box.querySelectorAll(".type")].pop(), pill = last.querySelector(".pill");
+      const r = pill.offsetTop + pill.offsetHeight / 2;
+      tl.set(last, { transformOrigin: `540px ${r}px` }, 0);
+      tl.fromTo(last, { scale: 1 }, { scale: 11, duration: .36, ease: "power3.in" }, s.end - .36);
+      tl.to(pill.children, { opacity: 0, duration: .14, ease: "none" }, s.end - .16);
+    },
+    slide_up(box, s) { tl.fromTo(box, { y: 0 }, { y: -1960, duration: .3, ease: "power3.in" }, s.end - .26); }
+  };
+  P.scenes.forEach((s, i) => {
+    const box = el("scene " + s.type, root), tail = s.exit === "slide_up" ? .05 : 0;
+    box.style.zIndex = s.exit === "slide_up" ? 50 : 10 + i;
+    tl.set(box, { visibility: "visible" }, s.start);
+    if (s.type !== "outro") T[s.type](box, s);
+    if (s.visual) visual(box, s);
+    if (s.exit) EXIT[s.exit](box, s);
+    if (s.end < P.duration - .01) tl.set(box, { visibility: "hidden" }, s.end + tail);
+  });
+  window.lottie = undefined; // GSAP drives Lottie here, so hide it from HyperFrames' own Lottie adapter
+  tl.set({}, {}, P.duration);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.main = tl;
+  tl.seek(0);
+})();
+</script>
+</body>
+</html>

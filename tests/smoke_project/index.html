@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="hi" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/lottie_light.min.js"></script>
+<style>
+@font-face { font-family:"Poppins"; font-weight:700; font-display:block; src:url("assets/fonts/poppins-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family:"Mukta"; font-weight:600; font-display:block; src:url("assets/fonts/mukta-devanagari-600-normal.woff2") format("woff2"); unicode-range:U+0900-097F,U+200C-200D,U+20B9; }
+@font-face { font-family:"Mukta"; font-weight:600; font-display:block; src:url("assets/fonts/mukta-latin-600-normal.woff2") format("woff2"); unicode-range:U+0000-00FF; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body, #root { width:1080px; height:1920px; overflow:hidden; background:transparent; }
+#root { position:relative; }
+#card { position:absolute; left:100px; top:1170px; width:880px; height:220px; }
+#panel { width:100%; height:100%; border-radius:24px; background:#16255a; color:#fff; display:flex; align-items:center; gap:36px; padding:0 48px; opacity:0; }
+#dot { width:130px; height:130px; flex:none; }
+#num { font:700 88px/1.1 "Poppins",sans-serif; color:#ffc107; }
+#sub { font:600 42px/1.3 "Mukta","Poppins",sans-serif; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-fps="30" data-width="1080" data-height="1920">
+  <div id="card" class="clip" data-start="0" data-duration="6" data-track-index="0">
+    <div id="panel">
+      <div id="dot"></div>
+      <div><div id="num">70%</div><div id="sub">लोग video पूरा नहीं देखते</div></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  // Smallest useful Lottie: a circle that grows over 60 frames.
+  const still = v => ({ a: 0, k: v });
+  const data = { v: "5.7.0", fr: 30, ip: 0, op: 180, w: 130, h: 130, assets: [], layers: [{
+    ty: 4, ind: 1, ip: 0, op: 180, st: 0, sr: 1,
+    ks: { o: still(100), r: still(0), p: still([65, 65, 0]), a: still([0, 0, 0]),
+          s: { a: 1, k: [{ t: 0, s: [0, 0, 100], i: { x: [.6], y: [1] }, o: { x: [.4], y: [0] } }, { t: 60, s: [100, 100, 100] }] } },
+    shapes: [{ ty: "gr", it: [
+      { ty: "el", p: still([0, 0]), s: still([120, 120]) },
+      { ty: "fl", c: still([1, .757, .027, 1]), o: still(100), r: 1 },
+      { ty: "tr", p: still([0, 0]), a: still([0, 0]), s: still([100, 100]), r: still(0), o: still(100) } ] }] }] };
+  const anim = lottie.loadAnimation({ container: document.getElementById("dot"), renderer: "svg", loop: false, autoplay: false, animationData: data });
+  anim.goToAndStop(0, true);
+  const head = { f: 0 };
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#panel", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power4.out" }, 0.5);
+  tl.to(head, { f: 60, duration: 2, ease: "none", onUpdate: () => anim.goToAndStop(head.f, true) }, 0.5);
+  tl.to("#panel", { y: -18, opacity: 0, duration: 0.4, ease: "power2.in" }, 5.4);
+  tl.set({}, {}, 6);
+  window.lottie = undefined; // GSAP drives Lottie here, so hide it from HyperFrames' own Lottie adapter
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body>
+</html>

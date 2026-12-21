@@ -1,0 +1,14 @@
+.phone_comments .phone{position:absolute;left:290px;top:330px;width:500px;height:850px;border:5px solid var(--ink);border-radius:70px;background:#fff;overflow:hidden}
+.phone_comments .notch{position:absolute;left:50%;top:22px;width:130px;height:30px;margin-left:-65px;border-radius:20px;background:var(--ink)}
+.phone_comments .row{position:absolute;left:30px;width:430px;height:140px;border:3px solid #dedbd2;border-radius:30px}
+.phone_comments .row i,.card i{position:absolute;border-radius:50%;background:#d3d0c6}
+.phone_comments .row i{left:22px;top:34px;width:68px;height:68px}
+.phone_comments .row b{position:absolute;left:112px;height:18px;border-radius:9px;background:#d3d0c6}
+.phone_comments .row b.name{top:36px;width:130px;background:#8f8d85}
+.phone_comments .card{position:absolute;left:120px;top:590px;width:840px;padding:52px 56px 56px;border-radius:56px;background:var(--accent);color:var(--ink);box-shadow:0 50px 90px -30px rgba(30,32,10,.45)}
+.phone_comments .card .head{display:flex;align-items:center;gap:22px;margin-bottom:30px}
+.phone_comments .card .head svg{width:76px;height:76px}
+.phone_comments .card .head b{height:20px;width:200px;border-radius:10px;background:var(--ink);opacity:.75}
+.phone_comments .card .text{font:700 82px/1.08 KitSans;letter-spacing:-.035em}
+.phone_comments .card .text span{display:inline-block;margin-right:.24em}
+.phone_comments .type,.phone_comments .accent{color:var(--ink)}

@@ -1,0 +1,72 @@
+{
+  "name": "fun",
+  "fonts": {
+    "latin": "Poppins",
+    "latin_weight": 800,
+    "devanagari": "Mukta",
+    "devanagari_weight": 800
+  },
+  "icon_source": "noto",
+  "speed": 1.1,
+  "colour_sets": {
+    "grape_lemon": {
+      "bg1": "#5a2bd6",
+      "bg2": "#34138f",
+      "accent": "#ffe14d",
+      "text": "#ffffff",
+      "on_accent": "#2a0f78"
+    },
+    "coral_cream": {
+      "bg1": "#c93a33",
+      "bg2": "#a3221b",
+      "accent": "#fff0c9",
+      "text": "#ffffff",
+      "on_accent": "#8c1a15"
+    },
+    "teal_pink": {
+      "bg1": "#0b6b74",
+      "bg2": "#06444a",
+      "accent": "#ff9ecb",
+      "text": "#ffffff",
+      "on_accent": "#06343a"
+    }
+  },
+  "templates": {
+    "stat_card": [
+      "split_accent",
+      "bold_line",
+      "ring"
+    ],
+    "hook_title": [
+      "kinetic_typography"
+    ],
+    "list_card": [
+      "badge",
+      "outline"
+    ],
+    "icon_pop": [
+      "icon_card"
+    ],
+    "captions": [
+      "pop",
+      "box"
+    ],
+    "transition": [
+      "zoom_punch",
+      "flash",
+      "whip_blur"
+    ],
+    "keyword_text": [
+      "kinetic_typography"
+    ]
+  },
+  "animations": [
+    "bouncy",
+    "snappy"
+  ],
+  "layouts": [
+    "center",
+    "left",
+    "right"
+  ]
+}

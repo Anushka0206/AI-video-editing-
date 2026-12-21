@@ -1,0 +1,72 @@
+{
+  "name": "finance",
+  "fonts": {
+    "latin": "Poppins",
+    "latin_weight": 700,
+    "devanagari": "Mukta",
+    "devanagari_weight": 700
+  },
+  "icon_source": "noto",
+  "speed": 1.0,
+  "colour_sets": {
+    "navy_gold": {
+      "bg1": "#1b2c66",
+      "bg2": "#0a1332",
+      "accent": "#ffc53d",
+      "text": "#ffffff",
+      "on_accent": "#0a1332"
+    },
+    "forest_mint": {
+      "bg1": "#12463a",
+      "bg2": "#06201a",
+      "accent": "#5ef0b0",
+      "text": "#ffffff",
+      "on_accent": "#06201a"
+    },
+    "ink_sky": {
+      "bg1": "#20262f",
+      "bg2": "#0c0f14",
+      "accent": "#62c4ff",
+      "text": "#ffffff",
+      "on_accent": "#0c0f14"
+    }
+  },
+  "templates": {
+    "stat_card": [
+      "panel_bar",
+      "split_accent",
+      "ring",
+      "bold_line"
+    ],
+    "hook_title": [
+      "kinetic_typography"
+    ],
+    "list_card": [
+      "badge",
+      "outline"
+    ],
+    "icon_pop": [
+      "icon_card"
+    ],
+    "captions": [
+      "clean",
+      "box"
+    ],
+    "transition": [
+      "zoom_punch",
+      "whip_blur"
+    ],
+    "keyword_text": [
+      "kinetic_typography"
+    ]
+  },
+  "animations": [
+    "snappy",
+    "smooth",
+    "wipe"
+  ],
+  "layouts": [
+    "center",
+    "left"
+  ]
+}

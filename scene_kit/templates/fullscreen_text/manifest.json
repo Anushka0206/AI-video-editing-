@@ -1,0 +1,18 @@
+{
+  "name": "fullscreen_text",
+  "use_for": "A bright full-screen type scene replaces the speaker. Use for the strongest instruction, rule or conclusion. Use a pill for the one payoff word.",
+  "fullscreen": true,
+  "seconds": [
+    1.4,
+    5.5
+  ],
+  "band": [
+    480,
+    1340
+  ],
+  "styles": [
+    "big",
+    "serif",
+    "pill"
+  ]
+}

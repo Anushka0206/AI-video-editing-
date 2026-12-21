@@ -1,0 +1,17 @@
+{
+  "name": "speaker_title",
+  "use_for": "The speaker stays on screen with big words under the face. Use for the hook, personal or emotional lines, jokes and reactions. Most common scene.",
+  "fullscreen": false,
+  "seconds": [
+    1.1,
+    6
+  ],
+  "band": [
+    985,
+    1425
+  ],
+  "styles": [
+    "big",
+    "serif"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "enabled": true,
+  "provider": "openrouter",
+  "providers": {
+    "openrouter": {
+      "url": "https://openrouter.ai/api/v1/chat/completions",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      }
+    },
+    "deepseek": {
+      "url": "https://api.deepseek.com/chat/completions",
+      "model": "deepseek-flash",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "extra_body": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    }
+  },
+  "temperature": 0.3,
+  "max_tokens": 4000,
+  "timeout_s": 60,
+  "attempts": 2,
+  "send_key_frames": false,
+  "max_key_frames": 6
+}

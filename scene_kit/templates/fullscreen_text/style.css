@@ -1,0 +1,3 @@
+.fullscreen_text .ground,.phone_comments .ground{position:absolute;inset:0;background:var(--paper)}
+.blob{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 34%,transparent 70%)}
+.fullscreen_text .type,.fullscreen_text .accent{color:var(--ink)}

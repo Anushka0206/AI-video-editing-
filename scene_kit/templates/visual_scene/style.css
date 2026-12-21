@@ -1,0 +1,13 @@
+.visual_scene .ground{position:absolute;inset:0;background:var(--paper)}
+.visual_scene .type,.visual_scene .accent{color:var(--ink)}
+.visual{position:absolute;color:var(--ink)}
+.visual .disc{position:absolute;inset:0;border-radius:50%;background:var(--accent)}
+.visual.badge .disc{border-radius:28%;box-shadow:0 24px 50px -18px rgba(0,0,0,.6)}
+.visual .art{position:absolute;inset:21%}
+.visual svg{display:block;width:100%;height:100%;overflow:visible}
+.visual .number{position:absolute;left:50%;top:50%;width:1000px;margin-left:-500px;display:flex;justify-content:center;font:800 100px/1 KitSans;font-variant-numeric:tabular-nums;letter-spacing:0}
+.visual .number .slot{height:1em;overflow:hidden;margin:0 -.03em;padding:0 .02em}
+.visual .number .slot div{display:block}
+.visual .number .slot span,.visual .number>span{display:block;height:1em;line-height:1em}
+.visual.emoji .disc{background:#fff;box-shadow:0 24px 50px -18px rgba(0,0,0,.45)}
+.visual.emoji .art{inset:13%}

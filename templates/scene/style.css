@@ -1,0 +1,92 @@
+.scene-host { position: absolute; overflow: hidden; }
+.scene-paint, .scene-art { position: absolute; inset: 0; overflow: hidden; }
+.scene-copy {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--text);
+  line-height: 1.12;
+}
+.scene-row { display: flex; flex: none; gap: .27em; white-space: nowrap; }
+.scene-word { display: inline-block; opacity: 0; }
+
+.comment_mockup {
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  border-radius: 25px;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.comment_mockup .scene-art::after {
+  content: "";
+  position: absolute;
+  inset: 14% auto 14% 12%;
+  width: 1px;
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.comment-symbol {
+  position: absolute;
+  top: 18%;
+  left: 3%;
+  width: 6.7%;
+  height: 23%;
+  border-radius: 30%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9%;
+}
+.comment-symbol::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  top: 83%;
+  width: 15%;
+  aspect-ratio: 1;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+.comment-dot { width: 10%; aspect-ratio: 1; border-radius: 50%; background: var(--on-accent); }
+
+.mirror_illustration {
+  background: radial-gradient(ellipse at 50% 30%, var(--bg1) 6%, var(--bg2) 70%);
+}
+.mirror_illustration .scene-row { justify-content: center; }
+.mirror_illustration .scene-row:last-child .scene-word:last-child { color: var(--glow); }
+.mirror-horizon {
+  position: absolute;
+  inset: 15% 11% auto;
+  height: 30%;
+  border-block: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  background: repeating-linear-gradient(90deg, transparent 0 9.9%, #ffffff0c 10%, transparent 10.2%);
+  mask-image: radial-gradient(ellipse, black 40%, transparent 76%);
+}
+.mirror-frame {
+  position: absolute;
+  inset: 14% 28% 54%;
+  border-radius: 50% 50% 14% 14% / 32% 32% 11% 11%;
+  padding: 1.1%;
+  background: linear-gradient(145deg, var(--accent), var(--bg1) 58%, var(--accent));
+  box-shadow: 0 24px 80px #0006, 0 0 36px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.mirror-glass {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 45% 27%, color-mix(in srgb, var(--accent) 32%, var(--bg1)), var(--bg2) 95%);
+}
+.mirror-head, .mirror-shoulders {
+  position: absolute;
+  background: color-mix(in srgb, var(--accent) 34%, var(--bg2));
+  box-shadow: inset 1px 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.mirror-head { inset: 31% 36% 39%; border-radius: 50% 50% 44% 44%; }
+.mirror-shoulders { inset: 61% 17% -3%; border-radius: 48% 48% 0 0; }
+.mirror-sheen {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 34%, #fff5 47%, #ffffff0c 62%, transparent 64%);
+}

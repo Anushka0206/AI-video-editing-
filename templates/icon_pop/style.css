@@ -1,0 +1,3 @@
+.icon_pop .in{display:flex;align-items:center;padding:0 30px;gap:30px;color:var(--text);overflow:hidden}
+.icon_pop .art{width:142px;height:142px;flex:none}
+.icon_pop .row{transform-origin:left center;line-height:1.06;letter-spacing:-.025em}

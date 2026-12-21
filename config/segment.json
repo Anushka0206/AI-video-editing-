@@ -1,0 +1,51 @@
+{
+  "model": "birefnet",
+  "order": [
+    "birefnet",
+    "modnet",
+    "mediapipe"
+  ],
+  "padding_s": 0.3,
+  "work_scale": 0.65,
+  "threshold": 0.18,
+  "small_fraction": 0.00045,
+  "feather_px": 0.85,
+  "temporal": 0.42,
+  "motion_scale": 12,
+  "alpha_delta": 0.18,
+  "model_selection": 0,
+  "threads": 4,
+  "birefnet": {
+    "path": "models/birefnet.onnx",
+    "url": "https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/resolve/main/onnx/model.onnx",
+    "sha256": "5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333",
+    "size": 1024,
+    "arena": false,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "modnet": {
+    "path": "models/modnet_photographic_portrait_matting.onnx",
+    "size": 512,
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "url": "https://drive.usercontent.google.com/download?id=1cgycTQlYXpTh26gB9FTnthE7AvruV8hd&export=download&confirm=t",
+    "sha256": "07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9"
+  }
+}

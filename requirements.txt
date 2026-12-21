@@ -1,0 +1,14 @@
+# mediapipe 0.10.21 needs numpy<2 and brings its own OpenCV (opencv-contrib-python)
+mediapipe==0.10.21
+numpy<2
+scenedetect==0.7.4
+pydantic>=2
+pytest>=8
+pytest-xdist>=3
+
+onnxruntime>=1.20,<2
+Pillow>=10
+opencv-contrib-python>=4.10,<4.12
+jax<0.5
+jaxlib<0.5
+faster-whisper>=1.1,<2

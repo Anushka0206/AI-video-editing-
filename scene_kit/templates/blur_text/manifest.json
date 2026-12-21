@@ -1,0 +1,17 @@
+{
+  "name": "blur_text",
+  "use_for": "The speaker goes out of focus behind large centred words. The first word of this scene is the moment the blur starts. Use for a question, a turning point or a line the viewer must read.",
+  "fullscreen": false,
+  "seconds": [
+    1.1,
+    5
+  ],
+  "band": [
+    480,
+    1340
+  ],
+  "styles": [
+    "big",
+    "serif"
+  ]
+}

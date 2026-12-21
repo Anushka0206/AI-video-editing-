@@ -1,0 +1,20 @@
+{
+  "name": "phone_comments",
+  "use_for": "A phone receives comments and one quoted comment pops out. Use only when the speaker quotes what other people write, comment, message or ask. Needs quote: the exact quoted words, at the end of the scene.",
+  "fullscreen": true,
+  "seconds": [
+    2.2,
+    7
+  ],
+  "band": [
+    1225,
+    1535
+  ],
+  "styles": [
+    "big",
+    "serif"
+  ],
+  "needs": [
+    "quote"
+  ]
+}

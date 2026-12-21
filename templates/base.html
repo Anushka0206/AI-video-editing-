@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="hi" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width={{W}}, height={{H}}" />
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/lottie_light.min.js"></script>
+<style>
+{{FONTS}}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body, #root { width:{{W}}px; height:{{H}}px; overflow:hidden; background:transparent; }
+#root { position:relative; font-family:"Title",sans-serif; font-weight:700; }
+.item { position:absolute; opacity:0; visibility:hidden; }
+.in { position:absolute; inset:0; }
+.panel { background:linear-gradient(160deg,var(--bg1),var(--bg2)); border-radius:calc(28px*var(--k)); box-shadow:0 14px 30px -14px rgba(0,0,0,.45), inset 0 0 0 1.5px color-mix(in srgb,var(--text) 10%,transparent); }
+.row { white-space:nowrap; }
+/* text that sits directly on the video */
+.onvideo { -webkit-text-stroke:.16em rgba(8,8,10,.82); paint-order:stroke fill; filter:drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+{{CSS}}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{DURATION}}" data-fps="{{FPS}}" data-width="{{W}}" data-height="{{H}}">{{SCENE_HOSTS}}</div>
+<script>
+(function () {
+  const P = {{DATA}};
+  const S = P.style, C = S.colours, T = {}, root = document.getElementById("root");
+  const tl = gsap.timeline({ paused: true });
+  const mix = (a, b, p) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - p) + parseInt(b.substr(i, 2), 16) * p).toString(16).padStart(2, "0")).join("");
+  const light = c => (parseInt(c.substr(1, 2), 16) * .299 + parseInt(c.substr(3, 2), 16) * .587 + parseInt(c.substr(5, 2), 16) * .114) / 255;
+  for (const k in C) root.style.setProperty("--" + k.replace("_", "-"), C[k]);
+  // accent for text without a panel: always light enough to read on video
+  root.style.setProperty("--glow", light(C.accent) < .55 ? mix(C.accent, "#ffffff", .6) : C.accent);
+
+  function el(cls, parent, text) {
+    const e = document.createElement("div");
+    e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+
+  // Motion presets. A new preset is one more line.
+  const MOTION = {
+    snappy: { d: .38, ease: "power4.out", from: { y: 26, scale: .97 }, out: "power2.in" },
+    bouncy: { d: .55, ease: "back.out(1.5)", from: { y: 18, scale: .84 }, out: "back.in(1.2)" },
+    smooth: { d: .65, ease: "power3.out", from: { y: 16, scale: 1 }, out: "power2.inOut" },
+    wipe:   { d: .55, ease: "power3.inOut", clip: true, out: "power2.inOut" }
+  };
+
+  function enterExit(node, it, t) {
+    const m = t.m, dir = it.position === "upper" ? -1 : 1, side = { left: "0%", center: "50%", right: "100%" }[S.layout];
+    gsap.set(node, { transformOrigin: side + " 50%" });
+    if (m.clip) {
+      tl.fromTo(node, { clipPath: "inset(-20% 100% -20% 0%)" }, { clipPath: "inset(-20% 0% -20% 0%)", duration: m.d / S.speed, ease: m.ease }, t.a);
+      tl.to(node, { clipPath: "inset(-20% 0% -20% 100%)", duration: t.out, ease: m.out }, t.b - t.out);
+    } else {
+      tl.fromTo(node, { y: m.from.y * dir, scale: m.from.scale, opacity: 0 }, { y: 0, scale: 1, duration: m.d / S.speed, ease: m.ease }, t.a);
+      tl.to(node, { opacity: 1, duration: Math.min(.2, m.d / 2), ease: "none" }, t.a);
+      tl.to(node, { y: -12 * dir, opacity: 0, duration: t.out, ease: "power2.in" }, t.b - t.out);
+    }
+  }
+
+  // Tween a number through a setter, so it is also correct when the renderer jumps to a frame.
+  function drive(from, to, at, duration, ease, render) {
+    let v = from;
+    const o = { get v() { return v; }, set v(x) { v = x; render(x); } };
+    render(from);
+    tl.fromTo(o, { v: from }, { v: to, duration, ease, lazy: false, immediateRender: false }, at);
+  }
+
+{{JS}}
+
+  P.items.forEach((it, n) => {
+    const [x0, y0, x1, y1] = it.box, box = el("item " + it.kind + " " + it.template, root);
+    box.id = it.id;
+    box.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;z-index:${n + 1}`;
+    box.style.setProperty("--k", it.scale);
+    const t = { a: it.start, b: it.end, out: .28 / S.speed, m: MOTION[it.animation], w: x1 - x0, h: y1 - y0 };
+    t.ready = t.a + t.m.d / S.speed * .55; // when inner details start to move
+    tl.set(box, { autoAlpha: 1 }, t.a);
+    const inner = el("in", box);
+    T[it.kind](inner, it, t);
+    enterExit(inner, it, t);
+    tl.fromTo(box,{scale:1},{scale:1.018,duration:t.b-t.a,ease:"sine.inOut"},t.a);
+    tl.set(box, { autoAlpha: 0 }, t.b);
+  });
+  if (T.scenes) T.scenes();
+  T.captions();
+
+  window.lottie = undefined; // GSAP drives Lottie here, so hide it from HyperFrames' own Lottie adapter
+  tl.set({}, {}, P.duration);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+})();
+</script>
+</body>
+</html>

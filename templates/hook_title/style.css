@@ -1,0 +1,5 @@
+.hook_title .in,.keyword_text .in{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:white;letter-spacing:-.035em;text-shadow:0 .03em .08em #0008}
+.glyph{display:inline-block}
+.glyph+.glyph{margin-left:.24em}
+.kinetic_typography .row{-webkit-text-stroke:.07em #13151e;paint-order:stroke fill}
+.background_typography .row{font-weight:800}

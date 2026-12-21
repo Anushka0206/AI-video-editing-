@@ -1,0 +1,67 @@
+{
+  "name": "premium",
+  "fonts": {
+    "latin": "Poppins",
+    "latin_weight": 600,
+    "devanagari": "Mukta",
+    "devanagari_weight": 600
+  },
+  "icon_source": "none",
+  "speed": 0.85,
+  "colour_sets": {
+    "black_champagne": {
+      "bg1": "#1d1a17",
+      "bg2": "#0d0b0a",
+      "accent": "#e6cfa3",
+      "text": "#fbf7ef",
+      "on_accent": "#1d1a17"
+    },
+    "ivory_ink": {
+      "bg1": "#f7f3ea",
+      "bg2": "#ebe4d5",
+      "accent": "#7a4f2a",
+      "text": "#1c1a17",
+      "on_accent": "#ffffff"
+    },
+    "wine_rose": {
+      "bg1": "#3c0f1e",
+      "bg2": "#20070f",
+      "accent": "#f0b9b4",
+      "text": "#fff6f4",
+      "on_accent": "#2b0a15"
+    }
+  },
+  "templates": {
+    "stat_card": [
+      "panel_bar",
+      "split_accent"
+    ],
+    "hook_title": [
+      "kinetic_typography"
+    ],
+    "list_card": [
+      "outline",
+      "badge"
+    ],
+    "icon_pop": [
+      "icon_card"
+    ],
+    "captions": [
+      "clean"
+    ],
+    "transition": [
+      "zoom_punch"
+    ],
+    "keyword_text": [
+      "kinetic_typography"
+    ]
+  },
+  "animations": [
+    "smooth",
+    "wipe"
+  ],
+  "layouts": [
+    "center",
+    "left"
+  ]
+}

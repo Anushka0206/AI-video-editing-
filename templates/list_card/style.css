@@ -1,0 +1,6 @@
+/* list_card: badge | outline */
+.list_card .in { display:flex; align-items:center; gap:5%; padding:0 5%; color:var(--text); line-height:1.25; }
+.list_card .mark { flex:none; height:62%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; line-height:1; }
+.list_card.badge .mark { border-radius:26%; background:var(--accent); color:var(--on-accent); }
+.list_card.outline .in { background:var(--bg2); border-radius:calc(28px*var(--k)); border:calc(4px*var(--k)) solid var(--accent); }
+.list_card.outline .mark { border-radius:50%; border:calc(5px*var(--k)) solid var(--accent); color:var(--accent); }

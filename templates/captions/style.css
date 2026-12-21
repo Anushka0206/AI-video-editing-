@@ -1,0 +1,7 @@
+/* captions: clean | pop | box */
+#captions { position:absolute; z-index:50; }
+#captions .group { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.14; color:#fff; opacity:0; visibility:hidden; }
+#captions .line { display:flex; gap:.28em; white-space:nowrap; }
+#captions .w { position:relative; }
+#captions .w .chip { position:absolute; inset:.02em -.14em; border-radius:.2em; background:var(--accent); opacity:0; }
+#captions .w .t { position:relative; }

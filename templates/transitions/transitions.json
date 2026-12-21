@@ -1,0 +1,5 @@
+{
+  "zoom_punch": { "zoom": 0.14, "blur_px": 0, "flash": 0.0 },
+  "whip_blur":  { "zoom": 0.05, "blur_px": 90, "flash": 0.0 },
+  "flash":      { "zoom": 0.04, "blur_px": 0, "flash": 0.55 }
+}
