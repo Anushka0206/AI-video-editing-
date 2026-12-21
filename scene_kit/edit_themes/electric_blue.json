@@ -1,0 +1,19 @@
+{
+ "use_for": "Tech, startups, productivity. Cool and sharp.",
+ "family": [],
+ "topics": [
+  "tech",
+  "startup",
+  "productivity"
+ ],
+ "bg_light": "#eef3ff",
+ "bg_dark": "#0a1226",
+ "text_on_video": "#ffffff",
+ "text_on_light": "#08101f",
+ "accent": "#4d8bff",
+ "accent_2": "#27d3ff",
+ "positive": "#37d98b",
+ "negative": "#ff5d6c",
+ "shadow": "#02040a",
+ "scrim": "#070c1a"
+}

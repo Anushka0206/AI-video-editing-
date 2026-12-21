@@ -1,0 +1,19 @@
+{
+ "use_for": "Motivation, mindset, discipline. Hard contrast, one strong accent.",
+ "family": [],
+ "topics": [
+  "motivation",
+  "mindset",
+  "fitness"
+ ],
+ "bg_light": "#f4f4f2",
+ "bg_dark": "#0a0a0a",
+ "text_on_video": "#ffffff",
+ "text_on_light": "#0a0a0a",
+ "accent": "#ff4545",
+ "accent_2": "#ffd23f",
+ "positive": "#4cd97b",
+ "negative": "#ff4545",
+ "shadow": "#000000",
+ "scrim": "#0a0a0a"
+}

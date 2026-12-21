@@ -68,3 +68,25 @@ def tagging_section(tags, words):
 
 def write(path, sections):
     path.write_text("# Edit report\n\n" + "\n\n".join(sections) + "\n", encoding="utf-8")
+
+
+def caption_section(theme, why, ranking, seen, events, notes, words, fps):
+    """Theme, accent and every contrast fix, in plain words."""
+    p = load()["precision"]
+    lines = ["## Theme and captions", "", f"- Theme: **{theme}** - {why}."]
+    lines.append("- Colours of the video (hue in degrees; no hue = white, grey or black, not used): " + "; ".join(
+        f"{c['source']} {round(c['hue'])}° ({round(c['share'] * 100)}%)" if c["has_hue"] else f"{c['source']} no hue ({round(c['share'] * 100)}%)" for c in seen["colours"]) + ".")
+    lines.append("- Themes by distance from those colours: " + ", ".join(f"{r['theme']} {round(r['hue_distance'])}°" for r in ranking) + ".")
+    from collections import Counter
+    fixes = Counter(e["contrast"]["fix"] for e in events)
+    lines.append(f"- {len(events)} caption groups; places: " + ", ".join(f"{n} {k}" for k, n in Counter(e["position"] for e in events).items()) + "; contrast fixes: " + (", ".join(f"{n} x {k}" for k, n in fixes.items() if k != "none") or "none") + f" ({fixes.get('none', 0)} groups needed none).")
+    for n, e in enumerate(events):
+        c = e["contrast"]
+        if c["fix"] != "none":
+            text = " ".join(w["text"] for w in e["words"])
+            lines.append(f"  - caption {n} \"{text}\" ({e['start_frame'] / fps:.1f}-{e['end_frame'] / fps:.1f} s): contrast {c['ratio_before']} -> {c['ratio_after']} with {c['fix']} (tried: {', '.join(c.get('tried', []))}); background luminance {c['background']['mean_luminance']} ± {c['background']['std']}")
+    low = [n for n, e in enumerate(events) if e["contrast"]["ratio_before"] is None]
+    if low:
+        lines.append(f"- {len(low)} group(s) could not be checked (no frame read behind them).")
+    lines += [f"- {x}" for x in notes]
+    return "\n".join(lines)

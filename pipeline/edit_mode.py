@@ -5,8 +5,9 @@ Group B (done): speech to text -> audio energy per word -> tagger (Parts 0-1): t
 Later groups add: colour and captions (C), zoom / cutout / blur (D), scenes and transitions (E), pacing (F), QC and timeline (G).
 """
 import sys
+from collections import Counter
 
-from . import audio_energy, camera, edit_config, face_report, input_check, near_face, people, report as report_md, tagger, zones
+from . import audio_energy, camera, captions, colour_scan, edit_config, edit_render, face_report, input_check, near_face, people, report as report_md, tagger, themes, timeline as timeline_mod, zones
 from .schema import ROOT, read_json, write_json
 
 
@@ -98,8 +99,31 @@ def run(a, rules, step, analyse_cached, load_ai, load_env, transcribe, Timing):
     write_json(out / "energy.json", energy)
     write_json(out / "tags.json", tags)
 
-    report_md.write(out / "report.md", [report_md.input_section(report, faces_report), report_md.tagging_section(tags, words)])
+    # group C: theme and accent from the video, caption groups, timeline.json, render
+    all_themes = themes.load_all(cfg)
+    seen = step("C1 colours of the video", colour_scan.scan, video, shots, faces_report["shots"], cfg)
+    theme_name, ranking, why = colour_scan.choose(seen, all_themes, report["podcast_likely"], seed, cfg)
+    theme = all_themes[theme_name]
+    fps, frame = rules["frame"]["fps"], (rules["frame"]["width"], rules["frame"]["height"])
+    frames = captions.SourceFrames(video)
+    try:
+        context = dict(shots=faces_report["shots"], zones=report["burned_in_text"]["no_caption_zones"], source=(report["width"], report["height"]), frame=frame)
+        events, caption_notes = step("C2 caption groups", captions.build, words, tags, theme, cfg, seed, context, frames, fps, theme_name)
+    finally:
+        frames.close()
+    tl = timeline_mod.build(events, fps, frame, report["duration"], a.video, seed, theme_name, theme, cfg, devanagari=captions.is_devanagari(words))
+    timeline_mod.save(out / "timeline.json", tl)
+    write_json(out / "theme.json", dict(theme=theme_name, why=why, ranking=ranking, scan=seen))
+    (out / "captions.srt").write_text(captions.srt(events, words, fps, cfg), encoding="utf-8")
+    if not a.no_render:
+        layer = step("C3 render caption layer", edit_render.caption_layer, tl, out, rules, cfg)
+        step("C4 final video", edit_render.final, video, layer, tl, out / "final.mp4", rules)
+
+    report_md.write(out / "report.md", [report_md.input_section(report, faces_report), report_md.tagging_section(tags, words),
+                                        report_md.caption_section(theme_name, why, ranking, seen, events, caption_notes, words, fps)])
     describe(report, faces_report)
+    print(f"        theme: {theme_name} | {why}")
+    print(f"        captions: {len(events)} groups, contrast fixes: " + (", ".join(f"{k} x{n}" for k, n in sorted(Counter(e['contrast']['fix'] for e in events).items())) or "none"))
     describe_tags(tags, words)
     print("reports:", out)
     return 0

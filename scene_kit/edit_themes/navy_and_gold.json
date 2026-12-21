@@ -1,0 +1,20 @@
+{
+ "use_for": "Finance, money, business. Trust and weight.",
+ "family": [],
+ "topics": [
+  "finance",
+  "money",
+  "business",
+  "investing"
+ ],
+ "bg_light": "#f5f1e6",
+ "bg_dark": "#0b1a33",
+ "text_on_video": "#ffffff",
+ "text_on_light": "#0a1426",
+ "accent": "#f2c14e",
+ "accent_2": "#3ddc97",
+ "positive": "#3ddc84",
+ "negative": "#ff5a5a",
+ "shadow": "#02060f",
+ "scrim": "#07142a"
+}

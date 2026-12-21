@@ -1,0 +1,20 @@
+{
+ "use_for": "Lifestyle, food, travel, wellbeing. Warm and soft.",
+ "family": [],
+ "topics": [
+  "lifestyle",
+  "food",
+  "travel",
+  "wellbeing"
+ ],
+ "bg_light": "#f7efe3",
+ "bg_dark": "#2a1c16",
+ "text_on_video": "#fff8ee",
+ "text_on_light": "#2a1c16",
+ "accent": "#e9774a",
+ "accent_2": "#8fae7b",
+ "positive": "#7fbf7b",
+ "negative": "#d6453b",
+ "shadow": "#0d0805",
+ "scrim": "#1e130e"
+}

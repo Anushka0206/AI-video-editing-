@@ -1,0 +1,22 @@
+{
+ "use_for": "Podcasts and interviews. Calm, warm, premium.",
+ "family": [
+  "podcast"
+ ],
+ "topics": [
+  "interview",
+  "podcast",
+  "business",
+  "advice"
+ ],
+ "bg_light": "#f4ede1",
+ "bg_dark": "#1c2330",
+ "text_on_video": "#ffffff",
+ "text_on_light": "#14171f",
+ "accent": "#ffb938",
+ "accent_2": "#ff7a45",
+ "positive": "#5fd68a",
+ "negative": "#ff6159",
+ "shadow": "#05070b",
+ "scrim": "#0b0f17"
+}

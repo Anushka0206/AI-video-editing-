@@ -1,0 +1,7 @@
+/* caption_group events of timeline.json */
+.group { position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; visibility:hidden; white-space:nowrap; }
+.group .plate { position:absolute; z-index:0; }
+.group .line { position:relative; z-index:1; display:flex; align-items:baseline; justify-content:center; white-space:nowrap; }
+.group .w { position:relative; display:inline-block; }
+.group .w .chip { position:absolute; left:-.16em; right:-.16em; top:.04em; bottom:-.02em; border-radius:.22em; z-index:0; }
+.group .w .t { position:relative; z-index:1; }

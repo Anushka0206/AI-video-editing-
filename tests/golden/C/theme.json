@@ -1,0 +1,69 @@
+{
+ "theme": "warm_amber_on_slate",
+ "why": "warm_amber_on_slate: its accent (hue 39°) is 176° away from the nearest colour of the video (wall and furniture 220°, wall and furniture 215°, wall and furniture 219°); pool = podcast themes",
+ "ranking": [
+  {
+   "theme": "warm_amber_on_slate",
+   "accent": "#ffb938",
+   "hue_distance": 176.3055
+  },
+  {
+   "theme": "cream_and_black",
+   "accent": "#e0533d",
+   "hue_distance": 148.2982
+  }
+ ],
+ "scan": {
+  "colours": [
+   {
+    "source": "wall and furniture",
+    "share": 0.4292,
+    "hue": 219.8,
+    "saturation": 0.246,
+    "value": 0.3687,
+    "has_hue": true
+   },
+   {
+    "source": "wall and furniture",
+    "share": 0.3253,
+    "hue": 215.2,
+    "saturation": 0.2623,
+    "value": 0.3379,
+    "has_hue": true
+   },
+   {
+    "source": "wall and furniture",
+    "share": 0.2408,
+    "hue": 219.1,
+    "saturation": 0.208,
+    "value": 0.3995,
+    "has_hue": true
+   },
+   {
+    "source": "wall and furniture",
+    "share": 0.0048,
+    "hue": 220.5,
+    "saturation": 0.0765,
+    "value": 0.7151,
+    "has_hue": false
+   },
+   {
+    "source": "clothes",
+    "share": 0.7851,
+    "hue": 14.0,
+    "saturation": 0.0542,
+    "value": 0.7352,
+    "has_hue": false
+   },
+   {
+    "source": "clothes",
+    "share": 0.2149,
+    "hue": 315.9,
+    "saturation": 0.1484,
+    "value": 0.178,
+    "has_hue": false
+   }
+  ],
+  "frames": 10
+ }
+}

@@ -1,0 +1,3199 @@
+{
+ "version": 1,
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration_frames": 835,
+ "source": "samples\\clip.mp4",
+ "seed": 1,
+ "theme": "warm_amber_on_slate",
+ "roles": {
+  "bg_light": "#f4ede1",
+  "bg_dark": "#1c2330",
+  "text_on_video": "#ffffff",
+  "text_on_light": "#14171f",
+  "accent": "#ffb938",
+  "accent_2": "#ff7a45",
+  "positive": "#5fd68a",
+  "negative": "#ff6159",
+  "shadow": "#05070b",
+  "scrim": "#0b0f17"
+ },
+ "font_stack": "\"Sans\", \"Hindi\"",
+ "pop_scale": 1.08,
+ "pop_s": 0.09,
+ "duration": 27.8333,
+ "fonts": {
+  "latin": "InterTight.ttf",
+  "devanagari": "Mukta"
+ },
+ "letter_spacing": -0.02,
+ "line_height": 1.2,
+ "word_gap": 0.28,
+ "events": [
+  {
+   "type": "caption_group",
+   "id": "caption_0",
+   "start_frame": 0,
+   "end_frame": 21,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    265.7,
+    1266.6,
+    814.3,
+    1344.6
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2237,
+     "std": 0.1909
+    },
+    "ratio_before": 1.3183,
+    "fix": "box",
+    "ratio_after": 6.223,
+    "tried": [
+     "shadow_stroke 4.1518",
+     "box 6.223"
+    ]
+   },
+   "fix_style": {
+    "box": {
+     "alpha": 0.7,
+     "radius_px": 28,
+     "pad_x_px": 28,
+     "pad_y_px": 14,
+     "colour": "#0b0f17"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 0,
+     "text": "And",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": -2,
+     "end_frame": 8
+    },
+    {
+     "i": 1,
+     "text": "if",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 6,
+     "end_frame": 11
+    },
+    {
+     "i": 2,
+     "text": "you're",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 9,
+     "end_frame": 16
+    },
+    {
+     "i": 3,
+     "text": "a",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 14,
+     "end_frame": 18
+    },
+    {
+     "i": 4,
+     "text": "guy",
+     "role": "keyword",
+     "colour_role": "accent",
+     "colour": "#ffb938",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 16,
+     "end_frame": 23
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_1",
+   "start_frame": 21,
+   "end_frame": 39,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    388.55,
+    1266.6,
+    691.45,
+    1344.6
+   ],
+   "lines": [
+    [
+     5,
+     6
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1573,
+     "std": 0.1566
+    },
+    "ratio_before": 2.885,
+    "fix": "shadow_stroke",
+    "ratio_after": 8.324,
+    "tried": [
+     "shadow_stroke 8.324"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 5,
+     "text": "who's",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 21,
+     "end_frame": 32
+    },
+    {
+     "i": 6,
+     "text": "like,",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 30,
+     "end_frame": 37
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_2",
+   "start_frame": 39,
+   "end_frame": 88,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    138.1375,
+    1266.6,
+    941.8625,
+    1344.6
+   ],
+   "lines": [
+    [
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2021,
+     "std": 0.1849
+    },
+    "ratio_before": 2.4025,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.4098,
+    "tried": [
+     "shadow_stroke 7.4098"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 7,
+     "text": "I",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 39,
+     "end_frame": 52
+    },
+    {
+     "i": 8,
+     "text": "don't",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 50,
+     "end_frame": 59
+    },
+    {
+     "i": 9,
+     "text": "feel",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 57,
+     "end_frame": 68
+    },
+    {
+     "i": 10,
+     "text": "comfortable",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 66,
+     "end_frame": 83
+    },
+    {
+     "i": 11,
+     "text": "with",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 81,
+     "end_frame": 90
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_3",
+   "start_frame": 88,
+   "end_frame": 108,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    352.6375,
+    1266.6,
+    727.3625,
+    1344.6
+   ],
+   "lines": [
+    [
+     12,
+     13,
+     14
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1921,
+     "std": 0.177
+    },
+    "ratio_before": 2.5048,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.613,
+    "tried": [
+     "shadow_stroke 7.613"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 12,
+     "text": "where",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 88,
+     "end_frame": 95
+    },
+    {
+     "i": 13,
+     "text": "I'm",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 93,
+     "end_frame": 100
+    },
+    {
+     "i": 14,
+     "text": "at,",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 98,
+     "end_frame": 106
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_4",
+   "start_frame": 108,
+   "end_frame": 148,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    229.1375,
+    1266.6,
+    850.8625,
+    1344.6
+   ],
+   "lines": [
+    [
+     15,
+     16,
+     17,
+     18,
+     19
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2253,
+     "std": 0.1897
+    },
+    "ratio_before": 2.2584,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.1143,
+    "tried": [
+     "shadow_stroke 7.1143"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 15,
+     "text": "then",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 108,
+     "end_frame": 115
+    },
+    {
+     "i": 16,
+     "text": "the",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 113,
+     "end_frame": 128
+    },
+    {
+     "i": 17,
+     "text": "only",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 126,
+     "end_frame": 137
+    },
+    {
+     "i": 18,
+     "text": "place",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 135,
+     "end_frame": 146
+    },
+    {
+     "i": 19,
+     "text": "to",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 144,
+     "end_frame": 150
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_5",
+   "start_frame": 148,
+   "end_frame": 177,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    262.775,
+    1266.6,
+    817.225,
+    1344.6
+   ],
+   "lines": [
+    [
+     20,
+     21,
+     22,
+     23,
+     24
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2266,
+     "std": 0.1887
+    },
+    "ratio_before": 1.3162,
+    "fix": "box",
+    "ratio_after": 6.219,
+    "tried": [
+     "shadow_stroke 4.1474",
+     "box 6.219"
+    ]
+   },
+   "fix_style": {
+    "box": {
+     "alpha": 0.7,
+     "radius_px": 28,
+     "pad_x_px": 28,
+     "pad_y_px": 14,
+     "colour": "#0b0f17"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 20,
+     "text": "go",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 148,
+     "end_frame": 153
+    },
+    {
+     "i": 21,
+     "text": "is",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 151,
+     "end_frame": 157
+    },
+    {
+     "i": 22,
+     "text": "to",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 155,
+     "end_frame": 160
+    },
+    {
+     "i": 23,
+     "text": "take",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 158,
+     "end_frame": 167
+    },
+    {
+     "i": 24,
+     "text": "action",
+     "role": "action",
+     "colour_role": "accent",
+     "colour": "#ffb938",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 165,
+     "end_frame": 179
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_6",
+   "start_frame": 177,
+   "end_frame": 200,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    218.1039,
+    1240.2404,
+    861.8961,
+    1370.9596
+   ],
+   "lines": [
+    [
+     25
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2023,
+     "std": 0.1865
+    },
+    "ratio_before": 2.3928,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.3902,
+    "tried": [
+     "shadow_stroke 7.3902"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 25,
+     "text": "immediately.",
+     "role": "punch",
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": "accent",
+     "box_colour": "#ffb938",
+     "px": 108.9327,
+     "weight": 800,
+     "start_frame": 177,
+     "end_frame": 194
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_7",
+   "start_frame": 200,
+   "end_frame": 231,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    214.675,
+    1266.6,
+    865.325,
+    1344.6
+   ],
+   "lines": [
+    [
+     26,
+     27,
+     28,
+     29,
+     30
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2097,
+     "std": 0.1873
+    },
+    "ratio_before": 1.3701,
+    "fix": "box",
+    "ratio_after": 6.3201,
+    "tried": [
+     "shadow_stroke 4.2588",
+     "box 6.3201"
+    ]
+   },
+   "fix_style": {
+    "box": {
+     "alpha": 0.7,
+     "radius_px": 28,
+     "pad_x_px": 28,
+     "pad_y_px": 14,
+     "colour": "#0b0f17"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 26,
+     "text": "I",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 200,
+     "end_frame": 212
+    },
+    {
+     "i": 27,
+     "text": "get",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 210,
+     "end_frame": 216
+    },
+    {
+     "i": 28,
+     "text": "comments",
+     "role": "keyword",
+     "colour_role": "accent",
+     "colour": "#ffb938",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 214,
+     "end_frame": 226
+    },
+    {
+     "i": 29,
+     "text": "all",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 224,
+     "end_frame": 230
+    },
+    {
+     "i": 30,
+     "text": "the",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 228,
+     "end_frame": 233
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_8",
+   "start_frame": 231,
+   "end_frame": 255,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    293.1625,
+    1266.6,
+    786.8375,
+    1344.6
+   ],
+   "lines": [
+    [
+     31,
+     32,
+     33,
+     34
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2239,
+     "std": 0.1888
+    },
+    "ratio_before": 2.2692,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.1368,
+    "tried": [
+     "shadow_stroke 7.1368"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 31,
+     "text": "time",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 231,
+     "end_frame": 238
+    },
+    {
+     "i": 32,
+     "text": "that",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 236,
+     "end_frame": 242
+    },
+    {
+     "i": 33,
+     "text": "are",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 240,
+     "end_frame": 245
+    },
+    {
+     "i": 34,
+     "text": "like,",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 243,
+     "end_frame": 249
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_9",
+   "start_frame": 255,
+   "end_frame": 262,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    496.125,
+    1266.6,
+    583.875,
+    1344.6
+   ],
+   "lines": [
+    [
+     35
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1125,
+     "std": 0.1323
+    },
+    "ratio_before": 3.5611,
+    "fix": "shadow_stroke",
+    "ratio_after": 9.4425,
+    "tried": [
+     "shadow_stroke 9.4425"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 35,
+     "text": "yo,",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 255,
+     "end_frame": 261
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_10",
+   "start_frame": 262,
+   "end_frame": 266,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    483.9375,
+    1266.6,
+    596.0625,
+    1344.6
+   ],
+   "lines": [
+    [
+     36
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1147,
+     "std": 0.135
+    },
+    "ratio_before": 3.5044,
+    "fix": "shadow_stroke",
+    "ratio_after": 9.355,
+    "tried": [
+     "shadow_stroke 9.355"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 36,
+     "text": "like,",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 262,
+     "end_frame": 266
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_11",
+   "start_frame": 266,
+   "end_frame": 282,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    268.95,
+    1266.6,
+    811.05,
+    1344.6
+   ],
+   "lines": [
+    [
+     37,
+     38,
+     39,
+     40,
+     41
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2259,
+     "std": 0.188
+    },
+    "ratio_before": 1.3054,
+    "fix": "pill",
+    "ratio_after": 10.4503,
+    "tried": [
+     "shadow_stroke 2.4112",
+     "box 3.6126",
+     "pill 10.4503"
+    ]
+   },
+   "fix_style": {
+    "pill": {
+     "radius_px": 40,
+     "pad_x_px": 34,
+     "pad_y_px": 16,
+     "colour": "#ffb938",
+     "text": "#14171f"
+    }
+   },
+   "text_colour": "#14171f",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 37,
+     "text": "I",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 266,
+     "end_frame": 270
+    },
+    {
+     "i": 38,
+     "text": "don't",
+     "role": "negative",
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 268,
+     "end_frame": 272
+    },
+    {
+     "i": 39,
+     "text": "feel",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 270,
+     "end_frame": 277
+    },
+    {
+     "i": 40,
+     "text": "good",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 275,
+     "end_frame": 281
+    },
+    {
+     "i": 41,
+     "text": "in",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 279,
+     "end_frame": 284
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_12",
+   "start_frame": 282,
+   "end_frame": 296,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    406.2625,
+    1266.6,
+    673.7375,
+    1344.6
+   ],
+   "lines": [
+    [
+     42,
+     43
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1456,
+     "std": 0.1505
+    },
+    "ratio_before": 3.0332,
+    "fix": "shadow_stroke",
+    "ratio_after": 8.5841,
+    "tried": [
+     "shadow_stroke 8.5841"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 42,
+     "text": "my",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 282,
+     "end_frame": 287
+    },
+    {
+     "i": 43,
+     "text": "body.",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 285,
+     "end_frame": 295
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_13",
+   "start_frame": 296,
+   "end_frame": 310,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    293.975,
+    1266.6,
+    786.025,
+    1344.6
+   ],
+   "lines": [
+    [
+     44,
+     45,
+     46,
+     47
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2304,
+     "std": 0.1925
+    },
+    "ratio_before": 1.3308,
+    "fix": "pill",
+    "ratio_after": 10.4503,
+    "tried": [
+     "shadow_stroke 2.3806",
+     "box 3.5845",
+     "pill 10.4503"
+    ]
+   },
+   "fix_style": {
+    "pill": {
+     "radius_px": 40,
+     "pad_x_px": 34,
+     "pad_y_px": 16,
+     "colour": "#ffb938",
+     "text": "#14171f"
+    }
+   },
+   "text_colour": "#14171f",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 44,
+     "text": "I",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 296,
+     "end_frame": 300
+    },
+    {
+     "i": 45,
+     "text": "don't",
+     "role": "negative",
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 298,
+     "end_frame": 302
+    },
+    {
+     "i": 46,
+     "text": "feel",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 300,
+     "end_frame": 306
+    },
+    {
+     "i": 47,
+     "text": "good.",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 304,
+     "end_frame": 310
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_14",
+   "start_frame": 310,
+   "end_frame": 320,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    474.025,
+    1266.6,
+    605.975,
+    1344.6
+   ],
+   "lines": [
+    [
+     48
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1221,
+     "std": 0.1406
+    },
+    "ratio_before": 3.3585,
+    "fix": "shadow_stroke",
+    "ratio_after": 9.1248,
+    "tried": [
+     "shadow_stroke 9.1248"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 48,
+     "text": "Like,",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 310,
+     "end_frame": 315
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_15",
+   "start_frame": 320,
+   "end_frame": 365,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    210.125,
+    1266.6,
+    869.875,
+    1344.6
+   ],
+   "lines": [
+    [
+     49,
+     50,
+     51,
+     52,
+     53
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1512,
+     "std": 0.1504
+    },
+    "ratio_before": 1.1549,
+    "fix": "box",
+    "ratio_after": 4.5887,
+    "tried": [
+     "shadow_stroke 3.2883",
+     "box 4.5887"
+    ]
+   },
+   "fix_style": {
+    "box": {
+     "alpha": 0.7,
+     "radius_px": 28,
+     "pad_x_px": 28,
+     "pad_y_px": 14,
+     "colour": "#0b0f17"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 49,
+     "text": "what's",
+     "role": "question_word",
+     "colour_role": "accent_2",
+     "colour": "#ff7a45",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 320,
+     "end_frame": 334
+    },
+    {
+     "i": 50,
+     "text": "the",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 332,
+     "end_frame": 337
+    },
+    {
+     "i": 51,
+     "text": "first",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 335,
+     "end_frame": 342
+    },
+    {
+     "i": 52,
+     "text": "step",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 340,
+     "end_frame": 361
+    },
+    {
+     "i": 53,
+     "text": "to",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 359,
+     "end_frame": 367
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_16",
+   "start_frame": 365,
+   "end_frame": 398,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    127.575,
+    1266.6,
+    952.425,
+    1344.6
+   ],
+   "lines": [
+    [
+     54,
+     55,
+     56,
+     57
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1883,
+     "std": 0.1795
+    },
+    "ratio_before": 1.4658,
+    "fix": "box",
+    "ratio_after": 6.4897,
+    "tried": [
+     "shadow_stroke 4.4499",
+     "box 6.4897"
+    ]
+   },
+   "fix_style": {
+    "box": {
+     "alpha": 0.7,
+     "radius_px": 28,
+     "pad_x_px": 28,
+     "pad_y_px": 14,
+     "colour": "#0b0f17"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 54,
+     "text": "do",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 365,
+     "end_frame": 373
+    },
+    {
+     "i": 55,
+     "text": "about",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 371,
+     "end_frame": 379
+    },
+    {
+     "i": 56,
+     "text": "getting",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 377,
+     "end_frame": 385
+    },
+    {
+     "i": 57,
+     "text": "motivated?",
+     "role": "keyword",
+     "colour_role": "accent",
+     "colour": "#ffb938",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 383,
+     "end_frame": 395
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_17",
+   "start_frame": 398,
+   "end_frame": 410,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    306.1625,
+    1266.6,
+    773.8375,
+    1344.6
+   ],
+   "lines": [
+    [
+     58,
+     59,
+     60,
+     61
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2192,
+     "std": 0.1875
+    },
+    "ratio_before": 2.2992,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.1991,
+    "tried": [
+     "shadow_stroke 7.1991"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 58,
+     "text": "I",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 398,
+     "end_frame": 401
+    },
+    {
+     "i": 59,
+     "text": "really",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 399,
+     "end_frame": 404
+    },
+    {
+     "i": 60,
+     "text": "tell",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 402,
+     "end_frame": 409
+    },
+    {
+     "i": 61,
+     "text": "them,",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 407,
+     "end_frame": 411
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_18",
+   "start_frame": 410,
+   "end_frame": 412,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    483.9375,
+    1266.6,
+    596.0625,
+    1344.6
+   ],
+   "lines": [
+    [
+     62
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1245,
+     "std": 0.1459
+    },
+    "ratio_before": 3.2764,
+    "fix": "shadow_stroke",
+    "ratio_after": 8.992,
+    "tried": [
+     "shadow_stroke 8.992"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 62,
+     "text": "like,",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 410,
+     "end_frame": 414
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_19",
+   "start_frame": 412,
+   "end_frame": 437,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    223.125,
+    1266.6,
+    856.875,
+    1344.6
+   ],
+   "lines": [
+    [
+     63,
+     64,
+     65,
+     66,
+     67
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2166,
+     "std": 0.1847
+    },
+    "ratio_before": 1.357,
+    "fix": "box",
+    "ratio_after": 6.2958,
+    "tried": [
+     "shadow_stroke 4.2319",
+     "box 6.2958"
+    ]
+   },
+   "fix_style": {
+    "box": {
+     "alpha": 0.7,
+     "radius_px": 28,
+     "pad_x_px": 28,
+     "pad_y_px": 14,
+     "colour": "#0b0f17"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 63,
+     "text": "look",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 412,
+     "end_frame": 422
+    },
+    {
+     "i": 64,
+     "text": "in",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 420,
+     "end_frame": 425
+    },
+    {
+     "i": 65,
+     "text": "the",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 423,
+     "end_frame": 428
+    },
+    {
+     "i": 66,
+     "text": "mirror",
+     "role": "keyword",
+     "colour_role": "accent",
+     "colour": "#ffb938",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 426,
+     "end_frame": 434
+    },
+    {
+     "i": 67,
+     "text": "until",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 432,
+     "end_frame": 439
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_20",
+   "start_frame": 437,
+   "end_frame": 466,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    89.034,
+    1201.2404,
+    990.966,
+    1409.9596
+   ],
+   "lines": [
+    [
+     68
+    ],
+    [
+     69,
+     70
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1661,
+     "std": 0.1835
+    },
+    "ratio_before": 2.6274,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.8495,
+    "tried": [
+     "shadow_stroke 7.8495"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 68,
+     "text": "you",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 437,
+     "end_frame": 443
+    },
+    {
+     "i": 69,
+     "text": "feel",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 441,
+     "end_frame": 448
+    },
+    {
+     "i": 70,
+     "text": "uncomfortable.",
+     "role": "punch",
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": "accent",
+     "box_colour": "#ffb938",
+     "px": 108.9327,
+     "weight": 800,
+     "start_frame": 446,
+     "end_frame": 460
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_21",
+   "start_frame": 466,
+   "end_frame": 521,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    249.2875,
+    1227.6,
+    830.7125,
+    1383.6
+   ],
+   "lines": [
+    [
+     71,
+     72,
+     73
+    ],
+    [
+     74,
+     75
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2032,
+     "std": 0.1853
+    },
+    "ratio_before": 1.3966,
+    "fix": "box",
+    "ratio_after": 6.3681,
+    "tried": [
+     "shadow_stroke 4.3124",
+     "box 6.3681"
+    ]
+   },
+   "fix_style": {
+    "box": {
+     "alpha": 0.7,
+     "radius_px": 28,
+     "pad_x_px": 28,
+     "pad_y_px": 14,
+     "colour": "#0b0f17"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 71,
+     "text": "Because",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 466,
+     "end_frame": 478
+    },
+    {
+     "i": 72,
+     "text": "when",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 476,
+     "end_frame": 489
+    },
+    {
+     "i": 73,
+     "text": "you",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 487,
+     "end_frame": 493
+    },
+    {
+     "i": 74,
+     "text": "feel",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 491,
+     "end_frame": 504
+    },
+    {
+     "i": 75,
+     "text": "uncomfortable,",
+     "role": "keyword",
+     "colour_role": "accent",
+     "colour": "#ffb938",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 502,
+     "end_frame": 523
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_22",
+   "start_frame": 521,
+   "end_frame": 549,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    65.6625,
+    1266.6,
+    1014.3375,
+    1344.6
+   ],
+   "lines": [
+    [
+     76,
+     77,
+     78,
+     79,
+     80
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1792,
+     "std": 0.1815
+    },
+    "ratio_before": 2.5568,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.7142,
+    "tried": [
+     "shadow_stroke 7.7142"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 76,
+     "text": "that's",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 521,
+     "end_frame": 535
+    },
+    {
+     "i": 77,
+     "text": "when",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 533,
+     "end_frame": 538
+    },
+    {
+     "i": 78,
+     "text": "you're",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 536,
+     "end_frame": 541
+    },
+    {
+     "i": 79,
+     "text": "actually",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 539,
+     "end_frame": 547
+    },
+    {
+     "i": 80,
+     "text": "going",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 545,
+     "end_frame": 551
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_23",
+   "start_frame": 549,
+   "end_frame": 574,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    167.8084,
+    1240.2404,
+    912.1916,
+    1370.9596
+   ],
+   "lines": [
+    [
+     81,
+     82,
+     83,
+     84
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1893,
+     "std": 0.1809
+    },
+    "ratio_before": 2.4989,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.6014,
+    "tried": [
+     "shadow_stroke 7.6014"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 81,
+     "text": "to",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 549,
+     "end_frame": 554
+    },
+    {
+     "i": 82,
+     "text": "make",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 552,
+     "end_frame": 558
+    },
+    {
+     "i": 83,
+     "text": "a",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 556,
+     "end_frame": 561
+    },
+    {
+     "i": 84,
+     "text": "change.",
+     "role": "punch",
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": "accent",
+     "box_colour": "#ffb938",
+     "px": 108.9327,
+     "weight": 800,
+     "start_frame": 559,
+     "end_frame": 568
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_24",
+   "start_frame": 578,
+   "end_frame": 608,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    243.925,
+    1266.6,
+    836.075,
+    1344.6
+   ],
+   "lines": [
+    [
+     85,
+     86,
+     87,
+     88,
+     89
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2225,
+     "std": 0.1853
+    },
+    "ratio_before": 2.2934,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.1872,
+    "tried": [
+     "shadow_stroke 7.1872"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 85,
+     "text": "I",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 578,
+     "end_frame": 590
+    },
+    {
+     "i": 86,
+     "text": "actually",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 588,
+     "end_frame": 596
+    },
+    {
+     "i": 87,
+     "text": "think",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 594,
+     "end_frame": 602
+    },
+    {
+     "i": 88,
+     "text": "this",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 600,
+     "end_frame": 607
+    },
+    {
+     "i": 89,
+     "text": "is",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 605,
+     "end_frame": 610
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_25",
+   "start_frame": 608,
+   "end_frame": 634,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    138.95,
+    1266.6,
+    941.05,
+    1344.6
+   ],
+   "lines": [
+    [
+     90,
+     91,
+     92,
+     93,
+     94
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1994,
+     "std": 0.1787
+    },
+    "ratio_before": 1.4304,
+    "fix": "box",
+    "ratio_after": 6.4283,
+    "tried": [
+     "shadow_stroke 4.3801",
+     "box 6.4283"
+    ]
+   },
+   "fix_style": {
+    "box": {
+     "alpha": 0.7,
+     "radius_px": 28,
+     "pad_x_px": 28,
+     "pad_y_px": 14,
+     "colour": "#0b0f17"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 90,
+     "text": "a",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 608,
+     "end_frame": 611
+    },
+    {
+     "i": 91,
+     "text": "higher",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 609,
+     "end_frame": 617
+    },
+    {
+     "i": 92,
+     "text": "up",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 615,
+     "end_frame": 622
+    },
+    {
+     "i": 93,
+     "text": "wellness",
+     "role": "keyword",
+     "colour_role": "accent",
+     "colour": "#ffb938",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 620,
+     "end_frame": 628
+    },
+    {
+     "i": 94,
+     "text": "quote.",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 626,
+     "end_frame": 634
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_26",
+   "start_frame": 634,
+   "end_frame": 652,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    265.7,
+    1266.6,
+    814.3,
+    1344.6
+   ],
+   "lines": [
+    [
+     95,
+     96,
+     97,
+     98,
+     99
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2204,
+     "std": 0.1873
+    },
+    "ratio_before": 2.2943,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.1889,
+    "tried": [
+     "shadow_stroke 7.1889"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 95,
+     "text": "I'm",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 634,
+     "end_frame": 638
+    },
+    {
+     "i": 96,
+     "text": "about",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 636,
+     "end_frame": 641
+    },
+    {
+     "i": 97,
+     "text": "to",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 639,
+     "end_frame": 646
+    },
+    {
+     "i": 98,
+     "text": "steal",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 644,
+     "end_frame": 650
+    },
+    {
+     "i": 99,
+     "text": "a",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 648,
+     "end_frame": 654
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_27",
+   "start_frame": 652,
+   "end_frame": 660,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    395.2125,
+    1266.6,
+    684.7875,
+    1344.6
+   ],
+   "lines": [
+    [
+     100,
+     101
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1588,
+     "std": 0.1571
+    },
+    "ratio_before": 2.8698,
+    "fix": "shadow_stroke",
+    "ratio_after": 8.2968,
+    "tried": [
+     "shadow_stroke 8.2968"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 100,
+     "text": "shout",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 652,
+     "end_frame": 658
+    },
+    {
+     "i": 101,
+     "text": "out,",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 656,
+     "end_frame": 661
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_28",
+   "start_frame": 660,
+   "end_frame": 674,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    413.4125,
+    1266.6,
+    666.5875,
+    1344.6
+   ],
+   "lines": [
+    [
+     102
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1415,
+     "std": 0.1498
+    },
+    "ratio_before": 3.0761,
+    "fix": "shadow_stroke",
+    "ratio_after": 8.6577,
+    "tried": [
+     "shadow_stroke 8.6577"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 102,
+     "text": "Michael.",
+     "role": "name",
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 660,
+     "end_frame": 668
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_29",
+   "start_frame": 701,
+   "end_frame": 757,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    174.7,
+    1266.6,
+    905.3,
+    1344.6
+   ],
+   "lines": [
+    [
+     103,
+     104,
+     105,
+     106,
+     107
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2065,
+     "std": 0.1833
+    },
+    "ratio_before": 1.2378,
+    "fix": "pill",
+    "ratio_after": 10.4503,
+    "tried": [
+     "shadow_stroke 2.4972",
+     "box 3.6903",
+     "pill 10.4503"
+    ]
+   },
+   "fix_style": {
+    "pill": {
+     "radius_px": 40,
+     "pad_x_px": 34,
+     "pad_y_px": 16,
+     "colour": "#ffb938",
+     "text": "#14171f"
+    }
+   },
+   "text_colour": "#14171f",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 103,
+     "text": "The",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 701,
+     "end_frame": 713
+    },
+    {
+     "i": 104,
+     "text": "pain",
+     "role": "negative",
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 711,
+     "end_frame": 729
+    },
+    {
+     "i": 105,
+     "text": "of",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 727,
+     "end_frame": 734
+    },
+    {
+     "i": 106,
+     "text": "changing",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 732,
+     "end_frame": 746
+    },
+    {
+     "i": 107,
+     "text": "has",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 744,
+     "end_frame": 759
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_30",
+   "start_frame": 757,
+   "end_frame": 820,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    91.1798,
+    1240.2404,
+    988.8202,
+    1370.9596
+   ],
+   "lines": [
+    [
+     108,
+     109,
+     110,
+     111,
+     112
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.1771,
+     "std": 0.1857
+    },
+    "ratio_before": 2.5436,
+    "fix": "shadow_stroke",
+    "ratio_after": 7.6886,
+    "tried": [
+     "shadow_stroke 7.6886"
+    ]
+   },
+   "fix_style": {
+    "shadow": {
+     "x": 0,
+     "y": 4,
+     "blur": 18,
+     "alpha": 0.6,
+     "colour": "#05070b"
+    },
+    "stroke": {
+     "px": 3,
+     "colour": "#05070b"
+    }
+   },
+   "text_colour": "#ffffff",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 108,
+     "text": "to",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 757,
+     "end_frame": 765
+    },
+    {
+     "i": 109,
+     "text": "be",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 763,
+     "end_frame": 773
+    },
+    {
+     "i": 110,
+     "text": "stronger",
+     "role": "punch",
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": "accent",
+     "box_colour": "#ffb938",
+     "px": 108.9327,
+     "weight": 800,
+     "start_frame": 771,
+     "end_frame": 803
+    },
+    {
+     "i": 111,
+     "text": "than",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 801,
+     "end_frame": 818
+    },
+    {
+     "i": 112,
+     "text": "the",
+     "role": null,
+     "colour_role": "text_on_video",
+     "colour": "#ffffff",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 816,
+     "end_frame": 822
+    }
+   ]
+  },
+  {
+   "type": "caption_group",
+   "id": "caption_31",
+   "start_frame": 820,
+   "end_frame": 841,
+   "theme": "warm_amber_on_slate",
+   "position": "lower third",
+   "centre_y": 1305.6,
+   "box": [
+    290.5625,
+    1266.6,
+    789.4375,
+    1344.6
+   ],
+   "lines": [
+    [
+     113,
+     114,
+     115
+    ]
+   ],
+   "contrast": {
+    "background": {
+     "mean_luminance": 0.2364,
+     "std": 0.1975
+    },
+    "ratio_before": 1.3619,
+    "fix": "pill",
+    "ratio_after": 10.4503,
+    "tried": [
+     "shadow_stroke 2.3441",
+     "box 3.5507",
+     "pill 10.4503"
+    ]
+   },
+   "fix_style": {
+    "pill": {
+     "radius_px": 40,
+     "pad_x_px": 34,
+     "pad_y_px": 16,
+     "colour": "#ffb938",
+     "text": "#14171f"
+    }
+   },
+   "text_colour": "#14171f",
+   "unspoken_opacity": 0.3,
+   "notes": [],
+   "words": [
+    {
+     "i": 113,
+     "text": "pain",
+     "role": "negative",
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 800,
+     "start_frame": 820,
+     "end_frame": 829
+    },
+    {
+     "i": 114,
+     "text": "of",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 827,
+     "end_frame": 833
+    },
+    {
+     "i": 115,
+     "text": "changing.",
+     "role": null,
+     "colour_role": "text_on_light",
+     "colour": "#14171f",
+     "box_role": null,
+     "box_colour": null,
+     "px": 65.0,
+     "weight": 600,
+     "start_frame": 831,
+     "end_frame": 835
+    }
+   ]
+  }
+ ]
+}

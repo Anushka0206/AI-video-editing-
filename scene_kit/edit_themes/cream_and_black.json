@@ -1,0 +1,22 @@
+{
+ "use_for": "Podcasts, editorial talks, education. Paper and ink.",
+ "family": [
+  "podcast"
+ ],
+ "topics": [
+  "education",
+  "interview",
+  "culture",
+  "explainer"
+ ],
+ "bg_light": "#f5efe0",
+ "bg_dark": "#121212",
+ "text_on_video": "#fbf7ec",
+ "text_on_light": "#121212",
+ "accent": "#e0533d",
+ "accent_2": "#2f8f7a",
+ "positive": "#3fae6a",
+ "negative": "#d9402f",
+ "shadow": "#050505",
+ "scrim": "#101010"
+}

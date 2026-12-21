@@ -1,0 +1,20 @@
+{
+ "use_for": "Tech, AI, marketing, SEO. Loud and modern.",
+ "family": [],
+ "topics": [
+  "tech",
+  "ai",
+  "marketing",
+  "seo"
+ ],
+ "bg_light": "#f6f6ee",
+ "bg_dark": "#0d0f12",
+ "text_on_video": "#ffffff",
+ "text_on_light": "#101216",
+ "accent": "#f4ff3a",
+ "accent_2": "#37e6c8",
+ "positive": "#46e08a",
+ "negative": "#ff5a5f",
+ "shadow": "#000000",
+ "scrim": "#0a0b0d"
+}

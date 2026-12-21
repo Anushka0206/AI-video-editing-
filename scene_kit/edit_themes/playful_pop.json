@@ -1,0 +1,20 @@
+{
+ "use_for": "Fun, creator and comedy videos. Bright and playful.",
+ "family": [],
+ "topics": [
+  "fun",
+  "creator",
+  "comedy",
+  "entertainment"
+ ],
+ "bg_light": "#fff6fb",
+ "bg_dark": "#1a1030",
+ "text_on_video": "#ffffff",
+ "text_on_light": "#1a1030",
+ "accent": "#ff5fb0",
+ "accent_2": "#3ed6ff",
+ "positive": "#4be08f",
+ "negative": "#ff5757",
+ "shadow": "#07030f",
+ "scrim": "#150c28"
+}

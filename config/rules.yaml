@@ -207,3 +207,107 @@ tagger:                # Part 1
   keyword_files:
     en: config/keywords_en.yaml
     hi: config/keywords_hi.yaml
+
+theme:                 # Part 2.2: every theme defines these roles and nothing else is used
+  dir: scene_kit/edit_themes
+  legacy_dir: scene_kit/themes   # the old 3-colour themes (accent, ink, paper) are mapped to the roles automatically
+  roles: [bg_light, bg_dark, text_on_video, text_on_light, accent, accent_2, positive, negative, shadow, scrim]
+  legacy:
+    text_on_video: "#ffffff"
+    positive: "#3ddc84"
+    negative: "#ff5a5a"
+    accent_2_hue_shift: 150 # degrees round the colour wheel from the accent # default, untuned
+  min_ratio_text_on_accent: 4.5 # a theme's dark text must be readable on its accent (punch box, pill) # from EDITING_RULES.md
+
+accent:                # Part 2.1 and Part 20: the accent is the theme accent with the biggest hue distance from the video's own colours
+  frames: 10            # k-means on this many frames # from EDITING_RULES.md
+  work_width: 120       # frames are shrunk to this width first # default, untuned
+  kmeans_k: 4           # default, untuned
+  kmeans_attempts: 3    # default, untuned
+  kmeans_iterations: 20 # default, untuned
+  kmeans_epsilon: 1.0   # default, untuned
+  min_saturation: 0.15  # a colour paler than this has no hue (white tee, grey wall) # default, untuned
+  min_value: 0.15       # a colour darker than this has no hue # default, untuned
+  min_share: 0.08       # a colour that covers less than this share of the seen pixels is ignored # default, untuned
+  tie_degrees: 10       # themes within this many degrees of the best distance are drawn with the seed # default, untuned
+  clothes_k: 2          # k-means colours taken from the clothes # default, untuned
+  family_for_podcast: podcast  # the theme family used when the input check says podcast / interview
+  hue_circle: 360       # degrees # default, untuned
+
+captions:              # Parts 2.3, 3, 4: caption_group events
+  lead_frames: 2        # a group appears this many frames before its first word # from EDITING_RULES.md
+  hold_s: 0.2           # the group stays this long after its last word, if nothing else follows # default, untuned
+  max_words: 5          # per group # from EDITING_RULES.md
+  max_lines: 2          # from EDITING_RULES.md
+  pause_break_s: 0.25   # a gap longer than this ends a group # from EDITING_RULES.md
+  break_marks: [",", ";", ":", ".", "?", "!", "…"]   # a word ending in one of these ends a group
+  unspoken_opacity: 0.3 # words not yet said, in the current group # from EDITING_RULES.md
+  max_coloured_words: 2 # per group # from EDITING_RULES.md
+  colour_priority: [punch, number, keyword, negative, positive, question_word, action]   # who keeps a colour when more than 2 are tagged # from EDITING_RULES.md
+  number_marks: ["%", "$", "₹", k, lakh, crore]  # a number with one of these (or 2+ digits) gets the number roll later (group E): marked here
+  number_roll_digits: 2 # from EDITING_RULES.md
+  pop_scale: 1.08       # a tagged word swells to this size when it is said # default, untuned
+  pop_s: 0.09           # seconds, each way # default, untuned
+  time_units: {hour_ms: 3600000, minute_ms: 60000, second_ms: 1000}   # for captions.srt # default, untuned
+  word_roles:           # role -> how the word is drawn. colour = a theme role; box = a theme role drawn behind the word; size/weight: normal | emphasis
+    keyword: {colour: accent, size: normal, weight: emphasis}
+    number: {colour: accent, size: emphasis, weight: emphasis}
+    punch: {colour: text_on_light, box: accent, size: emphasis, weight: emphasis}
+    negative: {colour: negative, size: normal, weight: emphasis}
+    positive: {colour: positive, size: normal, weight: emphasis}
+    question_word: {colour: accent_2, size: normal, weight: emphasis}
+    action: {colour: accent, size: normal, weight: emphasis}
+    brand: {colour: text_on_video, size: normal, weight: emphasis}
+    name: {colour: text_on_video, size: normal, weight: emphasis}
+  typography:           # Part 3, at the frame width in config/rules.json (1080). Ranges are drawn with the seed, once per video.
+    caption_px: [60, 70]        # from EDITING_RULES.md
+    caption_weight: 600         # from EDITING_RULES.md
+    emphasis_scale: [1.5, 1.8]  # from EDITING_RULES.md
+    emphasis_weight: 800        # from EDITING_RULES.md
+    title_px: [120, 180]        # full-screen title (group E) # from EDITING_RULES.md
+    title_weight: 800           # from EDITING_RULES.md
+    headline_px: [140, 200]     # headline above / behind the person (group D) # from EDITING_RULES.md
+    headline_weight: 900        # from EDITING_RULES.md
+    label_px: [34, 40]          # from EDITING_RULES.md
+    label_weight: 500           # from EDITING_RULES.md
+    number_roll_px: [200, 260]  # from EDITING_RULES.md
+    number_roll_weight: 900     # from EDITING_RULES.md
+    letter_spacing: -0.02       # em, normal captions # from EDITING_RULES.md
+    line_height: 1.2            # default, untuned
+    word_gap: 0.28              # em between words # default, untuned
+    min_shrink: 0.7             # a group that does not fit is shrunk to this share of its size before it is split # default, untuned
+    measure_px: 200             # size used to measure text with the font files # default, untuned
+  fonts:
+    latin: InterTight.ttf       # a variable font: any weight
+    latin_weight_range: [100, 900]  # default, untuned
+    devanagari: Mukta           # files Mukta-<Weight>.ttf
+    devanagari_weights: {500: Medium, 600: SemiBold, 700: Bold, 800: ExtraBold}  # the files that exist # default, untuned
+  place:                # Part 4. All shares of the frame height / width.
+    default_y: 0.68     # centre of the caption block # from EDITING_RULES.md
+    upper_y: 0.25       # when the face is low # from EDITING_RULES.md
+    face_low_top: 0.45  # a face whose top is lower than this share of the height # from EDITING_RULES.md
+    safe_top: 0.12      # from EDITING_RULES.md
+    safe_bottom: 0.18   # from EDITING_RULES.md
+    safe_side: 0.06     # from EDITING_RULES.md
+    scan_step: 0.02     # looking for a free place: step in height shares # default, untuned
+    avoid_margin: 0.015 # space kept between a caption and a face, a mic or a zone # default, untuned
+    block_pad: 0.012    # padding added round the text when the caption is checked against faces and zones (height share) # default, untuned
+
+contrast:              # Part 20: per caption group, over the time it is on screen
+  min_ratio: 4.5        # from EDITING_RULES.md
+  samples: 5            # frames looked at over the time the group is on screen # default, untuned
+  variation_weight: 1.0 # the background counts as its mean plus this many standard deviations towards the text colour # default, untuned
+  shadow: {x: 0, y: 4, blur: 18, alpha: 0.6}   # px px px, 0..1: 0 4px 18px rgba(shadow,.6) # from EDITING_RULES.md
+  shadow_darkening: 0.5 # how much of the background next to the glyphs the soft shadow really darkens (a model, not a measurement) # default, untuned
+  stroke_px: 3          # from EDITING_RULES.md
+  stroke_darkening: 0.3 # share of the pixels next to the glyphs the stroke covers # default, untuned
+  box: {alpha: 0.7, radius_px: 28, pad_x_px: 28, pad_y_px: 14}   # a dark rounded box (the scrim role) # from EDITING_RULES.md
+  pill: {radius_px: 40, pad_x_px: 34, pad_y_px: 16}   # dark text on an accent box # default, untuned
+  fixes: [shadow_stroke, box, pill]   # tried in this order # from EDITING_RULES.md
+  max_channel: 255      # 8-bit colour # default, untuned
+  luma: {r: 0.2126, g: 0.7152, b: 0.0722, offset: 0.05, srgb_knee: 0.04045, srgb_div: 12.92, srgb_off: 0.055, srgb_scale: 1.055, srgb_gamma: 2.4}   # WCAG 2.1 relative luminance # from EDITING_RULES.md
+
+edit_render:
+  layer_quality: draft  # HyperFrames quality for the caption layer # default, untuned
+  workers: 2            # default, untuned
+  stills_width: 540     # width of saved frames, 0 = full size # default, untuned
