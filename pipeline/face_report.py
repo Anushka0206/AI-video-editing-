@@ -8,6 +8,7 @@ import math
 import cv2
 import numpy as np
 
+from . import near_face
 from .edit_config import load
 
 
@@ -49,27 +50,54 @@ def _dark_object(frame, face, c):
     return best[-1] if best else None
 
 
-def _occluders(cap, faces, shot, median_box, c, p):
-    """Frames are read from the video; an object is reported when most samples agree, at the median of the boxes."""
-    found = []
-    times = np.linspace(shot.start, shot.end, c["samples_per_shot"] + 2)[1:-1]
-    for t in times:
+def _frames_of(cap, faces, shot, count):
+    """The frames looked at in one shot: [(frame index, image)]."""
+    out = []
+    for t in np.linspace(shot.start, shot.end, count + 2)[1:-1]:
         index = min(len(faces.frames) - 1, round(t * faces.fps))
-        boxes = faces.frames[index].boxes
-        face = _primary(boxes) if boxes else median_box
         cap.set(cv2.CAP_PROP_POS_FRAMES, index)
-        ok, frame = cap.read()
-        box = _dark_object(frame, face, c) if ok else None
+        ok, image = cap.read()
+        if ok:
+            out.append((index, image))
+    return out
+
+
+def _near_face(cap, faces, shot, median_box, cfg, tools, p):
+    """Objects at the face for one shot. tools = (detector, mesh); without a detector the dark-blob rule is used (a fallback, it only knows dark objects)."""
+    detector, mesh = tools
+    nf, c = cfg["near_face"], cfg["face_report"]["occluder"]
+    face_at = lambda index: _primary(faces.frames[index].boxes) if faces.frames[index].boxes else median_box
+    if detector:
+        return near_face.look(_frames_of(cap, faces, shot, nf["samples_per_shot"]), detector, mesh, face_at, nf, p)
+    found = []
+    frames = _frames_of(cap, faces, shot, c["samples_per_shot"])
+    for index, image in frames:
+        box = _dark_object(image, face_at(index), c)
         if box:
             found.append(box)
-    if found and len(found) / len(times) >= c["min_hit_share"]:
-        return [dict(kind="dark object next to the chin (microphone or hand)", box=[round(_clamp(float(v)), p) for v in np.median(np.array(found), axis=0)])]
+    if found and len(found) / max(len(frames), 1) >= c["min_hit_share"]:
+        return [dict(label="dark object", conf=None, box=[round(_clamp(float(v)), p) for v in np.median(np.array(found), axis=0)], relation=near_face.NEAR, uncertain=False,
+                     source="dark-blob fallback (ultralytics or the YOLO-World model is missing)", frames_seen=f"{len(found)}/{len(frames)}")]
     return []
 
 
-def build(video, faces, shots, rules, cfg=None):
-    """rules = config/rules.json (frame size); cfg = config/rules.yaml."""
+def set_zones(item):
+    """caption_zone_top, no_popin_boxes and the rules text follow from what is at the face; called again when a manual override changes it."""
+    blocking = [o for o in item["near_face"] if not o["uncertain"]]
+    item["caption_zone_top"] = max((o["box"][-1] for o in blocking), default=None)
+    item["no_popin_boxes"] = [o["box"] for o in blocking]
+    item["rules"] = [r for r in item["rules"] if not r.startswith(("an object sits at the face", "something that may be a logo"))]
+    if blocking:
+        item["rules"].append("an object sits at the face (" + ", ".join(sorted({o["label"] for o in blocking})) + "): captions start below it and no pop-in goes over it")
+    if any(o["uncertain"] for o in item["near_face"]):
+        item["rules"].append("something that may be a logo was seen near the face: reported only, it blocks nothing (not sure)")
+
+
+def build(video, faces, shots, rules, cfg=None, tools="auto"):
+    """rules = config/rules.json (frame size); cfg = config/rules.yaml.
+    tools = (detector, mesh) for near_face (tests pass fakes); "auto" loads YOLO-World and MediaPipe Face Mesh when they are installed."""
     cfg = cfg or load()
+    tools = (near_face.load_detector(cfg), near_face.load_mesh(cfg)) if tools == "auto" else tools
     c, p = cfg["face_report"], cfg["precision"]
     out_h = rules["frame"]["height"]
     r = lambda v: round(float(v), p)
@@ -80,7 +108,7 @@ def build(video, faces, shots, rules, cfg=None):
             frames = [f for f in faces.frames if shot.start <= f.t < shot.end][::c["sample_every_frames"]]
             counts = [len(f.boxes) for f in frames]
             item = dict(start=r(shot.start), end=r(shot.end), face_count=int(np.median(counts)) if counts else 0, found=False, face_box=None, head_top_y=None, headroom=None,
-                        body_box=None, occluders=[], text_behind_lines=0, zoom_centre_y=None, caption_zone_top=None, no_popin_boxes=[], rules=[])
+                        body_box=None, near_face=[], text_behind_lines=0, zoom_centre_y=None, caption_zone_top=None, no_popin_boxes=[], rules=[])
             seen = [_primary(f.boxes) for f in frames if f.boxes]
             if not seen:
                 item["rules"].append("no face found: no text behind the person, no zoom centre")
@@ -92,7 +120,7 @@ def build(video, faces, shots, rules, cfg=None):
             centre_x = (x0 + x1) / 2
             item.update(found=True, face_box=[r(x0), r(y0), r(x1), r(y1)], head_top_y=r(top), headroom=r(top),
                         body_box=[r(_clamp(centre_x - c["body_half_width"] * fw)), r(_clamp(y1 + c["body_top_gap"] * fh)), r(_clamp(centre_x + c["body_half_width"] * fw)), r(1.0)])
-            item["occluders"] = _occluders(cap, faces, shot, (x0, y0, x1, y1), c["occluder"], p)
+            item["near_face"] = _near_face(cap, faces, shot, (x0, y0, x1, y1), cfg, tools, p)
             item["text_behind_lines"] = math.floor(top * out_h / c["text_behind_line_px"])
             if not item["text_behind_lines"]:
                 item["rules"].append("no room above the head: no text_behind; use cutout_on_bg or a blurred background with the headline")
@@ -101,10 +129,7 @@ def build(video, faces, shots, rules, cfg=None):
                 centre_y = _clamp(centre_y + c["zoom_shift_down"])
                 item["rules"].append("low headroom: the zoom centre moves down so the head is never cut off at the top")
             item["zoom_centre_y"] = r(centre_y)
-            if item["occluders"]:
-                item["caption_zone_top"] = max(o["box"][-1] for o in item["occluders"])
-                item["no_popin_boxes"] = [o["box"] for o in item["occluders"]]
-                item["rules"].append("an object sits next to the chin: captions start below it and no pop-in goes over it")
+            set_zones(item)
             result.append(item)
     finally:
         cap.release()

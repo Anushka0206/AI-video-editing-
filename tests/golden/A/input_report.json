@@ -18,7 +18,6 @@
  },
  "warnings": [
   "low quality source (476 px wide): ask for the original; zoom limited to 112%",
-  "text that stays in one place was found in the picture: it may be a watermark or someone else's handle. Check that you own the clip, keep captions and your own handle off that area.",
   "source is below the target width: --upscale needs realesrgan-ncnn-vulkan"
  ],
  "existing_cuts": [
@@ -26,103 +25,13 @@
   12.4
  ],
  "burned_in_text": {
-  "method": "OpenCV text-like blobs + tesseract",
-  "samples": 84,
-  "regions": [
-   {
-    "box": [
-     0.7573,
-     0.2854,
-     0.9198,
-     0.3029
-    ],
-    "share": 0.6471,
-    "start": 0.0,
-    "end": 11.3
-   },
-   {
-    "box": [
-     0.7573,
-     0.2854,
-     0.9198,
-     0.3029
-    ],
-    "share": 0.4768,
-    "start": 12.4,
-    "end": 27.8333
-   }
-  ],
-  "no_caption_zones": [
-   {
-    "start": 0.0,
-    "end": 11.3,
-    "box": [
-     0.7573,
-     0.2854,
-     0.9198,
-     0.3029
-    ],
-    "source": "found in this shot"
-   },
-   {
-    "start": 12.4,
-    "end": 27.8333,
-    "box": [
-     0.7573,
-     0.2854,
-     0.9198,
-     0.3029
-    ],
-    "source": "found in this shot"
-   },
-   {
-    "start": 11.3,
-    "end": 12.4,
-    "box": [
-     0.0,
-     0.62,
-     0.28,
-     1.0
-    ],
-    "source": "corner zone: a short shot from another camera, nothing could be checked"
-   },
-   {
-    "start": 11.3,
-    "end": 12.4,
-    "box": [
-     0.72,
-     0.62,
-     1.0,
-     1.0
-    ],
-    "source": "corner zone: a short shot from another camera, nothing could be checked"
-   },
-   {
-    "start": 11.3,
-    "end": 12.4,
-    "box": [
-     0.72,
-     0.0,
-     1.0,
-     0.2
-    ],
-    "source": "corner zone: a short shot from another camera, nothing could be checked"
-   }
-  ],
-  "unchecked_short_shots": [
-   {
-    "start": 11.3,
-    "end": 12.4
-   }
-  ],
-  "found": true,
-  "words": [
-   "GEKKO",
-   "GEKKO!",
-   "GEKKOVI",
-   "GEKKOVISION"
-  ],
-  "warning": "text that stays in one place was found in the picture: it may be a watermark or someone else's handle. Check that you own the clip, keep captions and your own handle off that area."
+  "method": "not checked: watermark and text detection is postponed to group K",
+  "enabled": false,
+  "samples": 0,
+  "regions": [],
+  "no_caption_zones": [],
+  "unchecked_short_shots": [],
+  "found": false
  },
  "loudness": {
   "lufs": -15.4,
@@ -133,6 +42,78 @@
  "noise": {
   "noise_floor_db": -51.0,
   "denoise": false
+ },
+ "manual_override": [],
+ "cameras": {
+  "per_shot": [
+   "A",
+   "B",
+   "A"
+  ],
+  "cameras": 2,
+  "comparisons": [
+   [
+    {
+     "common": 0.3059,
+     "hist": 1.0,
+     "ssim": 1.0,
+     "same": true
+    },
+    {
+     "common": 0.2872,
+     "hist": 0.6309,
+     "ssim": 0.9439,
+     "same": false
+    },
+    {
+     "common": 0.2999,
+     "hist": 0.9986,
+     "ssim": 0.994,
+     "same": true
+    }
+   ],
+   [
+    {
+     "common": 0.2872,
+     "hist": 0.6309,
+     "ssim": 0.9439,
+     "same": false
+    },
+    {
+     "common": 0.3072,
+     "hist": 1.0,
+     "ssim": 1.0,
+     "same": true
+    },
+    {
+     "common": 0.2833,
+     "hist": 0.6592,
+     "ssim": 0.9441,
+     "same": false
+    }
+   ],
+   [
+    {
+     "common": 0.2999,
+     "hist": 0.9986,
+     "ssim": 0.994,
+     "same": true
+    },
+    {
+     "common": 0.2833,
+     "hist": 0.6592,
+     "ssim": 0.9441,
+     "same": false
+    },
+    {
+     "common": 0.3033,
+     "hist": 1.0,
+     "ssim": 1.0,
+     "same": true
+    }
+   ]
+  ],
+  "method": "background colour histogram + SSIM with the person masked out (person mask model: modnet)"
  },
  "speakers": {
   "people": 2,

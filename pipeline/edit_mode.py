@@ -4,7 +4,9 @@ Group A (done): input check (Part 18) -> faces and shots -> face report (Part 19
 Group B (done): speech to text -> audio energy per word -> tagger (Parts 0-1): tags.json.
 Later groups add: colour and captions (C), zoom / cutout / blur (D), scenes and transitions (E), pacing (F), QC and timeline (G).
 """
-from . import audio_energy, edit_config, face_report, input_check, people, report as report_md, tagger
+import sys
+
+from . import audio_energy, camera, edit_config, face_report, input_check, near_face, people, report as report_md, tagger, zones
 from .schema import ROOT, read_json, write_json
 
 
@@ -14,28 +16,60 @@ def out_folder(a):
     return seed, folder
 
 
+def live_ai_allowed(words, ai_cfg, cfg, ask=input, interactive=None):
+    """Before ANY live AI call: say what is sent and what it costs, and ask. No keyboard (a pipe, a scheduler) = no call. Returns (allowed, note)."""
+    d = cfg["dev"]
+    if not d["confirm_live_ai"]:
+        return True, None
+    interactive = sys.stdin.isatty() if interactive is None else interactive
+    calls = d["max_calls_per_run"]
+    print(f"        LIVE AI CALL: sends {len(words)} transcript words to {ai_cfg['provider']} / {ai_cfg['model']}; "
+          f"up to {calls} calls (the answer and at most one repair), about {round(calls * d['expected_cost_usd_per_call'], cfg['precision'])} USD at most.")
+    if not interactive:
+        return False, "no keyboard to confirm the live AI call (dev.confirm_live_ai), so the AI was not called"
+    try:
+        answer = ask("        Type yes to make the call: ")
+    except EOFError:
+        return False, "no answer to the live AI call question, so the AI was not called"
+    return answer.strip().lower() == "yes", None if answer.strip().lower() == "yes" else "the live AI call was not confirmed, so the AI was not called"
+
+
+def analyse_inputs(source, rules, cfg, step, analyse_cached, max_seconds=None, upscale_to=None, tools="auto", segmenter="auto"):
+    """Group A for one video: input check, faces and shots, face report, manual override, people, cameras. Used by --mode edit and by tools/eval_inputs.py.
+    Returns (video used from here on, input report, faces, shots, face report)."""
+    video = source
+    report = step("A1 input check", input_check.check, video, max_seconds)
+    if upscale_to:
+        video, note = step("A1b upscale", input_check.upscale, video, upscale_to, cfg, input_check.media.probe(video))
+        report["warnings"].append(note)
+    elif report["resolution"]["upscale_recommended"]:
+        report["warnings"].append("source is below the target width: --upscale needs realesrgan-ncnn-vulkan")
+    faces, shots = step("A2 analyse (faces, shots)", analyse_cached, video, rules, max_seconds)
+    faces_report = step("A3 face report", face_report.build, video, faces, shots, rules, cfg, tools)
+    near_note = None
+    if tools == "auto" and not any(o["source"] == "YOLO-World" for s in faces_report["shots"] for o in s["near_face"]) and near_face.load_detector(cfg) is None:
+        near_note = "objects at the face were found with the dark-blob fallback: install ultralytics and run python fetch_model.py yoloworld for the real detector"
+    report["warnings"] += [near_note] if near_note else []
+    report["manual_override"] = zones.apply(zones.load_for(source), report, faces_report, cfg)  # always wins over the detectors
+    who = step("A4 who is in which shot", people.identify, video, shots, cfg)
+    if who is None:
+        report["warnings"].append("face models are not downloaded (python fetch_model.py yunet sface): people could not be told apart")
+    cams = step("A5 same camera (background)", camera.identify, video, shots, faces_report["shots"], cfg, segmenter)
+    report["cameras"] = cams
+    input_check.add_faces(report, faces, shots, faces_report, who)
+    for s, person, cam in zip(faces_report["shots"], report["speakers"]["per_shot_person"] or [None] * len(faces_report["shots"]), cams["per_shot"]):
+        s["person"], s["camera"] = person, cam
+    input_check.short_shot_zones(report, faces_report, cfg)
+    return video, report, faces, shots, faces_report
+
+
 def run(a, rules, step, analyse_cached, load_ai, load_env, transcribe, Timing):
     cfg = edit_config.load()
     seed, out = out_folder(a)
     out.mkdir(parents=True, exist_ok=True)
     trim = a.trim_pauses or cfg["trim_pauses_default"]
 
-    video = a.video
-    report = step("A1 input check", input_check.check, video, a.max_seconds)
-    if a.upscale:
-        video, note = step("A1b upscale", input_check.upscale, video, out, cfg, input_check.media.probe(video))
-        report["warnings"].append(note)
-    elif report["resolution"]["upscale_recommended"]:
-        report["warnings"].append("source is below the target width: --upscale needs realesrgan-ncnn-vulkan")
-    faces, shots = step("A2 analyse (faces, shots)", analyse_cached, video, rules, a.max_seconds)
-    faces_report = step("A3 face report", face_report.build, video, faces, shots, rules, cfg)
-    who = step("A4 who is in which shot", people.identify, video, shots, cfg)
-    if who is None:
-        report["warnings"].append("face models are not downloaded (python fetch_model.py yunet sface): people could not be told apart")
-    input_check.add_faces(report, faces, shots, faces_report, who)
-    for s, person in zip(faces_report["shots"], report["speakers"]["per_shot_person"] or [None] * len(faces_report["shots"])):
-        s["person"] = person
-    input_check.short_shot_zones(report, faces_report, cfg)
+    video, report, faces, shots, faces_report = analyse_inputs(a.video, rules, cfg, step, analyse_cached, a.max_seconds, upscale_to=out if a.upscale else None)
     report.update(seed=seed, trim_pauses=trim)
     write_json(out / "input_report.json", report)
     write_json(out / "face_report.json", faces_report)
@@ -49,12 +83,18 @@ def run(a, rules, step, analyse_cached, load_ai, load_env, transcribe, Timing):
         raise SystemExit("the timing file has no words inside the video")
     language = a.language or read_json(words_file).get("language")
     energy = step("B2 audio energy per word", audio_energy.measure, video, words, cfg, a.max_seconds)
-    ai_cfg = None
-    if not a.no_ai and not a.ai_mock:
+    ai_cfg, ai_note = None, None
+    if not a.no_ai and not a.ai_mock:  # the AI is the default for --mode edit
         load_env()
         ai_cfg = load_ai()
-        ai_cfg = ai_cfg if ai_cfg["enabled"] else None
+        if not ai_cfg["enabled"]:
+            ai_cfg, ai_note = None, "the AI is switched off in config/ai.json"
+        else:
+            allowed, ai_note = live_ai_allowed(words, ai_cfg, cfg)
+            ai_cfg = ai_cfg if allowed else None
     tags = step("B3 tagger", tagger.tag, words, energy, tagger.summarise(report, faces_report), ai_cfg, a.ai_mock, language=language, cfg=cfg)
+    if ai_note:
+        tags["warnings"].append(ai_note)
     write_json(out / "energy.json", energy)
     write_json(out / "tags.json", tags)
 
@@ -83,6 +123,6 @@ def describe(report, faces_report):
         print(f"        noise floor: {r['noise']['noise_floor_db']} dB, denoise: {r['noise']['denoise']}")
     print(f"        existing cuts: {len(r['existing_cuts'])} | people: {r['speakers']['people']} | podcast likely: {r['podcast_likely']}")
     for s in faces_report["shots"]:
-        print(f"        shot {s['start']}-{s['end']} s: headroom {s['headroom']}, text_behind lines {s['text_behind_lines']}, occluders {len(s['occluders'])}, person {s.get('person')}")
+        print(f"        shot {s['start']}-{s['end']} s: headroom {s['headroom']}, text_behind lines {s['text_behind_lines']}, near the face: {', '.join(o['label'] + ' (' + o['relation'] + ')' for o in s['near_face']) or 'nothing'}, person {s.get('person')}")
     for w in r["warnings"]:
         print("        warning:", w)

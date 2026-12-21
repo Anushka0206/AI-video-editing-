@@ -99,8 +99,11 @@ needs_words = pytest.mark.skipif(not WORDS.exists(), reason="samples/clip.words.
     ("an unknown kind", lambda r: r["sentences"][0].update(kind="rant"), "kind"),
     ("energy outside 1..5", lambda r: r["sentences"][0].update(energy=6), "energy 6"),
     ("energy as text", lambda r: r["sentences"][0].update(energy="4"), "energy"),
-    ("four tagged words", lambda r: r["sentences"][0]["words"].append({"i": 10, "role": "keyword"}), "4 tagged words"),
-    ("two punch words", lambda r: r["sentences"][8]["words"][0].update(role="punch"), "more than 1 punch"),
+    ("four tagged words", lambda r: r["sentences"][0]["words"].extend([{"i": 10, "role": "keyword"}, {"i": 11, "role": "keyword"}]), "4 tagged words"),
+    ("the AI tagging a punch word itself", lambda r: r["sentences"][8]["words"][0].update(role="punch"), "role"),
+    ("four punch candidates", lambda r: r["sentences"][0].update(punch_candidates=[1, 2, 3, 4]), "4 punch_candidates"),
+    ("a punch candidate twice", lambda r: r["sentences"][0].update(punch_candidates=[3, 3]), "repeats a word"),
+    ("a punch candidate outside its sentence", lambda r: r["sentences"][0].update(punch_candidates=[60]), "outside the sentence"),
     ("the same word twice", lambda r: r["sentences"][2]["words"].append({"i": 45, "role": "keyword"}), "same word twice"),
     ("a tagged word outside its sentence", lambda r: r["sentences"][0]["words"][0].update(i=50), "outside the sentence"),
     ("a word number past the end", lambda r: r["sentences"][0]["words"][0].update(i=999), "outside the sentence"),
@@ -108,9 +111,12 @@ needs_words = pytest.mark.skipif(not WORDS.exists(), reason="samples/clip.words.
     ("too many objects", lambda r: r["sentences"][0].update(objects=[{"i": 4, "name": "a", "kind": "thing"}] * 4), "more than 3 objects"),
     ("visualizable without a type", lambda r: r["sentences"][4].update(visual_type="none"), "visualizable"),
     ("visualizable without an idea", lambda r: r["sentences"][4].update(visual_idea=None), "visualizable"),
-    ("a headline that is too long", lambda r: r["sentences"][0].update(headline="Take action immediately and do it now please sir"), "at most 6"),
-    ("a headline with an invented word", lambda r: r["sentences"][0].update(headline="Take massive action"), "not in the transcript"),
-    ("a Devanagari headline on a Roman transcript", lambda r: r["sentences"][0].update(headline="तुरंत action"), "Devanagari"),
+    ("seven headline words", lambda r: r["sentences"][0].update(headline_words=[1, 2, 3, 4, 5, 6, 7]), "at most 6"),
+    ("a headline word outside its sentence", lambda r: r["sentences"][0].update(headline_words=[60]), "outside the sentence"),
+    ("headline words out of order", lambda r: r["sentences"][0].update(headline_words=[5, 3]), "order of the talk"),
+    ("a headline word twice", lambda r: r["sentences"][0].update(headline_words=[3, 3]), "unique"),
+    ("three separate runs of headline words", lambda r: r["sentences"][0].update(headline_words=[1, 3, 5]), "3 separate runs"),
+    ("the AI writing the headline text itself", lambda r: r["sentences"][0].update(headline="Take action"), "headline"),
     ("a key point across two sentences", lambda r: r.update(key_point={"start_word": 100, "end_word": 110}), "key_point"),
     ("an unknown field", lambda r: r.update(mood="x"), "mood"),
     ("a missing field", lambda r: r.pop("topic"), "topic"),
@@ -126,26 +132,78 @@ def test_small_things_are_fixed_with_a_note_not_rejected():
     raw = fixture()
     raw["key_point"] = {"start_word": 105, "end_word": 110}
     raw["sentences"][0]["visual_type"] = "icon"  # not visualizable, but a type was given
-    raw["sentences"][1]["headline"] = "   "
     tags, issues, notes = tagger.check(raw, clip_words())
     assert issues == [] and len(notes) == 2
     assert (tags.key_point.start_word, tags.key_point.end_word) == (103, 115)
-    assert tags.sentences[0].visual_type == "none" and tags.sentences[1].headline is None
+    assert tags.sentences[0].visual_type == "none" 
 
 
-def test_the_headline_may_use_words_it_shares_with_the_transcript_only():
-    words = talk("Aaj hum paisa kamaane ke teen tareeke dekhenge.")
-    raw = lambda headline: dict(topic="t", niche="n", overall_mood="m", beats=[dict(type="hook", start_word=0, end_word=7)], key_point=dict(start_word=0, end_word=7),
-                                sentences=[dict(start_word=0, end_word=7, kind="number_fact", energy=3, emotion="neutral", visualizable=False, visual_type="none", headline=headline, words=[dict(i=5, role="number")], objects=[])])
-    assert tagger.check(raw("Paisa kamaane ke teen tareeke"), words)[1] == []
-    assert tagger.check(raw("Make money three ways"), words)[1]  # translated: not in the transcript
+def talk_tags(spoken, **sentence):
+    words = spoken
+    base = dict(start_word=0, end_word=len(words) - 1, kind="statement", energy=3, emotion="neutral", visualizable=False, visual_type="none", words=[], objects=[])
+    return dict(topic="t", niche="n", overall_mood="m", beats=[dict(type="hook", start_word=0, end_word=len(words) - 1)], key_point=dict(start_word=0, end_word=len(words) - 1), sentences=[dict(base, **sentence)])
 
 
-def test_devanagari_transcripts_may_have_devanagari_headlines():
+def finished(spoken, energy=None, **sentence):
+    tags, issues, _ = tagger.check(talk_tags(spoken, **sentence), spoken, CFG)
+    assert issues == [], issues
+    return tagger.finish(tags, spoken, energy or flat(spoken), CFG)["sentences"][0]
+
+
+def test_the_headline_is_built_from_the_transcript_by_code_with_a_gap_between_runs():
+    words = talk("Aaj hum paisa kamaane ke teen tareeke dekhenge")
+    assert finished(words, headline_words=[2, 3, 4])["headline"] == "paisa kamaane ke"
+    assert finished(words, headline_words=[2, 3, 6, 7])["headline"] == "paisa kamaane" + CFG["tagger"]["headline_gap"] + "tareeke dekhenge"
+    assert finished(words)["headline"] is None
+    assert finished(words, headline_words=[6, 7])["headline"] == "tareeke dekhenge"
+
+
+def test_devanagari_words_pass_through_unchanged():
     words = talk("आज हम पैसा कमाना सीखेंगे")
-    raw = dict(topic="t", niche="n", overall_mood="m", beats=[dict(type="hook", start_word=0, end_word=4)], key_point=dict(start_word=0, end_word=4),
-               sentences=[dict(start_word=0, end_word=4, kind="statement", energy=2, emotion="neutral", visualizable=False, visual_type="none", headline="पैसा कमाना", words=[], objects=[])])
-    assert tagger.check(raw, words)[1] == []
+    assert finished(words, headline_words=[2, 3])["headline"] == "पैसा कमाना"
+
+
+def with_candidates(spoken, energy, candidates, tagged=()):
+    return finished(spoken, energy, punch_candidates=candidates, **{"words": [dict(i=i, role=r) for i, r in tagged]})
+
+
+def test_the_punch_word_comes_from_rank_and_loudness_and_is_always_the_same():
+    words = talk("one two three four five six seven")
+    energy = flat(words)
+    s = with_candidates(words, energy, [4, 2, 6])
+    assert s["punch"] == 4 and [r["rank"] for r in s["punch_scores"]] == [1, 2, 3]  # equally loud: the rank decides
+    energy[2]["rel_db"] = CFG["tagger"]["punch"]["loudness_cap_db"]
+    assert with_candidates(words, energy, [4, 2, 6])["punch"] == 2   # a much louder word beats a better rank
+    assert all(with_candidates(words, energy, [4, 2, 6]) == with_candidates(words, energy, [4, 2, 6]) for _ in range(5))
+
+
+def test_a_tie_goes_to_the_better_rank_and_then_to_the_lower_word_number():
+    words = talk("one two three four five six seven")
+    cap = CFG["tagger"]["punch"]["loudness_cap_db"]
+    energy = flat(words)
+    for i in (1, 5):
+        energy[i]["rel_db"] = cap
+    # the loudness counts the same for both, so only the rank differs: rank 1 wins
+    assert with_candidates(words, energy, [5, 1])["punch"] == 5
+    # a missing loudness counts as 0 dB: a word with no measurement does not beat a loud one
+    energy[3]["rel_db"] = None
+    assert with_candidates(words, energy, [3, 1])["punch"] in (1, 3)
+
+
+def test_the_punch_role_replaces_the_role_of_a_tagged_word_or_the_weakest_tag_when_the_sentence_is_full():
+    words = talk("one two three four five six seven")
+    s = with_candidates(words, flat(words), [4], tagged=[(4, "keyword")])
+    assert [(w["i"], w["role"]) for w in s["words"]] == [(4, "punch")]
+    full = [(1, "number"), (2, "keyword"), (3, "name")]
+    s = with_candidates(words, flat(words), [5], tagged=full)
+    roles = {w["i"]: w["role"] for w in s["words"]}
+    assert len(roles) == CFG["tagger"]["max_tags_per_sentence"] and roles[5] == "punch" and roles[1] == "number" and 3 not in roles  # "name" is weaker than "keyword"
+
+
+def test_no_candidates_means_no_punch():
+    words = talk("one two three")
+    s = finished(words, punch_candidates=[])
+    assert s["punch"] is None and s["punch_scores"] == [] and s["words"] == []
 
 
 # ---------- the whole stage: mock, repair, fallback ----------
@@ -227,6 +285,30 @@ def test_an_unreachable_ai_never_stops_the_run():
 
 
 @needs_words
+def test_a_network_error_is_tried_again_with_waiting_then_the_answer_is_used():
+    ai = FakeAI(OSError("timed out"), RuntimeError("HTTP 503"), fixture())
+    waits = []
+    out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG, sleep=waits.append)
+    b = CFG["tagger"]["backoff_s"]
+    assert out["source"] == "ai" and len(ai.calls) == 3 and waits == [b, 2 * b]
+
+
+@needs_words
+def test_after_the_retries_are_used_up_local_rules_take_over():
+    ai = FakeAI(*[RuntimeError("HTTP 502")] * 3)
+    out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG, sleep=lambda s: None, language="en")
+    assert out["source"] == "local rules (AI unavailable)" and len(ai.calls) == 1 + CFG["tagger"]["retries"]
+    assert "AI unavailable — basic edit used" in report.tagging_section(out, clip_words())
+
+
+@needs_words
+def test_a_client_error_is_not_tried_again():
+    ai = FakeAI(RuntimeError("HTTP 401 for x"), fixture())
+    out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG, sleep=lambda s: None, language="en")
+    assert len(ai.calls) == 1 and out["source"] == "local rules (AI unavailable)"
+
+
+@needs_words
 def test_the_request_has_word_numbers_energy_and_the_footage_summary():
     words = clip_words()
     energy = flat(words)
@@ -266,7 +348,7 @@ def test_local_rules_tag_hinglish_in_roman_script():
     roles = {words[w.i].text: w.role for s in tags.sentences for w in s.words}
     assert roles.get("kya") == "question_word" and roles.get("galat") == "negative"
     for s in tags.sentences:
-        assert not s.headline or s.headline.isascii()  # Roman script stays Roman
+        assert tagger.headline_text(s.headline_words, words).isascii()  # Roman script stays Roman
 
 
 def test_loud_sentences_get_more_energy_and_a_punch_word():
@@ -277,7 +359,7 @@ def test_loud_sentences_get_more_energy_and_a_punch_word():
     energy[9]["rel_db"] = 9.0
     raw = tagger.heuristic(words, energy, tagger.keywords("en"), CFG)
     calm, loud = raw["sentences"]
-    assert loud["energy"] > calm["energy"] and any(w["role"] == "punch" for w in loud["words"])
+    assert loud["energy"] > calm["energy"] and loud["punch_candidates"][0] == 9 and not calm["punch_candidates"]
     assert len([w for w in loud["words"]]) <= CFG["tagger"]["max_tags_per_sentence"]
 
 
@@ -309,7 +391,7 @@ def test_report_section_says_what_the_talk_is_about():
     words = clip_words()
     tags = tagger.tag(words, flat(words), {}, mock=FIXTURE, cfg=CFG)
     text = report.tagging_section(tags, words)
-    for phrase in ("facing discomfort to make a change", "Key point", "The pain of changing has to be stronger", "hook (0.0-6.5 s)", "headline: Take action immediately", "picture: a mirror (icon)", "Tagged by: mock"):
+    for phrase in ("facing discomfort to make a change", "Key point", "The pain of changing has to be stronger", "hook (0.0-6.5 s)", "headline: take action immediately", "picture: a mirror (icon)", "Tagged by: mock"):
         assert phrase in text, phrase
 
 
@@ -333,45 +415,3 @@ def test_golden_mock_tags_are_the_fixture_and_the_report_is_stable():
     out = tagger.tag(words, flat(words), {}, mock=FIXTURE, cfg=CFG)
     want = json.loads((GOLDEN / "tags.mock.json").read_text(encoding="utf-8"))
     assert out["sentences"] == want["sentences"] and out["source"] == "mock"
-
-
-# ---------- after the live call: headlines are dropped, not the whole answer ----------
-@needs_words
-def test_a_bad_headline_after_the_repair_call_is_dropped_and_the_rest_is_kept():
-    bad = fixture()
-    bad["sentences"][5]["headline"] = "That makes you change"  # 'makes' is not in the talk
-    ai = FakeAI(bad, bad)
-    out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG)
-    assert out["source"] == "ai (after one repair)" and len(ai.calls) == 2
-    assert out["sentences"][5]["headline"] is None and out["sentences"][4]["headline"] == "Look in the mirror"
-    assert "headline dropped" in out["warnings"][0] and "makes" in out["warnings"][0]
-    assert "'That makes you change'" in ai.calls[1][0]  # the repair call is told which headline and why
-
-
-@needs_words
-def test_the_first_attempt_is_still_strict_about_headlines():
-    bad = fixture()
-    bad["sentences"][5]["headline"] = "That makes you change"
-    ai = FakeAI(bad, fixture())
-    out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG)
-    assert out["source"] == "ai (after one repair)" and out["warnings"] == [] and out["sentences"][5]["headline"] == "That's when you change"
-
-
-@needs_words
-def test_only_headlines_are_dropped_a_broken_structure_still_falls_back_to_local_rules():
-    bad = fixture()
-    bad["sentences"][5]["headline"] = "That makes you change"
-    bad["sentences"][0]["energy"] = 9
-    out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=FakeAI(bad, bad), cfg=CFG, language="en")
-    assert out["source"] == "local rules (AI answer invalid)"
-
-
-@needs_words
-def test_the_saved_live_answers_replay_to_the_saved_result_for_free():
-    for n in (1, 2):
-        saved = json.loads((GOLDEN / f"live_run{n}.json").read_text(encoding="utf-8"))
-        ai = FakeAI(*saved["ai_answers"])
-        out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG)
-        want = saved["accepted_under_current_rules"]
-        assert out["source"] == want["source"] == "ai (after one repair)" and out["sentences"] == want["sentences"] and out["beats"] == want["beats"]
-        assert (out["key_point"]["start_word"], out["key_point"]["end_word"]) == (71, 84)  # both live runs: 15.6-18.9 s

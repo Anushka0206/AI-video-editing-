@@ -23,33 +23,59 @@
     0.9459,
     1.0
    ],
-   "occluders": [
+   "near_face": [
     {
-     "kind": "dark object next to the chin (microphone or hand)",
+     "label": "microphone",
+     "conf": 0.7248,
      "box": [
-      0.4496,
-      0.4045,
-      0.7038,
-      0.5483
-     ]
+      0.4477,
+      0.4018,
+      0.7783,
+      0.5925
+     ],
+     "relation": "next to the face",
+     "uncertain": false,
+     "source": "YOLO-World",
+     "frames_seen": "3/3"
+    },
+    {
+     "label": "hand",
+     "conf": 0.2716,
+     "box": [
+      0.0085,
+      0.5085,
+      0.2287,
+      0.5922
+     ],
+     "relation": "next to the face",
+     "uncertain": false,
+     "source": "YOLO-World",
+     "frames_seen": "2/3"
     }
    ],
    "text_behind_lines": 1,
    "zoom_centre_y": 0.4134,
-   "caption_zone_top": 0.5483,
+   "caption_zone_top": 0.5925,
    "no_popin_boxes": [
     [
-     0.4496,
-     0.4045,
-     0.7038,
-     0.5483
+     0.4477,
+     0.4018,
+     0.7783,
+     0.5925
+    ],
+    [
+     0.0085,
+     0.5085,
+     0.2287,
+     0.5922
     ]
    ],
    "rules": [
     "low headroom: the zoom centre moves down so the head is never cut off at the top",
-    "an object sits next to the chin: captions start below it and no pop-in goes over it"
+    "an object sits at the face (hand, microphone): captions start below it and no pop-in goes over it"
    ],
-   "person": "A"
+   "person": "A",
+   "camera": "A"
   },
   {
    "start": 11.3,
@@ -70,32 +96,38 @@
     0.9725,
     1.0
    ],
-   "occluders": [
+   "near_face": [
     {
-     "kind": "dark object next to the chin (microphone or hand)",
+     "label": "microphone",
+     "conf": 0.4152,
      "box": [
-      0.3803,
-      0.388,
-      0.5378,
-      0.4741
-     ]
+      0.2183,
+      0.3805,
+      0.5423,
+      0.522
+     ],
+     "relation": "next to the face",
+     "uncertain": false,
+     "source": "YOLO-World",
+     "frames_seen": "3/3"
     }
    ],
    "text_behind_lines": 2,
    "zoom_centre_y": 0.3215,
-   "caption_zone_top": 0.4741,
+   "caption_zone_top": 0.522,
    "no_popin_boxes": [
     [
-     0.3803,
-     0.388,
-     0.5378,
-     0.4741
+     0.2183,
+     0.3805,
+     0.5423,
+     0.522
     ]
    ],
    "rules": [
-    "an object sits next to the chin: captions start below it and no pop-in goes over it"
+    "an object sits at the face (microphone): captions start below it and no pop-in goes over it"
    ],
-   "person": "B"
+   "person": "B",
+   "camera": "B"
   },
   {
    "start": 12.4,
@@ -116,33 +148,39 @@
     0.9305,
     1.0
    ],
-   "occluders": [
+   "near_face": [
     {
-     "kind": "dark object next to the chin (microphone or hand)",
+     "label": "microphone",
+     "conf": 0.7896,
      "box": [
-      0.4496,
-      0.4057,
-      0.7038,
-      0.5531
-     ]
+      0.4476,
+      0.4022,
+      0.7782,
+      0.5928
+     ],
+     "relation": "next to the face",
+     "uncertain": false,
+     "source": "YOLO-World",
+     "frames_seen": "3/3"
     }
    ],
    "text_behind_lines": 1,
    "zoom_centre_y": 0.4168,
-   "caption_zone_top": 0.5531,
+   "caption_zone_top": 0.5928,
    "no_popin_boxes": [
     [
-     0.4496,
-     0.4057,
-     0.7038,
-     0.5531
+     0.4476,
+     0.4022,
+     0.7782,
+     0.5928
     ]
    ],
    "rules": [
     "low headroom: the zoom centre moves down so the head is never cut off at the top",
-    "an object sits next to the chin: captions start below it and no pop-in goes over it"
+    "an object sits at the face (microphone): captions start below it and no pop-in goes over it"
    ],
-   "person": "A"
+   "person": "A",
+   "camera": "A"
   }
  ]
 }

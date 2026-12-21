@@ -1,0 +1,6 @@
+{
+ "file": "yolov8s-worldv2.pt",
+ "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8s-worldv2.pt",
+ "sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+ "hash_pinned": "from the first download on 2026-12-21; not a value published by the model's authors"
+}

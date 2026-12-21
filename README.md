@@ -61,3 +61,17 @@ Checked on Windows 11 with Python 3.12: the smoke render and one complete run (s
 - https://github.com/ZHKKKe/MODNet/tree/master/onnx (Apache 2.0 project, portrait matting)
 - https://api-docs.deepseek.com/quick_start/pricing and https://api-docs.deepseek.com/guides/json_mode
 - Asset attribution in assets/CREDITS.md. Include credit for Google Noto Animated Emoji on publication.
+
+## Edit mode (`--mode edit`, built group by group from EDITING_RULES.md)
+`python run.py --mode edit --video samples/clip.mp4 --seed 1` runs the input check, the face and people report, the same-camera check, the speech tagger and writes `output/<video>_edit_<seed>/report.md` plus the JSON reports. Scene mode (`--mode scenes`) is unchanged.
+- The AI tagger is the default. Before ANY live call (`dev.confirm_live_ai: true` in config/rules.yaml) it prints what is sent and the cost and waits for you to type `yes`; with no keyboard it refuses and uses the local rules ("AI unavailable — basic edit used" in report.md). Network errors and HTTP 5xx are retried twice with a wait, then the local rules are used. `--ai-mock FILE` and `--no-ai` never call the API.
+- Objects at the face (microphone, hand, phone) come from YOLO-World: `pip install ultralytics`, then `python fetch_model.py yoloworld`. Without them a dark-blob fallback is used and the report says so.
+- Watermark / text detection is postponed to group K (`input_check.ocr.enabled: false`).
+- Every number is in config/rules.yaml and carries a marker: `# from EDITING_RULES.md`, `# default, untuned` or `# tuned_on: clip.mp4 only`. Re-tune the last kind on `samples/eval/` (12+ clips): `python tools/eval_inputs.py`.
+
+### Manual override: `samples/<video>.zones.json`
+A file next to the video (for `samples/clip.mp4`: `samples/clip.zones.json`) always wins over detection. See `samples/zones.example.json` (its values are an example, not defaults):
+- `keep_clear`: list of `{"box": [x0, y0, x1, y1] (0..1), "start": s, "end": s, "label": "...", "kind": "watermark" | "object" | "other"}`; `start`/`end`/`label` are optional. `watermark` and `other` boxes get no captions or pop-ins; an `object` box is treated like a microphone or hand at the face in the shots it overlaps.
+- `"watermark"`: `"auto"` (default), `"none"` (drop what was detected) or `"here"` (needs a `watermark` box).
+- `"objects"`: `"auto"` (default) or `"none"` (drop what was detected).
+A file with anything else in it is refused with the reason. What was applied is listed in report.md under "Manual override".

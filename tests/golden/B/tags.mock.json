@@ -43,7 +43,14 @@
    "visualizable": false,
    "visual_idea": null,
    "visual_type": "none",
-   "headline": "Take action immediately",
+   "headline_words": [
+    23,
+    24,
+    25
+   ],
+   "punch_candidates": [
+    25
+   ],
    "words": [
     {
      "i": 4,
@@ -58,7 +65,17 @@
      "role": "punch"
     }
    ],
-   "objects": []
+   "objects": [],
+   "headline": "take action immediately",
+   "punch": 25,
+   "punch_scores": [
+    {
+     "i": 25,
+     "rank": 1,
+     "rel_db": 0.0,
+     "score": 1.0
+    }
+   ]
   },
   {
    "start_word": 26,
@@ -69,7 +86,8 @@
    "visualizable": true,
    "visual_idea": "comments on a phone saying they do not feel good in their body",
    "visual_type": "quote",
-   "headline": null,
+   "headline_words": [],
+   "punch_candidates": [],
    "words": [
     {
      "i": 28,
@@ -80,7 +98,10 @@
      "role": "negative"
     }
    ],
-   "objects": []
+   "objects": [],
+   "headline": null,
+   "punch": null,
+   "punch_scores": []
   },
   {
    "start_word": 44,
@@ -91,14 +112,18 @@
    "visualizable": false,
    "visual_idea": null,
    "visual_type": "none",
-   "headline": null,
+   "headline_words": [],
+   "punch_candidates": [],
    "words": [
     {
      "i": 45,
      "role": "negative"
     }
    ],
-   "objects": []
+   "objects": [],
+   "headline": null,
+   "punch": null,
+   "punch_scores": []
   },
   {
    "start_word": 48,
@@ -109,7 +134,13 @@
    "visualizable": false,
    "visual_idea": null,
    "visual_type": "none",
-   "headline": "What's the first step?",
+   "headline_words": [
+    49,
+    50,
+    51,
+    52
+   ],
+   "punch_candidates": [],
    "words": [
     {
      "i": 49,
@@ -120,7 +151,10 @@
      "role": "keyword"
     }
    ],
-   "objects": []
+   "objects": [],
+   "headline": "what's the first step",
+   "punch": null,
+   "punch_scores": []
   },
   {
    "start_word": 58,
@@ -131,7 +165,15 @@
    "visualizable": true,
    "visual_idea": "a mirror",
    "visual_type": "icon",
-   "headline": "Look in the mirror",
+   "headline_words": [
+    63,
+    64,
+    65,
+    66
+   ],
+   "punch_candidates": [
+    70
+   ],
    "words": [
     {
      "i": 66,
@@ -148,6 +190,16 @@
      "name": "mirror",
      "kind": "thing"
     }
+   ],
+   "headline": "look in the mirror",
+   "punch": 70,
+   "punch_scores": [
+    {
+     "i": 70,
+     "rank": 1,
+     "rel_db": 0.0,
+     "score": 1.0
+    }
    ]
   },
   {
@@ -159,7 +211,15 @@
    "visualizable": false,
    "visual_idea": null,
    "visual_type": "none",
-   "headline": "That's when you change",
+   "headline_words": [
+    76,
+    77,
+    78,
+    84
+   ],
+   "punch_candidates": [
+    84
+   ],
    "words": [
     {
      "i": 75,
@@ -170,7 +230,17 @@
      "role": "punch"
     }
    ],
-   "objects": []
+   "objects": [],
+   "headline": "that's when you're … change",
+   "punch": 84,
+   "punch_scores": [
+    {
+     "i": 84,
+     "rank": 1,
+     "rel_db": 0.0,
+     "score": 1.0
+    }
+   ]
   },
   {
    "start_word": 85,
@@ -181,14 +251,18 @@
    "visualizable": false,
    "visual_idea": null,
    "visual_type": "none",
-   "headline": null,
+   "headline_words": [],
+   "punch_candidates": [],
    "words": [
     {
      "i": 93,
      "role": "keyword"
     }
    ],
-   "objects": []
+   "objects": [],
+   "headline": null,
+   "punch": null,
+   "punch_scores": []
   },
   {
    "start_word": 95,
@@ -199,7 +273,8 @@
    "visualizable": false,
    "visual_idea": null,
    "visual_type": "none",
-   "headline": null,
+   "headline_words": [],
+   "punch_candidates": [],
    "words": [
     {
      "i": 102,
@@ -212,7 +287,10 @@
      "name": "michael",
      "kind": "thing"
     }
-   ]
+   ],
+   "headline": null,
+   "punch": null,
+   "punch_scores": []
   },
   {
    "start_word": 103,
@@ -223,7 +301,15 @@
    "visualizable": true,
    "visual_idea": "two scales weighing the pain of changing against the pain of staying the same",
    "visual_type": "comparison",
-   "headline": "The pain of changing",
+   "headline_words": [
+    103,
+    104,
+    105,
+    106
+   ],
+   "punch_candidates": [
+    110
+   ],
    "words": [
     {
      "i": 104,
@@ -238,9 +324,21 @@
      "role": "negative"
     }
    ],
-   "objects": []
+   "objects": [],
+   "headline": "The pain of changing",
+   "punch": 110,
+   "punch_scores": [
+    {
+     "i": 110,
+     "rank": 1,
+     "rel_db": 0.0,
+     "score": 1.0
+    }
+   ]
   }
  ],
  "source": "mock",
- "warnings": []
+ "warnings": [],
+ "usage": [],
+ "ai_answers": []
 }

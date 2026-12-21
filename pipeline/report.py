@@ -22,19 +22,24 @@ def input_section(r, faces_report, cfg=None):
     who = ", ".join(f"{s['start']}-{s['end']} s: person {p}" for s, p in zip(faces_report["shots"], sp["per_shot_person"])) if sp.get("per_shot_person") else ""
     lines.append(f"- People: {sp['people']} ({sp['method']})." + (f" {who}." if who else ""))
     sig = r["podcast_signals"]
-    lines.append(f"- Podcast / interview style: {_say(r['podcast_likely'])} (object near the chin: {_say(sig['occluder_near_mouth'])}, several people: {_say(sig['several_speakers'])}).")
+    lines.append(f"- Podcast / interview style: {_say(r['podcast_likely'])} (object at the face: {_say(sig['occluder_near_mouth'])}, several people: {_say(sig['several_speakers'])}).")
+    if r.get("cameras"):
+        c = r["cameras"]
+        lines.append(f"- Cameras: {c['cameras']} ({c['method']}). " + ", ".join(f"{s['start']}-{s['end']} s: camera {k}" for s, k in zip(faces_report["shots"], c["per_shot"]) if k) + ".")
     t = r["burned_in_text"]
     lines.append(f"- Burned-in text or watermark: {_say(t['found'])} (found with {t['method']}).")
     if t["found"]:
         lines.append("  - " + t["warning"])
         for z in t["no_caption_zones"]:
             lines.append(f"  - no captions or pop-ins at {z['box']} from {z['start']} to {z['end']} s ({z['source']})")
+    if r.get("manual_override"):
+        lines += ["- Manual override (it wins over detection):"] + [f"  - {n}" for n in r["manual_override"]]
     lines += ["", "## Faces, shot by shot", ""]
     for s in faces_report["shots"]:
         if not s["found"]:
             lines.append(f"- {s['start']}-{s['end']} s: no face found.")
             continue
-        lines.append(f"- {s['start']}-{s['end']} s: headroom {s['headroom']}, room for {s['text_behind_lines']} line(s) of text behind the person" + (f", something next to the chin at {s['occluders'][0]['box']}" if s["occluders"] else "") + ".")
+        lines.append(f"- {s['start']}-{s['end']} s: headroom {s['headroom']}, room for {s['text_behind_lines']} line(s) of text behind the person" + "".join(f", {o['label']}{' (not sure)' if o['uncertain'] else ''} {o['relation']} at {o['box']}" for o in s["near_face"]) + ".")
         lines += [f"  - {rule}" for rule in s["rules"]]
     if r["warnings"]:
         lines += ["", "## Warnings", ""] + [f"- {w}" for w in r["warnings"]]
@@ -44,12 +49,18 @@ def input_section(r, faces_report, cfg=None):
 def tagging_section(tags, words):
     say = lambda a, b: " ".join(w.text for w in words[a:b + 1])
     lines = ["## What the talk is about", "", f"- Topic: {tags['topic']} (niche: {tags['niche']}, mood: {tags['overall_mood']}). Tagged by: {tags['source']}."]
+    if tags["source"].startswith("local rules"):
+        lines.append("- **AI unavailable — basic edit used.** The talk was tagged by local rules (" + tags["source"] + ").")
+    if tags.get("usage"):
+        tokens = sum((u.get("total_tokens") or 0) for u in tags["usage"])
+        cost = sum((u.get("cost") or 0) for u in tags["usage"])
+        lines.append(f"- AI use: {len(tags['usage'])} call(s), {tokens} tokens, cost {round(cost, load()['precision'])} USD ({tags['usage'][0].get('model')}).")
     lines.append("- Beats: " + "; ".join(f"{b['type']} ({words[b['start_word']].start:.1f}-{words[b['end_word']].end:.1f} s)" for b in tags["beats"]) + ".")
     k = tags["key_point"]
     lines.append(f"- Key point (the one thing to remember): \"{say(k['start_word'], k['end_word'])}\"")
     for s in tags["sentences"]:
         marks = ", ".join(f"{words[w['i']].text} ({w['role']})" for w in s["words"])
-        lines.append(f"- {words[s['start_word']].start:.1f}-{words[s['end_word']].end:.1f} s, {s['kind']}, energy {s['energy']}, {s['emotion']}" + (f"; tagged: {marks}" if marks else "") + (f"; headline: {s['headline']}" if s["headline"] else "") + (f"; picture: {s['visual_idea']} ({s['visual_type']})" if s["visualizable"] else ""))
+        lines.append(f"- {words[s['start_word']].start:.1f}-{words[s['end_word']].end:.1f} s, {s['kind']}, energy {s['energy']}, {s['emotion']}" + (f"; tagged: {marks}" if marks else "") + (f"; punch word: {words[s['punch']].text}" if s.get("punch") is not None else "") + (f"; headline: {s['headline']}" if s["headline"] else "") + (f"; picture: {s['visual_idea']} ({s['visual_type']})" if s["visualizable"] else ""))
     if tags["warnings"]:
         lines += ["", "Tagger notes:"] + [f"- {w}" for w in tags["warnings"]]
     return "\n".join(lines)

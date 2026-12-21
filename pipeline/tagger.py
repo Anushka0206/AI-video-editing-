@@ -1,13 +1,14 @@
 """Parts 0 and 1: the tagger. The AI only UNDERSTANDS the talk (kinds, energy, emotion, key words, key point, beats); code decides the edit.
 
 tag() returns a dict in the Part 1 shape plus `source` and `warnings`. It never raises for an AI problem:
-- the AI answer is checked strictly (schema, word ranges, coverage, limits, headline words); one repair call at most;
+- the AI answer is checked strictly (schema, word ranges, coverage, limits, headline_words, punch_candidates); one repair call at most;
 - if it is still wrong, or there is no AI (--no-ai), the local rules tag the talk from punctuation, pauses, loudness, pitch and word lists.
 """
 import json
 import math
 import re
 import statistics
+import time
 from collections import Counter
 from pathlib import Path
 from typing import Literal, Optional
@@ -23,7 +24,7 @@ KIT = ROOT / "scene_kit"
 Kind = Literal["statement", "question", "list_item", "comparison", "number_fact", "story", "instruction", "joke", "cta"]
 Emotion = Literal["neutral", "curious", "warning", "negative", "positive", "exciting", "funny", "serious", "inspiring"]
 VisualType = Literal["none", "ui_mockup", "list", "cards", "number", "comparison", "process", "icon", "photo", "quote"]
-Role = Literal["keyword", "number", "punch", "negative", "positive", "brand", "name", "action", "question_word"]
+Role = Literal["keyword", "number", "negative", "positive", "brand", "name", "action", "question_word"]  # the AI never tags "punch": it ranks punch_candidates, code picks
 ObjectKind = Literal["brand", "app", "tool", "place", "thing", "action", "feeling"]
 
 
@@ -58,7 +59,8 @@ class Sentence(Span):
     visualizable: StrictBool
     visual_idea: Optional[StrictStr] = None
     visual_type: VisualType
-    headline: Optional[StrictStr] = None
+    headline_words: list[StrictInt] = []
+    punch_candidates: list[StrictInt] = []
     words: list[WordTag] = []
     objects: list[Obj] = []
 
@@ -77,14 +79,63 @@ def norm(text):
     return re.sub(r"[\W_]+", "", text.lower())
 
 
-def _has_devanagari(text):
-    return any("\u0900" <= ch <= "\u097f" for ch in text)
+def _runs(indices):
+    """Continuous runs in a sorted list of word numbers: [3,4,5,9] -> [[3,4,5],[9]]."""
+    runs = []
+    for i in indices:
+        if runs and i == runs[-1][-1] + 1:
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+    return runs
+
+
+def headline_text(indices, words, cfg=None):
+    """The headline is built from the transcript by code: the AI only says which words."""
+    t = (cfg or load())["tagger"]
+    return t["headline_gap"].join(" ".join(words[i].text for i in run).strip(t["headline_strip"]) for run in _runs(indices))
+
+
+def punch_scores(s, energy, t):
+    """Ranked candidates -> scores. rank 1 is best. Loudness is the word's dB above the clip's median, capped, so one shout cannot decide alone."""
+    n, cap = len(s["punch_candidates"]), t["punch"]["loudness_cap_db"]
+    rows = []
+    for pos, i in enumerate(s["punch_candidates"]):
+        rel = energy[i]["rel_db"]
+        loud = 0 if rel is None else max(-cap, min(cap, rel)) / cap
+        score = t["punch"]["rank_weight"] * (1 - pos / n) + t["punch"]["loudness_weight"] * loud
+        rows.append(dict(i=i, rank=pos + 1, rel_db=rel, score=score))
+    return rows
+
+
+def finish(tags, words, energy, cfg):
+    """From the checked AI answer to the output: headline text from headline_words, the punch word chosen by code (rank + loudness; the same input always gives the same word)."""
+    t, p = cfg["tagger"], cfg["precision"]
+    out = tags.model_dump()
+    for s in out["sentences"]:
+        s["headline"] = headline_text(s["headline_words"], words, cfg) if s["headline_words"] else None
+        s["punch"], s["punch_scores"] = None, []
+        if not s["punch_candidates"]:
+            continue
+        rows = punch_scores(s, energy, t)
+        best = min(rows, key=lambda r: (-r["score"], r["rank"], r["i"]))
+        s["punch"] = best["i"]
+        s["punch_scores"] = [dict(r, score=round(r["score"], p), rel_db=None if r["rel_db"] is None else round(r["rel_db"], p)) for r in rows]
+        tagged = {w["i"]: w for w in s["words"]}
+        if best["i"] in tagged:
+            tagged[best["i"]]["role"] = "punch"
+        else:
+            if len(tagged) >= t["max_tags_per_sentence"]:  # full: the weakest role (last in role_priority) makes room
+                weakest = max(tagged.values(), key=lambda w: (t["role_priority"].index(w["role"]), w["i"]))
+                del tagged[weakest["i"]]
+            tagged[best["i"]] = dict(i=best["i"], role="punch")
+        s["words"] = sorted(tagged.values(), key=lambda w: w["i"])
+    return out
 
 
 # ---------- strict check ----------
-def check(raw, words, cfg=None, drop_headlines=False):
-    """(Tags or None, issues, notes). Issues make the answer unusable; notes are small things fixed on the way.
-    drop_headlines: a headline that breaks the rules is removed (with a note) instead of rejecting the whole answer; used after the repair call."""
+def check(raw, words, cfg=None):
+    """(Tags or None, issues, notes). Issues make the answer unusable; notes are small things fixed on the way."""
     cfg = cfg or load()
     t, n = cfg["tagger"], len(words)
     try:
@@ -117,9 +168,7 @@ def check(raw, words, cfg=None, drop_headlines=False):
         if not getattr(tags, field).strip():
             issues.append(f"{field} is empty")
 
-    vocab = {norm(w.text) for w in words}
     low, high = t["energy_range"]
-    talk_is_devanagari = any(_has_devanagari(w.text) for w in words)
     for k, s in enumerate(tags.sentences):
         at = f"sentences[{k}]"
         if not low <= s.energy <= high:
@@ -127,11 +176,13 @@ def check(raw, words, cfg=None, drop_headlines=False):
         tagged = [w.i for w in s.words]
         if len(s.words) > t["max_tags_per_sentence"]:
             issues.append(f"{at} has {len(s.words)} tagged words, at most {t['max_tags_per_sentence']}")
-        if sum(w.role == "punch" for w in s.words) > t["max_punch_per_sentence"]:
-            issues.append(f"{at} has more than {t['max_punch_per_sentence']} punch word")
+        if len(s.punch_candidates) > t["punch_candidates_max"]:
+            issues.append(f"{at} has {len(s.punch_candidates)} punch_candidates, at most {t['punch_candidates_max']}")
+        if len(set(s.punch_candidates)) != len(s.punch_candidates):
+            issues.append(f"{at}.punch_candidates repeats a word")
         if len(set(tagged)) != len(tagged):
             issues.append(f"{at} tags the same word twice")
-        for i in tagged + [o.i for o in s.objects]:
+        for i in tagged + [o.i for o in s.objects] + s.punch_candidates + s.headline_words:
             if not s.start_word <= i <= s.end_word:
                 issues.append(f"{at}: word {i} is outside the sentence ({s.start_word}..{s.end_word})")
         if len(s.objects) > t["max_objects_per_sentence"]:
@@ -143,22 +194,13 @@ def check(raw, words, cfg=None, drop_headlines=False):
         if not s.visualizable and s.visual_type != "none":
             s.visual_type = "none"
             notes.append(f"{at}: visual_type set to none because it is not visualizable")
-        if s.headline is not None and not s.headline.strip():
-            s.headline = None
-        if s.headline:
-            parts, bad = s.headline.split(), []
-            if len(parts) > t["headline_max_words"]:
-                bad.append(f"{at}.headline {s.headline!r} has {len(parts)} words, at most {t['headline_max_words']}: shorten it")
-            missing = [p for p in parts if len(norm(p)) >= t["headline_min_word_len"] and norm(p) not in vocab]
-            if missing:
-                bad.append(f"{at}.headline {s.headline!r} uses words that are not in the transcript: {missing}")
-            if _has_devanagari(s.headline) and not talk_is_devanagari:
-                bad.append(f"{at}.headline is in Devanagari but the transcript is in Roman letters: keep the transcript's script")
-            if bad and drop_headlines:
-                notes.append(f"{at}: headline dropped, " + "; ".join(bad))
-                s.headline = None
-            else:
-                issues += bad
+        hw = s.headline_words
+        if len(hw) > t["headline_max_words"]:
+            issues.append(f"{at}.headline_words has {len(hw)} words, at most {t['headline_max_words']}")
+        if len(set(hw)) != len(hw) or hw != sorted(hw):
+            issues.append(f"{at}.headline_words must be unique and in the order of the talk")
+        elif len(_runs(hw)) > t["headline_max_runs"]:
+            issues.append(f"{at}.headline_words has {len(_runs(hw))} separate runs of words, at most {t['headline_max_runs']}: choose words that follow each other")
     inside = next((s for s in tags.sentences if s.start_word <= tags.key_point.start_word and tags.key_point.end_word <= s.end_word), None)
     if inside is None:
         issues.append("key_point must lie inside one sentence")
@@ -281,31 +323,29 @@ def heuristic(words, energy, kw, cfg=None, summary=None):
                 tagged.setdefault(i, "name")
         strong = [i for i in range(a, b + 1) if len(tokens[i]) >= t["min_tag_word_len"] and tokens[i] not in kw.get("filler", ()) and energy[i]["rel_db"] is not None]
         by_loudness = sorted(strong, key=lambda i: -energy[i]["rel_db"])
-        order = []
-        if level >= high - 1 and by_loudness and by_loudness[0] not in tagged:
-            order.append((by_loudness[0], "punch"))
-        order += list(tagged.items())
+        candidates = by_loudness[:t["punch_candidates_max"]] if level >= high - 1 else []  # ranked: the loudest strong word first
+        order = list(tagged.items())
         if not order and by_loudness:
             order.append((by_loudness[0], "keyword"))
         picked = sorted(dict(order[:t["max_tags_per_sentence"]]).items())
         visual = dict(number_fact=("number", f"the number {words[digits[0]].text}" if digits else ""), list_item=("list", "the list being counted")).get(kind)
         sentences.append(dict(start_word=a, end_word=b, kind=kind, energy=level, emotion=emotion, visualizable=bool(visual and visual[1]), visual_idea=visual[1] if visual and visual[1] else None,
-                              visual_type=visual[0] if visual and visual[1] else "none", headline=None, words=[dict(i=i, role=r) for i, r in picked],
+                              visual_type=visual[0] if visual and visual[1] else "none", headline_words=[], punch_candidates=candidates, words=[dict(i=i, role=r) for i, r in picked],
                               objects=[dict(i=i, name=tokens[i], kind="thing") for i, r in picked if r == "name"], _loud=loud))
     # the key point: the loudest, most intense sentence in the middle of the talk
     lo, hi = (round(n * f) for f in t["key_point_middle"])
     middle = [s for s in sentences if lo <= s["start_word"] <= hi] or sentences
     best = max(middle, key=lambda s: (s["energy"], s["_loud"]))
-    # headlines: the hook and the key point get a few words around their strongest word
+    # headlines: the hook and the key point get a few words around their strongest word (as word numbers, like the AI's answer)
     def headline(s):
-        centre = next((w["i"] for w in s["words"] if w["role"] in ("punch", "number")), s["words"][0]["i"] if s["words"] else s["start_word"])
+        centre = next((w["i"] for w in s["words"] if w["role"] == "number"), s["punch_candidates"][0] if s["punch_candidates"] else s["words"][0]["i"] if s["words"] else s["start_word"])
         a = max(s["start_word"], centre - t["headline_context"])
         b = min(s["end_word"], a + t["headline_max_words"] - 1)
         while a < centre and tokens[a] in kw.get("filler", ()):
             a += 1
         while b > centre and tokens[b] in kw.get("filler", ()):
             b -= 1
-        return " ".join(w.text for w in words[a:b + 1]).strip(" ,;:")
+        return list(range(a, b + 1))
     # beats: the hook, the body in equal shares of sentences, and a closing call to action
     hook_at = max(words[spans[0][1]].end, t["hook_min_s"])
     hook_end = next((k for k, (a, b) in enumerate(spans) if words[b].end >= hook_at), len(spans) - 1)
@@ -321,7 +361,7 @@ def heuristic(words, energy, kw, cfg=None, summary=None):
     if tail < len(sentences):
         beats.append(dict(type="cta", start_word=sentences[tail]["start_word"], end_word=n - 1))
     for s in (sentences[0], best):
-        s["headline"] = s["headline"] or headline(s)
+        s["headline_words"] = s["headline_words"] or headline(s)
     for s in sentences:
         s.pop("_loud")
     counts = Counter(tok for tok in tokens if len(tok) >= t["min_tag_word_len"] and tok not in kw.get("filler", ()))
@@ -331,7 +371,21 @@ def heuristic(words, energy, kw, cfg=None, summary=None):
 
 
 # ---------- the whole stage ----------
-def tag(words, energy, summary, ai_cfg=None, mock=None, call=call_api, language=None, cfg=None):
+def call_with_retries(call, user, ai_cfg, system, usage, t, sleep=time.sleep):
+    """Network errors and HTTP 5xx are tried again `retries` times, waiting backoff_s, then double that, ...; a 4xx (bad key, no credit) cannot be fixed by waiting."""
+    wait = t["backoff_s"]
+    for attempt in range(1 + t["retries"]):
+        try:
+            return call(user, dict(ai_cfg, attempts=1), system=system, usage=usage)
+        except (RuntimeError, OSError) as e:
+            client_error = re.search(r"HTTP 4\d\d", str(e)) is not None
+            if client_error or attempt == t["retries"]:
+                raise
+            sleep(wait)
+            wait *= 2
+
+
+def tag(words, energy, summary, ai_cfg=None, mock=None, call=call_api, language=None, cfg=None, sleep=time.sleep):
     """Tags for the talk. ai_cfg=None and mock=None: local rules only."""
     cfg = cfg or load()
     t = cfg["tagger"]
@@ -340,7 +394,7 @@ def tag(words, energy, summary, ai_cfg=None, mock=None, call=call_api, language=
     usage, answers = [], []
 
     def done(tags, source):
-        return dict(**tags.model_dump(), source=source, warnings=warnings, usage=usage, ai_answers=answers)
+        return dict(**finish(tags, words, energy, cfg), source=source, warnings=warnings, usage=usage, ai_answers=answers)
 
     def local(source):
         raw = heuristic(words, energy, keywords(language), cfg, summary)
@@ -366,7 +420,7 @@ def tag(words, energy, summary, ai_cfg=None, mock=None, call=call_api, language=
         extra = "" if previous is None else ("\n\nYour previous answer:\n" + previous + "\n\nCorrect these problems and return the complete JSON again:\n- " + "\n- ".join(issues))
         try:
             used = {}
-            text = call(user + extra, ai_cfg, system=guide, usage=used)
+            text = call_with_retries(call, user + extra, ai_cfg, guide, used, t, sleep)
             usage.append(used)
             answers.append(text)
         except (RuntimeError, OSError, KeyError, IndexError) as e:
@@ -377,7 +431,7 @@ def tag(words, energy, summary, ai_cfg=None, mock=None, call=call_api, language=
         except ValueError as e:
             previous, issues = text[:t["echo_chars"]], [f"the answer was not valid JSON ({e})"]
             continue
-        tags, issues, notes = check(raw, words, cfg, drop_headlines=attempt == t["repair_calls"])  # the last chance: drop bad headlines, keep the rest
+        tags, issues, notes = check(raw, words, cfg)
         if not issues:
             warnings += notes
             return done(tags, "ai" if attempt == 0 else "ai (after one repair)")

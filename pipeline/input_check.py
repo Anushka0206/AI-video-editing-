@@ -188,7 +188,10 @@ def check(video, max_seconds=None, rules=None):
     report = dict(source=str(video), width=info["width"], height=info["height"], duration=round(duration, P), fps=round(_fps(info["video"]), P), has_audio=info["audio"] is not None,
                   resolution=resolution(info["width"], cfg), aspect=aspect(info["width"], info["height"], cfg), warnings=[])
     report["existing_cuts"] = existing_cuts(video, cfg, max_seconds)
-    report["burned_in_text"] = find_text(video, info, cfg, report["existing_cuts"], max_seconds)
+    if cfg["ocr"]["enabled"]:
+        report["burned_in_text"] = find_text(video, info, cfg, report["existing_cuts"], max_seconds)
+    else:  # postponed to group K: not looked for, and the report says so
+        report["burned_in_text"] = dict(method="not checked: watermark and text detection is postponed to group K", enabled=False, samples=0, regions=[], no_caption_zones=[], unchecked_short_shots=[], found=False)
     if info["audio"]:
         report["loudness"] = loudness(video, cfg, max_seconds)
         report["noise"] = noise_floor(video, cfg, max_seconds)
@@ -209,7 +212,8 @@ def add_faces(report, faces, shots, face_report, people=None):
     seen = max(per_shot, default=0)
     count = people["people"] if people else seen
     method = people["method"] if people else "most faces seen in one shot (face models not downloaded: python fetch_model.py yunet sface; cannot tell people apart across shots)"
-    mic = any(s["occluders"] for s in face_report["shots"])
+    labels = load()["near_face"]["podcast_labels"]
+    mic = any(o["label"] in labels and o["relation"] and not o["uncertain"] for s in face_report["shots"] for o in s["near_face"])
     report["speakers"] = dict(people=count, faces_per_shot=per_shot, per_shot_person=people["per_shot"] if people else None, face_similarity=people["face_similarity"] if people else None, method=method)
     report["podcast_signals"] = dict(occluder_near_mouth=mic, several_speakers=count > 1, existing_cuts=len(report["existing_cuts"]), seated_person=None)
     report["podcast_likely"] = mic or count > 1
@@ -220,25 +224,15 @@ def _shot_at(shots, t):
     return next((s for s in shots if s["start"] <= t < s["end"]), None)
 
 
-def same_camera(a, b, c):
-    """Two shots from one camera: the same person, about the same place and size in the picture."""
-    if not (a["found"] and b["found"]) or a.get("person") is None or a.get("person") != b.get("person"):
-        return False
-    (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = a["face_box"], b["face_box"]
-    shift = max(abs((ax0 + ax1) / 2 - (bx0 + bx1) / 2), abs((ay0 + ay1) / 2 - (by0 + by1) / 2))
-    size = (ax1 - ax0) / (bx1 - bx0)
-    return shift <= c["face_shift"] and 1 / c["size_ratio"] <= size <= c["size_ratio"]
-
-
 def short_shot_zones(report, face_report, rules=None):
     """No-caption zones for short shots where the text check had too few samples (needs people and face boxes, so it runs after add_faces).
-    Same camera as a shot where text was found: use those positions. Another camera: block the corners where watermarks usually sit."""
+    Same camera (pipeline/camera.py: same background) as a shot where text was found: use those positions. Another camera: block the corners where watermarks usually sit."""
     c = (rules or load())["input_check"]["ocr"]
     text, shots, p = report["burned_in_text"], face_report["shots"], load()["precision"]
     for gap in text.get("unchecked_short_shots", []):
         target = _shot_at(shots, (gap["start"] + gap["end"]) / 2)
         refs = [(z, _shot_at(shots, (z["start"] + z["end"]) / 2)) for z in text["no_caption_zones"] if z["source"] == "found in this shot"]
-        same = [(z, s) for z, s in refs if target and s and same_camera(target, s, c["same_camera"])]
+        same = [(z, s) for z, s in refs if target and s and target.get("camera") is not None and target.get("camera") == s.get("camera")]
         if same:
             for z, s in same:
                 text["no_caption_zones"].append(dict(start=gap["start"], end=gap["end"], box=z["box"], source=f"same camera as {s['start']}-{s['end']} s, where it was found"))

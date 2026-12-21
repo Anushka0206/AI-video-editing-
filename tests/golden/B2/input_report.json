@@ -1,0 +1,158 @@
+{
+ "source": "samples\\clip.mp4",
+ "width": 476,
+ "height": 848,
+ "duration": 27.8333,
+ "fps": 30.0,
+ "has_audio": true,
+ "resolution": {
+  "ok": false,
+  "zoom_cap": 1.12,
+  "upscale_recommended": true,
+  "warning": "low quality source (476 px wide): ask for the original; zoom limited to 112%"
+ },
+ "aspect": {
+  "ratio": 0.5613,
+  "is_target": true,
+  "action": "zoom only, no crop"
+ },
+ "warnings": [
+  "low quality source (476 px wide): ask for the original; zoom limited to 112%",
+  "source is below the target width: --upscale needs realesrgan-ncnn-vulkan"
+ ],
+ "existing_cuts": [
+  11.3,
+  12.4
+ ],
+ "burned_in_text": {
+  "method": "not checked: watermark and text detection is postponed to group K",
+  "enabled": false,
+  "samples": 0,
+  "regions": [],
+  "no_caption_zones": [],
+  "unchecked_short_shots": [],
+  "found": false
+ },
+ "loudness": {
+  "lufs": -15.4,
+  "lra": 2.4,
+  "target_lufs": -14,
+  "gain_db": 1.4
+ },
+ "noise": {
+  "noise_floor_db": -51.0,
+  "denoise": false
+ },
+ "manual_override": [],
+ "cameras": {
+  "per_shot": [
+   "A",
+   "B",
+   "A"
+  ],
+  "cameras": 2,
+  "comparisons": [
+   [
+    {
+     "common": 0.3059,
+     "hist": 1.0,
+     "ssim": 1.0,
+     "same": true
+    },
+    {
+     "common": 0.2872,
+     "hist": 0.6309,
+     "ssim": 0.9439,
+     "same": false
+    },
+    {
+     "common": 0.2999,
+     "hist": 0.9986,
+     "ssim": 0.994,
+     "same": true
+    }
+   ],
+   [
+    {
+     "common": 0.2872,
+     "hist": 0.6309,
+     "ssim": 0.9439,
+     "same": false
+    },
+    {
+     "common": 0.3072,
+     "hist": 1.0,
+     "ssim": 1.0,
+     "same": true
+    },
+    {
+     "common": 0.2833,
+     "hist": 0.6592,
+     "ssim": 0.9441,
+     "same": false
+    }
+   ],
+   [
+    {
+     "common": 0.2999,
+     "hist": 0.9986,
+     "ssim": 0.994,
+     "same": true
+    },
+    {
+     "common": 0.2833,
+     "hist": 0.6592,
+     "ssim": 0.9441,
+     "same": false
+    },
+    {
+     "common": 0.3033,
+     "hist": 1.0,
+     "ssim": 1.0,
+     "same": true
+    }
+   ]
+  ],
+  "method": "background colour histogram + SSIM with the person masked out (person mask model: modnet)"
+ },
+ "speakers": {
+  "people": 2,
+  "faces_per_shot": [
+   1,
+   1,
+   1
+  ],
+  "per_shot_person": [
+   "A",
+   "B",
+   "A"
+  ],
+  "face_similarity": [
+   [
+    1.0,
+    0.33,
+    0.9504
+   ],
+   [
+    0.33,
+    1.0,
+    0.3355
+   ],
+   [
+    0.9504,
+    0.3355,
+    1.0
+   ]
+  ],
+  "method": "YuNet + SFace face embeddings, clothes colour as a second signal"
+ },
+ "podcast_signals": {
+  "occluder_near_mouth": true,
+  "several_speakers": true,
+  "existing_cuts": 2,
+  "seated_person": null
+ },
+ "podcast_likely": true,
+ "seed": 1,
+ "trim_pauses": false
+}

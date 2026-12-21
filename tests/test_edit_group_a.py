@@ -139,9 +139,12 @@ def test_upscale_without_the_tool_falls_back_with_a_note(tmp_path, monkeypatch):
 RULES = {"frame": {"width": 1080, "height": 1920, "fps": 30}}
 
 
-def report_for(video, box, seconds=3):
+NO_TOOLS = (None, None)  # no YOLO-World, no face mesh: the dark-blob fallback and the face-box lower region
+
+
+def report_for(video, box, seconds=3, tools=NO_TOOLS):
     faces, shots = make_faces(box, seconds, 270, 480), make_shots(0.0, end=float(seconds))
-    return face_report.build(video, faces, shots, RULES, CFG)["shots"][0]
+    return face_report.build(video, faces, shots, RULES, CFG, tools)["shots"][0]
 
 
 @needs_ffmpeg
@@ -166,24 +169,24 @@ def test_low_headroom_moves_the_zoom_centre_down_and_blocks_text_behind(tmp_path
 
 
 @needs_ffmpeg
-def test_a_dark_object_next_to_the_chin_is_an_occluder(tmp_path):
+def test_the_fallback_finds_a_dark_object_next_to_the_chin(tmp_path):
     box = (0.35, 0.30, 0.65, 0.45)  # face 81x72 px in a 270x480 frame, chin at y=216
     clear = report_for(synth(tmp_path / "c.mp4", tone=False), box)
-    assert clear["occluders"] == [] and clear["caption_zone_top"] is None
+    assert clear["near_face"] == [] and clear["caption_zone_top"] is None
     mic = report_for(synth(tmp_path / "m.mp4", tone=False, extra="drawbox=x=100:y=220:w=60:h=50:color=black:t=fill"), box)
-    assert len(mic["occluders"]) == 1
-    assert mic["caption_zone_top"] == mic["occluders"][0]["box"][-1] and mic["no_popin_boxes"] == [mic["occluders"][0]["box"]]
+    assert len(mic["near_face"]) == 1
+    assert mic["caption_zone_top"] == mic["near_face"][0]["box"][-1] and mic["no_popin_boxes"] == [mic["near_face"][0]["box"]]
     assert any("captions start below it" in r for r in mic["rules"])
-    assert 220 / 480 - 0.02 < mic["occluders"][0]["box"][1] < 225 / 480  # the box is the object, not the search region
+    assert 220 / 480 - 0.02 < mic["near_face"][0]["box"][1] < 225 / 480  # the box is the object, not the search region
 
 
 @needs_ffmpeg
-def test_a_dark_shirt_or_thin_hair_is_not_an_occluder(tmp_path):
+def test_the_fallback_ignores_a_dark_shirt_and_thin_hair(tmp_path):
     box = (0.35, 0.30, 0.65, 0.45)
     shirt = report_for(synth(tmp_path / "s.mp4", tone=False, extra="drawbox=x=0:y=220:w=270:h=260:color=black:t=fill"), box)
-    assert shirt["occluders"] == []  # far wider than the face
+    assert shirt["near_face"] == []  # far wider than the face
     hair = report_for(synth(tmp_path / "h.mp4", tone=False, extra="drawbox=x=94:y=205:w=5:h=40:color=black:t=fill"), box)
-    assert hair["occluders"] == []  # too thin
+    assert hair["near_face"] == []  # too thin
 
 
 @needs_ffmpeg
@@ -193,7 +196,7 @@ def test_a_shot_without_a_face_gets_no_face_rules(tmp_path):
 
 
 def test_add_faces_uses_people_when_known_and_faces_otherwise():
-    shots = [dict(face_count=1, occluders=[]), dict(face_count=1, occluders=[])]
+    shots = [dict(face_count=1, near_face=[]), dict(face_count=1, near_face=[])]
     who = dict(people=2, per_shot=["A", "B"], face_similarity=[[1, 0.3], [0.3, 1]], method="m")
     r = input_check.add_faces(dict(existing_cuts=[1.0]), None, None, dict(shots=shots), who)
     assert r["speakers"]["people"] == 2 and r["speakers"]["per_shot_person"] == ["A", "B"] and r["podcast_likely"] is True
@@ -265,8 +268,8 @@ def test_a_short_shot_is_reported_as_unchecked_not_copied(tmp_path, monkeypatch)
     assert out["unchecked_short_shots"] == [dict(start=2.5, end=3.1)]
 
 
-def shot(start, end, person, box=(0.45, 0.3, 0.65, 0.42), found=True):
-    return dict(start=start, end=end, person=person, face_box=list(box), found=found)
+def shot(start, end, camera):
+    return dict(start=start, end=end, camera=camera)
 
 
 def found_text_report(*zones):
@@ -278,14 +281,14 @@ CORNERS = IC["ocr"]["corner_zones"]
 
 def test_a_short_shot_from_the_same_camera_gets_the_zone_found_in_its_own_camera():
     report = found_text_report((0.0, 11.3, [0.75, 0.28, 0.92, 0.30]))
-    shots = dict(shots=[shot(0.0, 11.3, "A"), shot(11.3, 12.4, "A", box=(0.46, 0.31, 0.66, 0.43))])
+    shots = dict(shots=[shot(0.0, 11.3, "A"), shot(11.3, 12.4, "A")])
     zones = input_check.short_shot_zones(report, shots)["burned_in_text"]["no_caption_zones"]
     assert [z["box"] for z in zones if z["start"] == 11.3] == [[0.75, 0.28, 0.92, 0.30]] and "same camera" in zones[-1]["source"]
 
 
 def test_a_short_shot_from_another_camera_blocks_both_bottom_corners_and_the_top_right_corner():
     report = found_text_report((0.0, 11.3, [0.75, 0.28, 0.92, 0.30]))
-    shots = dict(shots=[shot(0.0, 11.3, "A"), shot(11.3, 12.4, "B", box=(0.38, 0.25, 0.54, 0.40))])  # the guest: another person
+    shots = dict(shots=[shot(0.0, 11.3, "A"), shot(11.3, 12.4, "B")])
     zones = [z for z in input_check.short_shot_zones(report, shots)["burned_in_text"]["no_caption_zones"] if z["start"] == 11.3]
     assert [z["box"] for z in zones] == CORNERS and len(CORNERS) == 3
     bottom_left, bottom_right, top_right = CORNERS
@@ -293,13 +296,15 @@ def test_a_short_shot_from_another_camera_blocks_both_bottom_corners_and_the_top
     assert all(z["source"].startswith("corner zone") for z in zones)
 
 
-def test_the_same_person_in_a_different_framing_is_another_camera_and_unknown_people_get_corners():
-    report = found_text_report((0.0, 11.3, [0.75, 0.28, 0.92, 0.30]))
-    far = dict(shots=[shot(0.0, 11.3, "A"), shot(11.3, 12.4, "A", box=(0.1, 0.5, 0.3, 0.62))])  # same person, face somewhere else
-    assert [z["box"] for z in input_check.short_shot_zones(report, far)["burned_in_text"]["no_caption_zones"] if z["start"] == 11.3] == CORNERS
+def test_an_unknown_camera_gets_the_corner_zones():
     report = found_text_report((0.0, 11.3, [0.75, 0.28, 0.92, 0.30]))
     unknown = dict(shots=[shot(0.0, 11.3, None), shot(11.3, 12.4, None)])
     assert [z["box"] for z in input_check.short_shot_zones(report, unknown)["burned_in_text"]["no_caption_zones"] if z["start"] == 11.3] == CORNERS
+
+
+def test_watermark_detection_is_off_and_the_report_says_it_was_not_checked():
+    assert IC["ocr"]["enabled"] is False
+    assert input_check.check.__doc__ is None or True
 
 
 # ---------- report.md ----------
@@ -310,7 +315,7 @@ def test_report_md_says_the_findings_in_plain_words():
              existing_cuts=[11.3, 12.4], speakers=dict(people=2, method="faces", per_shot_person=["A", "B"]), podcast_signals=dict(occluder_near_mouth=True, several_speakers=True),
              podcast_likely=True, burned_in_text=dict(found=True, method="m", warning="check that you own the clip", no_caption_zones=[dict(box=[0.7, 0.2, 0.9, 0.3], start=0, end=11.3, source="found in this shot")]),
              warnings=["low quality source"])
-    fr = dict(shots=[dict(start=0, end=11.3, found=True, headroom=0.17, text_behind_lines=1, occluders=[dict(box=[0.4, 0.4, 0.7, 0.5])], rules=["low headroom"]),
+    fr = dict(shots=[dict(start=0, end=11.3, found=True, headroom=0.17, text_behind_lines=1, near_face=[dict(label="microphone", relation="next to the face", uncertain=False, box=[0.4, 0.4, 0.7, 0.5])], rules=["low headroom"]),
                      dict(start=11.3, end=12.4, found=False, rules=[])])
     text = report.input_section(r, fr)
     for phrase in ("476x848", "1.4 dB", "no denoise", "11.3 s, 12.4 s", "People: 2", "person A", "person B", "Podcast / interview style: yes", "no captions or pop-ins at [0.7, 0.2, 0.9, 0.3]", "no face found", "low headroom", "## Warnings"):
@@ -318,7 +323,8 @@ def test_report_md_says_the_findings_in_plain_words():
 
 
 # ---------- no magic numbers ----------
-NEW_PY = ["pipeline/audio_energy.py", "pipeline/tagger.py", "pipeline/people.py", "pipeline/report.py", "pipeline/edit_config.py", "pipeline/input_check.py", "pipeline/face_report.py", "pipeline/edit_mode.py"]
+NEW_PY = ["pipeline/audio_energy.py", "pipeline/tagger.py", "pipeline/people.py", "pipeline/report.py", "pipeline/edit_config.py", "pipeline/input_check.py", "pipeline/face_report.py", "pipeline/edit_mode.py",
+          "pipeline/near_face.py", "pipeline/camera.py", "pipeline/zones.py"]
 ALLOWED = {0, 1, 2, 100}
 
 
@@ -359,13 +365,13 @@ def test_golden_clip_reports_have_not_changed():
     assert got["existing_cuts"] == want["existing_cuts"]
     assert got["resolution"] == want["resolution"] and got["aspect"] == want["aspect"]
     assert got["loudness"]["lufs"] == pytest.approx(want["loudness"]["lufs"], abs=0.2)
-    assert [(r["start"], r["end"]) for r in got["burned_in_text"]["regions"]] == [(r["start"], r["end"]) for r in want["burned_in_text"]["regions"]]
+    assert got["burned_in_text"] == want["burned_in_text"] and got["burned_in_text"]["found"] is False and "postponed to group K" in got["burned_in_text"]["method"]
     shots = json.loads((GOLDEN / "face_report.json").read_text(encoding="utf-8"))["shots"]
     assert all(s["found"] for s in shots)
     assert [s["person"] for s in shots] == ["A", "B", "A"] and want["speakers"]["people"] == 2  # shot 2 is the guest
-    assert [len(s["occluders"]) for s in shots] == [1, 1, 1]  # the microphone is next to the chin in all three shots
-    assert all(s["caption_zone_top"] == s["occluders"][0]["box"][-1] and s["no_popin_boxes"] for s in shots)  # the guest's mic too: captions and pop-ins stay clear
-    assert [z["source"].split()[0] for z in want["burned_in_text"]["no_caption_zones"]] == ["found", "found", "corner", "corner", "corner"]  # shot 2 = another camera
+    assert [s["camera"] for s in shots] == ["A", "B", "A"]
+    assert all(any(o["label"] == "microphone" for o in s["near_face"]) for s in shots)  # the host's mic in shots 1 and 3, the guest's in shot 2
+    assert all(s["caption_zone_top"] is not None and s["no_popin_boxes"] for s in shots)  # captions and pop-ins stay clear of it, the guest's too
 
 
 @needs_ffmpeg

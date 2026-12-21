@@ -1,33 +1,269 @@
 {
-  "topic": "facing discomfort to make a change",
-  "niche": "motivation",
-  "overall_mood": "serious-inspiring",
-  "beats": [
-    {"type": "hook", "start_word": 0, "end_word": 25},
-    {"type": "problem", "start_word": 26, "end_word": 47},
-    {"type": "solution", "start_word": 48, "end_word": 70},
-    {"type": "reason", "start_word": 71, "end_word": 84},
-    {"type": "proof", "start_word": 85, "end_word": 115}
-  ],
-  "key_point": {"start_word": 103, "end_word": 115},
-  "sentences": [
-    {"start_word": 0, "end_word": 25, "kind": "instruction", "energy": 3, "emotion": "serious", "visualizable": false, "visual_idea": null, "visual_type": "none",
-     "headline": "Take action immediately", "words": [{"i": 4, "role": "keyword"}, {"i": 24, "role": "action"}, {"i": 25, "role": "punch"}], "objects": []},
-    {"start_word": 26, "end_word": 43, "kind": "statement", "energy": 3, "emotion": "negative", "visualizable": true, "visual_idea": "comments on a phone saying they do not feel good in their body", "visual_type": "quote",
-     "headline": null, "words": [{"i": 28, "role": "keyword"}, {"i": 38, "role": "negative"}], "objects": []},
-    {"start_word": 44, "end_word": 47, "kind": "statement", "energy": 3, "emotion": "negative", "visualizable": false, "visual_idea": null, "visual_type": "none",
-     "headline": null, "words": [{"i": 45, "role": "negative"}], "objects": []},
-    {"start_word": 48, "end_word": 57, "kind": "question", "energy": 3, "emotion": "curious", "visualizable": false, "visual_idea": null, "visual_type": "none",
-     "headline": "What's the first step?", "words": [{"i": 49, "role": "question_word"}, {"i": 57, "role": "keyword"}], "objects": []},
-    {"start_word": 58, "end_word": 70, "kind": "instruction", "energy": 4, "emotion": "serious", "visualizable": true, "visual_idea": "a mirror", "visual_type": "icon",
-     "headline": "Look in the mirror", "words": [{"i": 66, "role": "keyword"}, {"i": 70, "role": "punch"}], "objects": [{"i": 66, "name": "mirror", "kind": "thing"}]},
-    {"start_word": 71, "end_word": 84, "kind": "statement", "energy": 4, "emotion": "inspiring", "visualizable": false, "visual_idea": null, "visual_type": "none",
-     "headline": "That's when you change", "words": [{"i": 75, "role": "keyword"}, {"i": 84, "role": "punch"}], "objects": []},
-    {"start_word": 85, "end_word": 94, "kind": "statement", "energy": 2, "emotion": "neutral", "visualizable": false, "visual_idea": null, "visual_type": "none",
-     "headline": null, "words": [{"i": 93, "role": "keyword"}], "objects": []},
-    {"start_word": 95, "end_word": 102, "kind": "statement", "energy": 2, "emotion": "neutral", "visualizable": false, "visual_idea": null, "visual_type": "none",
-     "headline": null, "words": [{"i": 102, "role": "name"}], "objects": [{"i": 102, "name": "michael", "kind": "thing"}]},
-    {"start_word": 103, "end_word": 115, "kind": "comparison", "energy": 5, "emotion": "inspiring", "visualizable": true, "visual_idea": "two scales weighing the pain of changing against the pain of staying the same", "visual_type": "comparison",
-     "headline": "The pain of changing", "words": [{"i": 104, "role": "negative"}, {"i": 110, "role": "punch"}, {"i": 113, "role": "negative"}], "objects": []}
-  ]
+ "topic": "facing discomfort to make a change",
+ "niche": "motivation",
+ "overall_mood": "serious-inspiring",
+ "beats": [
+  {
+   "type": "hook",
+   "start_word": 0,
+   "end_word": 25
+  },
+  {
+   "type": "problem",
+   "start_word": 26,
+   "end_word": 47
+  },
+  {
+   "type": "solution",
+   "start_word": 48,
+   "end_word": 70
+  },
+  {
+   "type": "reason",
+   "start_word": 71,
+   "end_word": 84
+  },
+  {
+   "type": "proof",
+   "start_word": 85,
+   "end_word": 115
+  }
+ ],
+ "key_point": {
+  "start_word": 103,
+  "end_word": 115
+ },
+ "sentences": [
+  {
+   "start_word": 0,
+   "end_word": 25,
+   "kind": "instruction",
+   "energy": 3,
+   "emotion": "serious",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [
+    {
+     "i": 4,
+     "role": "keyword"
+    },
+    {
+     "i": 24,
+     "role": "action"
+    }
+   ],
+   "objects": [],
+   "headline_words": [
+    23,
+    24,
+    25
+   ],
+   "punch_candidates": [
+    25
+   ]
+  },
+  {
+   "start_word": 26,
+   "end_word": 43,
+   "kind": "statement",
+   "energy": 3,
+   "emotion": "negative",
+   "visualizable": true,
+   "visual_idea": "comments on a phone saying they do not feel good in their body",
+   "visual_type": "quote",
+   "words": [
+    {
+     "i": 28,
+     "role": "keyword"
+    },
+    {
+     "i": 38,
+     "role": "negative"
+    }
+   ],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": []
+  },
+  {
+   "start_word": 44,
+   "end_word": 47,
+   "kind": "statement",
+   "energy": 3,
+   "emotion": "negative",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [
+    {
+     "i": 45,
+     "role": "negative"
+    }
+   ],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": []
+  },
+  {
+   "start_word": 48,
+   "end_word": 57,
+   "kind": "question",
+   "energy": 3,
+   "emotion": "curious",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [
+    {
+     "i": 49,
+     "role": "question_word"
+    },
+    {
+     "i": 57,
+     "role": "keyword"
+    }
+   ],
+   "objects": [],
+   "headline_words": [
+    49,
+    50,
+    51,
+    52
+   ],
+   "punch_candidates": []
+  },
+  {
+   "start_word": 58,
+   "end_word": 70,
+   "kind": "instruction",
+   "energy": 4,
+   "emotion": "serious",
+   "visualizable": true,
+   "visual_idea": "a mirror",
+   "visual_type": "icon",
+   "words": [
+    {
+     "i": 66,
+     "role": "keyword"
+    }
+   ],
+   "objects": [
+    {
+     "i": 66,
+     "name": "mirror",
+     "kind": "thing"
+    }
+   ],
+   "headline_words": [
+    63,
+    64,
+    65,
+    66
+   ],
+   "punch_candidates": [
+    70
+   ]
+  },
+  {
+   "start_word": 71,
+   "end_word": 84,
+   "kind": "statement",
+   "energy": 4,
+   "emotion": "inspiring",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [
+    {
+     "i": 75,
+     "role": "keyword"
+    }
+   ],
+   "objects": [],
+   "headline_words": [
+    76,
+    77,
+    78,
+    84
+   ],
+   "punch_candidates": [
+    84
+   ]
+  },
+  {
+   "start_word": 85,
+   "end_word": 94,
+   "kind": "statement",
+   "energy": 2,
+   "emotion": "neutral",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [
+    {
+     "i": 93,
+     "role": "keyword"
+    }
+   ],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": []
+  },
+  {
+   "start_word": 95,
+   "end_word": 102,
+   "kind": "statement",
+   "energy": 2,
+   "emotion": "neutral",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [
+    {
+     "i": 102,
+     "role": "name"
+    }
+   ],
+   "objects": [
+    {
+     "i": 102,
+     "name": "michael",
+     "kind": "thing"
+    }
+   ],
+   "headline_words": [],
+   "punch_candidates": []
+  },
+  {
+   "start_word": 103,
+   "end_word": 115,
+   "kind": "comparison",
+   "energy": 5,
+   "emotion": "inspiring",
+   "visualizable": true,
+   "visual_idea": "two scales weighing the pain of changing against the pain of staying the same",
+   "visual_type": "comparison",
+   "words": [
+    {
+     "i": 104,
+     "role": "negative"
+    },
+    {
+     "i": 113,
+     "role": "negative"
+    }
+   ],
+   "objects": [],
+   "headline_words": [
+    103,
+    104,
+    105,
+    106
+   ],
+   "punch_candidates": [
+    110
+   ]
+  }
+ ]
 }
