@@ -26,7 +26,7 @@
   12.4
  ],
  "burned_in_text": {
-  "method": "opencv text-like blobs (tesseract not installed, so this can be wrong)",
+  "method": "OpenCV text-like blobs + tesseract",
   "samples": 84,
   "regions": [
    {
@@ -52,7 +52,48 @@
     "end": 27.8333
    }
   ],
+  "no_caption_zones": [
+   {
+    "start": 0.0,
+    "end": 11.3,
+    "box": [
+     0.7573,
+     0.2854,
+     0.9198,
+     0.3029
+    ],
+    "source": "found in this shot"
+   },
+   {
+    "start": 12.4,
+    "end": 27.8333,
+    "box": [
+     0.7573,
+     0.2854,
+     0.9198,
+     0.3029
+    ],
+    "source": "found in this shot"
+   },
+   {
+    "start": 11.3,
+    "end": 12.4,
+    "box": [
+     0.7573,
+     0.2854,
+     0.9198,
+     0.3029
+    ],
+    "source": "inherited from other shots (this shot was too short to check)"
+   }
+  ],
   "found": true,
+  "words": [
+   "GEKKO",
+   "GEKKO!",
+   "GEKKOVI",
+   "GEKKOVISION"
+  ],
   "warning": "text that stays in one place was found in the picture: it may be a watermark or someone else's handle. Check that you own the clip, keep captions and your own handle off that area."
  },
  "loudness": {
@@ -66,17 +107,39 @@
   "denoise": false
  },
  "speakers": {
-  "count": 1,
-  "method": "faces in the shot (no voice analysis, no mouth tracking)",
-  "per_shot": [
+  "people": 2,
+  "faces_per_shot": [
    1,
    1,
    1
-  ]
+  ],
+  "per_shot_person": [
+   "A",
+   "B",
+   "A"
+  ],
+  "face_similarity": [
+   [
+    1.0,
+    0.33,
+    0.9504
+   ],
+   [
+    0.33,
+    1.0,
+    0.3355
+   ],
+   [
+    0.9504,
+    0.3355,
+    1.0
+   ]
+  ],
+  "method": "YuNet + SFace face embeddings, clothes colour as a second signal"
  },
  "podcast_signals": {
   "occluder_near_mouth": true,
-  "several_speakers": false,
+  "several_speakers": true,
   "existing_cuts": 2,
   "seated_person": null
  },

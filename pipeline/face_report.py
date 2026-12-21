@@ -24,24 +24,34 @@ def _clamp(v):
     return min(1.0, max(0.0, v))
 
 
-def _dark_share(frame, face, c):
-    """Share of dark pixels between the mouth and just under the chin: a microphone, a hand or a dark object covering the mouth."""
+def _dark_object(frame, face, c):
+    """The biggest dark, compact blob next to the chin (a microphone, a hand), as a 0..1 box, or None.
+    Hair strands are too thin, a dark shirt or wall is wider than an object can be."""
     h, w = frame.shape[:2]
     x0, y0, x1, y1 = face
     fw, fh = x1 - x0, y1 - y0
-    trim = (1 - c["width_share"]) / 2 * fw
-    region = [x0 + trim, y0 + c["mouth_from"] * fh, x1 - trim, min(1.0, y0 + c["to"] * fh)]
-    rx0, ry0, rx1, ry1 = region
-    ax, ay, bx, by = round(rx0 * w), round(ry0 * h), round(rx1 * w), round(ry1 * h)
+    left, right = max(0.0, x0 - c["band_side"] * fw), min(1.0, x1 + c["band_side"] * fw)
+    top, bottom = max(0.0, y1 - c["band_up"] * fh), min(1.0, y1 + c["band_down"] * fh)
+    ax, ay, bx, by = round(left * w), round(top * h), round(right * w), round(bottom * h)
     if bx <= ax or by <= ay:
-        return 0.0, region
+        return None
     gray = cv2.cvtColor(frame[ay:by, ax:bx], cv2.COLOR_BGR2GRAY)
-    return float((gray < c["dark_value"]).mean()), region
+    count, _, stats, _ = cv2.connectedComponentsWithStats((gray < c["dark_value"]).astype(np.uint8))
+    best = None
+    for i in range(1, count):
+        px, py, pw, ph, area = (int(v) for v in stats[i])
+        if area < c["min_area_share"] * fw * w * fh * h or pw > c["max_width_faces"] * fw * w or py > c["reach_share"] * (by - ay):
+            continue
+        if ax + px + pw <= x0 * w or ax + px >= x1 * w:  # not under or over the face
+            continue
+        if best is None or area > best[0]:
+            best = (area, [(ax + px) / w, (ay + py) / h, (ax + px + pw) / w, (ay + py + ph) / h])
+    return best[-1] if best else None
 
 
 def _occluders(cap, faces, shot, median_box, c, p):
-    """Frames are read from the video; a box is reported when most samples agree."""
-    hits, region = 0, None
+    """Frames are read from the video; an object is reported when most samples agree, at the median of the boxes."""
+    found = []
     times = np.linspace(shot.start, shot.end, c["samples_per_shot"] + 2)[1:-1]
     for t in times:
         index = min(len(faces.frames) - 1, round(t * faces.fps))
@@ -49,12 +59,11 @@ def _occluders(cap, faces, shot, median_box, c, p):
         face = _primary(boxes) if boxes else median_box
         cap.set(cv2.CAP_PROP_POS_FRAMES, index)
         ok, frame = cap.read()
-        if not ok:
-            continue
-        share, region = _dark_share(frame, face, c)
-        hits += share >= c["min_dark_share"]
-    if region and hits / len(times) >= c["min_hit_share"]:
-        return [dict(kind="dark object near the mouth (microphone, hand or clothing)", box=[round(_clamp(v), p) for v in region])]
+        box = _dark_object(frame, face, c) if ok else None
+        if box:
+            found.append(box)
+    if found and len(found) / len(times) >= c["min_hit_share"]:
+        return [dict(kind="dark object next to the chin (microphone or hand)", box=[round(_clamp(float(v)), p) for v in np.median(np.array(found), axis=0)])]
     return []
 
 
@@ -95,7 +104,7 @@ def build(video, faces, shots, rules, cfg=None):
             if item["occluders"]:
                 item["caption_zone_top"] = max(o["box"][-1] for o in item["occluders"])
                 item["no_popin_boxes"] = [o["box"] for o in item["occluders"]]
-                item["rules"].append("something covers the mouth: captions start below it and no pop-in goes over it")
+                item["rules"].append("an object sits next to the chin: captions start below it and no pop-in goes over it")
             result.append(item)
     finally:
         cap.release()

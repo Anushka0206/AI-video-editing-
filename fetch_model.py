@@ -9,8 +9,13 @@ def verify(p,c):
 if __name__=="__main__":
     import argparse
     ap=argparse.ArgumentParser()
-    ap.add_argument("model",choices=["birefnet","modnet"],default="birefnet",nargs="?")
-    cfg=json.loads((root/"config/segment.json").read_text())[ap.parse_args().model]
+    ap.add_argument("model",choices=["birefnet","modnet","yunet","sface"],default="birefnet",nargs="?")
+    name=ap.parse_args().model
+    if name in ("yunet","sface"):  # face models for --mode edit, listed in config/rules.yaml
+        import yaml
+        cfg=yaml.safe_load((root/"config/rules.yaml").read_text(encoding="utf-8"))["people"]["models"][name]
+    else:
+        cfg=json.loads((root/"config/segment.json").read_text())[name]
     path=root/cfg["path"]
     path.parent.mkdir(exist_ok=True)
     if not path.exists():

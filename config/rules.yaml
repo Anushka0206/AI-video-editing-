@@ -26,14 +26,20 @@ input_check:           # Part 18
     window_s: 0.05
     quiet_share: 0.1    # the quietest 10% of the windows are the pauses
     db_per_decade: 20
+    calm_lra_lu: 4      # a calm, even speaker (Part 21): the edit needs more visual events
     eps: 1.0e-9
   ocr:
     sample_fps: 3
     max_frames: 120
     min_samples: 3      # samples needed inside one stretch between cuts
+    short_shot_s: 1.5   # a shot shorter than this with no text found inherits the positions found in other shots
+    tesseract_every: 2  # with tesseract only every 2nd sample is read (it is slow)
+    tesseract_paths:    # looked at when tesseract is not on PATH
+      - C:/Program Files/Tesseract-OCR/tesseract.exe
+      - C:/Program Files (x86)/Tesseract-OCR/tesseract.exe
     width: 960
     min_conf: 50        # tesseract word confidence
-    min_chars: 2
+    min_chars: 4        # shorter "words" from tesseract are noise
     static_share: 0.4   # text that stays at the same place in this share of the samples = burned in
     min_area_share: 0.0004
     max_value: 255
@@ -60,11 +66,36 @@ face_report:           # Part 19
   text_behind_line_px: 170
   body_half_width: 1.6  # shoulders: this many face widths each side of the face centre
   body_top_gap: 0.25    # of the face height under the chin
-  occluder:
+  occluder:             # a dark compact object (microphone, hand) just under or over the chin
     samples_per_shot: 3
-    mouth_from: 0.62    # region from here down the face box ...
-    to: 1.1             # ... to just under the chin
-    width_share: 0.7
-    dark_value: 60      # grey level 0..255 counted as dark
-    min_dark_share: 0.30
+    dark_value: 30      # grey level 0..255 counted as dark (a navy shirt is lighter than a microphone)
+    band_up: 0.1        # search from this far above the chin (face heights) ...
+    band_down: 1.1      # ... to this far below it
+    band_side: 0.4      # face widths each side of the face
+    min_area_share: 0.15  # of the face area; thinner hair strands are ignored
+    max_width_faces: 1.5  # wider than this is a dark shirt or a background, not an object
+    reach_share: 0.5    # the object must start in the upper half of the search band (next to the chin)
     min_hit_share: 0.5  # share of the samples that must agree
+
+people:                # who is in which shot (faces + clothes)
+  models:
+    yunet:
+      path: models/face_detection_yunet_2023mar.onnx
+      url: https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
+      sha256: 8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4   # pinned from the first download
+    sface:
+      path: models/face_recognition_sface_2021dec.onnx
+      url: https://github.com/opencv/opencv_zoo/raw/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx
+      sha256: 0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79   # pinned from the first download
+  samples_per_shot: 5
+  detect_score: 0.6
+  detect_nms: 0.3
+  detect_top_k: 5000
+  same_face_cos: 0.60    # at or above: the same person
+  maybe_face_cos: 0.30   # below: a different person; in between the clothes decide
+  same_clothes_corr: 0.80
+  torso_top: 1.25        # clothes sampled from here ...
+  torso_bottom: 2.6      # ... to here, in face heights under the face top
+  torso_side: 0.5        # face widths each side of the face
+  hist_bins: [16, 8]
+  hist_ranges: [0, 180, 0, 256]

@@ -23,14 +23,33 @@
     0.9459,
     1.0
    ],
-   "occluders": [],
+   "occluders": [
+    {
+     "kind": "dark object next to the chin (microphone or hand)",
+     "box": [
+      0.4496,
+      0.4045,
+      0.7038,
+      0.5483
+     ]
+    }
+   ],
    "text_behind_lines": 1,
    "zoom_centre_y": 0.4134,
-   "caption_zone_top": null,
-   "no_popin_boxes": [],
+   "caption_zone_top": 0.5483,
+   "no_popin_boxes": [
+    [
+     0.4496,
+     0.4045,
+     0.7038,
+     0.5483
+    ]
+   ],
    "rules": [
-    "low headroom: the zoom centre moves down so the head is never cut off at the top"
-   ]
+    "low headroom: the zoom centre moves down so the head is never cut off at the top",
+    "an object sits next to the chin: captions start below it and no pop-in goes over it"
+   ],
+   "person": "A"
   },
   {
    "start": 11.3,
@@ -53,29 +72,30 @@
    ],
    "occluders": [
     {
-     "kind": "dark object near the mouth (microphone, hand or clothing)",
+     "kind": "dark object next to the chin (microphone or hand)",
      "box": [
-      0.5202,
-      0.3351,
-      0.6825,
-      0.3977
+      0.3803,
+      0.388,
+      0.5378,
+      0.4741
      ]
     }
    ],
    "text_behind_lines": 2,
    "zoom_centre_y": 0.3215,
-   "caption_zone_top": 0.3977,
+   "caption_zone_top": 0.4741,
    "no_popin_boxes": [
     [
-     0.5202,
-     0.3351,
-     0.6825,
-     0.3977
+     0.3803,
+     0.388,
+     0.5378,
+     0.4741
     ]
    ],
    "rules": [
-    "something covers the mouth: captions start below it and no pop-in goes over it"
-   ]
+    "an object sits next to the chin: captions start below it and no pop-in goes over it"
+   ],
+   "person": "B"
   },
   {
    "start": 12.4,
@@ -96,14 +116,33 @@
     0.9305,
     1.0
    ],
-   "occluders": [],
+   "occluders": [
+    {
+     "kind": "dark object next to the chin (microphone or hand)",
+     "box": [
+      0.4496,
+      0.4057,
+      0.7038,
+      0.5531
+     ]
+    }
+   ],
    "text_behind_lines": 1,
    "zoom_centre_y": 0.4168,
-   "caption_zone_top": null,
-   "no_popin_boxes": [],
+   "caption_zone_top": 0.5531,
+   "no_popin_boxes": [
+    [
+     0.4496,
+     0.4057,
+     0.7038,
+     0.5531
+    ]
+   ],
    "rules": [
-    "low headroom: the zoom centre moves down so the head is never cut off at the top"
-   ]
+    "low headroom: the zoom centre moves down so the head is never cut off at the top",
+    "an object sits next to the chin: captions start below it and no pop-in goes over it"
+   ],
+   "person": "A"
   }
  ]
 }

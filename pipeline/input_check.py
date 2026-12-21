@@ -135,21 +135,25 @@ def static_regions(masks, c):
     return regions
 
 
+def tesseract_exe(c):
+    found = shutil.which("tesseract")
+    return found or next((str(Path(p)) for p in c["tesseract_paths"] if Path(p).exists()), None)
+
+
 def find_text(video, info, cfg, cuts=(), max_seconds=None):
     """Burned-in text, looked for inside each stretch between the clip's own cuts (a watermark may sit somewhere else in the next camera)."""
     c = cfg["ocr"]
     w = c["width"]
     h = round(w * info["height"] / info["width"] / 2) * 2
-    exe = shutil.which("tesseract")
+    exe = tesseract_exe(c)
     times, masks, words = [], [], []
     source = media.frames(video, c["sample_fps"], w, h, "gray", max_seconds)
     try:
         for i, gray in enumerate(itertools.islice(source, c["max_frames"])):
-            if exe:
-                boxes, said = tesseract_boxes(gray, c, exe)
-                words += said
-            else:
-                boxes = text_boxes(gray, c)
+            boxes = text_boxes(gray, c)  # always: tesseract cannot read small stylised overlay text, the blob detector can find where it is
+            if exe and not i % c["tesseract_every"]:
+                more, said = tesseract_boxes(gray, c, exe)
+                boxes, words = boxes + more, words + said
             m = np.zeros(gray.shape, np.uint8)
             for x0, y0, x1, y1 in boxes:
                 m[y0:y1, x0:x1] = 1
@@ -157,13 +161,23 @@ def find_text(video, info, cfg, cuts=(), max_seconds=None):
             times.append(i / c["sample_fps"])
     finally:
         source.close()
-    edges = [0.0, *cuts, float("inf")]
-    regions = []
+    edges = [0.0, *cuts, info["duration"]]
+    regions, zones, missed = [], [], []
     for start, end in zip(edges, edges[1:]):
         part = [m for t, m in zip(times, masks) if start <= t < end]
-        if len(part) >= c["min_samples"]:
-            regions += [dict(r, start=round(start, P), end=round(min(end, info["duration"]), P)) for r in static_regions(part, c)]
-    out = dict(method="tesseract" if exe else "opencv text-like blobs (tesseract not installed, so this can be wrong)", samples=len(masks), regions=regions, found=bool(regions))
+        found = static_regions(part, c) if len(part) >= c["min_samples"] else []
+        for r in found:
+            regions.append(dict(r, start=round(start, P), end=round(end, P)))
+            zones.append(dict(start=round(start, P), end=round(end, P), box=r["box"], source="found in this shot"))
+        if not found and end - start < c["short_shot_s"]:
+            missed.append((start, end))
+    boxes = []
+    for r in regions:
+        if r["box"] not in boxes:
+            boxes.append(r["box"])
+    for start, end in missed:  # a short shot gives too few samples: keep the positions seen in the other shots, to be safe
+        zones += [dict(start=round(start, P), end=round(end, P), box=b, source="inherited from other shots (this shot was too short to check)") for b in boxes]
+    out = dict(method="OpenCV text-like blobs + tesseract" if exe else "OpenCV text-like blobs (tesseract not installed, so this can be wrong)", samples=len(masks), regions=regions, no_caption_zones=zones, found=bool(regions))
     if exe:
         out["words"] = sorted(set(words))[:c["max_frames"]]
     if regions:
@@ -194,14 +208,17 @@ def check(video, max_seconds=None, rules=None):
     return report
 
 
-def add_faces(report, faces, shots, face_report):
-    """Speakers (the face in the shot) and the podcast / interview hint (Part 23), once faces and the face report exist."""
+def add_faces(report, faces, shots, face_report, people=None):
+    """Speakers and the podcast / interview hint (Part 23), once faces and the face report exist.
+    people = people.identify(...); without it (models not downloaded) the most faces seen in one shot is the count."""
     per_shot = [s["face_count"] for s in face_report["shots"]]
-    speakers = max(per_shot, default=0)
+    seen = max(per_shot, default=0)
+    count = people["people"] if people else seen
+    method = people["method"] if people else "most faces seen in one shot (face models not downloaded: python fetch_model.py yunet sface; cannot tell people apart across shots)"
     mic = any(s["occluders"] for s in face_report["shots"])
-    report["speakers"] = dict(count=speakers, method="faces in the shot (no voice analysis, no mouth tracking)", per_shot=per_shot)
-    report["podcast_signals"] = dict(occluder_near_mouth=mic, several_speakers=speakers > 1, existing_cuts=len(report["existing_cuts"]), seated_person=None)
-    report["podcast_likely"] = mic or speakers > 1
+    report["speakers"] = dict(people=count, faces_per_shot=per_shot, per_shot_person=people["per_shot"] if people else None, face_similarity=people["face_similarity"] if people else None, method=method)
+    report["podcast_signals"] = dict(occluder_near_mouth=mic, several_speakers=count > 1, existing_cuts=len(report["existing_cuts"]), seated_person=None)
+    report["podcast_likely"] = mic or count > 1
     return report
 
 

@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from conftest import make_faces, make_shots
-from pipeline import edit_config, face_report, input_check
+from pipeline import edit_config, face_report, input_check, people
 from pipeline.schema import ROOT
 
 CFG = edit_config.load()
@@ -166,14 +166,24 @@ def test_low_headroom_moves_the_zoom_centre_down_and_blocks_text_behind(tmp_path
 
 
 @needs_ffmpeg
-def test_a_dark_object_in_front_of_the_mouth_is_an_occluder(tmp_path):
-    box = (0.35, 0.30, 0.65, 0.45)
+def test_a_dark_object_next_to_the_chin_is_an_occluder(tmp_path):
+    box = (0.35, 0.30, 0.65, 0.45)  # face 81x72 px in a 270x480 frame, chin at y=216
     clear = report_for(synth(tmp_path / "c.mp4", tone=False), box)
     assert clear["occluders"] == [] and clear["caption_zone_top"] is None
-    mic = report_for(synth(tmp_path / "m.mp4", tone=False, extra="drawbox=x=100:y=170:w=70:h=40:color=black:t=fill"), box)
+    mic = report_for(synth(tmp_path / "m.mp4", tone=False, extra="drawbox=x=100:y=220:w=60:h=50:color=black:t=fill"), box)
     assert len(mic["occluders"]) == 1
     assert mic["caption_zone_top"] == mic["occluders"][0]["box"][-1] and mic["no_popin_boxes"] == [mic["occluders"][0]["box"]]
     assert any("captions start below it" in r for r in mic["rules"])
+    assert 220 / 480 - 0.02 < mic["occluders"][0]["box"][1] < 225 / 480  # the box is the object, not the search region
+
+
+@needs_ffmpeg
+def test_a_dark_shirt_or_thin_hair_is_not_an_occluder(tmp_path):
+    box = (0.35, 0.30, 0.65, 0.45)
+    shirt = report_for(synth(tmp_path / "s.mp4", tone=False, extra="drawbox=x=0:y=220:w=270:h=260:color=black:t=fill"), box)
+    assert shirt["occluders"] == []  # far wider than the face
+    hair = report_for(synth(tmp_path / "h.mp4", tone=False, extra="drawbox=x=94:y=205:w=5:h=40:color=black:t=fill"), box)
+    assert hair["occluders"] == []  # too thin
 
 
 @needs_ffmpeg
@@ -182,16 +192,100 @@ def test_a_shot_without_a_face_gets_no_face_rules(tmp_path):
     assert s["found"] is False and s["text_behind_lines"] == 0 and s["zoom_centre_y"] is None and s["face_count"] == 0
 
 
-def test_add_faces_sets_speakers_and_the_podcast_hint():
-    shots = [dict(face_count=1, occluders=[]), dict(face_count=2, occluders=[])]
-    r = input_check.add_faces(dict(existing_cuts=[1.0]), None, None, dict(shots=shots))
-    assert r["speakers"]["count"] == 2 and r["podcast_likely"] is True
-    calm = input_check.add_faces(dict(existing_cuts=[]), None, None, dict(shots=[dict(face_count=1, occluders=[])]))
-    assert calm["podcast_likely"] is False
+def test_add_faces_uses_people_when_known_and_faces_otherwise():
+    shots = [dict(face_count=1, occluders=[]), dict(face_count=1, occluders=[])]
+    who = dict(people=2, per_shot=["A", "B"], face_similarity=[[1, 0.3], [0.3, 1]], method="m")
+    r = input_check.add_faces(dict(existing_cuts=[1.0]), None, None, dict(shots=shots), who)
+    assert r["speakers"]["people"] == 2 and r["speakers"]["per_shot_person"] == ["A", "B"] and r["podcast_likely"] is True
+    alone = input_check.add_faces(dict(existing_cuts=[]), None, None, dict(shots=shots))
+    assert alone["speakers"]["people"] == 1 and alone["podcast_likely"] is False and "not downloaded" in alone["speakers"]["method"]
+
+
+# ---------- people (YuNet + SFace) ----------
+PEOPLE = CFG["people"]
+
+
+def test_same_person_rule_uses_the_clothes_only_in_the_middle_zone():
+    assert people.same_person(0.95, -1.0, PEOPLE)            # clearly the same face
+    assert not people.same_person(0.10, 1.0, PEOPLE)         # clearly different, the same shirt does not help
+    assert people.same_person(0.45, 0.99, PEOPLE)            # unsure face + same clothes
+    assert not people.same_person(0.45, 0.10, PEOPLE)        # unsure face + other clothes
+    assert not people.same_person(0.45, None, PEOPLE)
+
+
+def unit(v):
+    v = np.array(v, np.float32)
+    return v / np.linalg.norm(v)
+
+
+def hist(*cells):
+    h = np.zeros((16, 8), np.float32)
+    for i, j in cells:
+        h[i, j] = 1
+    return (h / h.sum()).astype(np.float32)
+
+
+def test_group_gives_the_same_letter_to_the_same_person_across_shots():
+    a, b = unit([1, 0, 0]), unit([0, 1, 0])
+    blue, white = hist((8, 6)), hist((1, 0))
+    ids, n = people.group([(a, white), (b, blue), (a, white), (None, None)], PEOPLE)
+    assert ids == ["A", "B", "A", None] and n == 2
+
+
+@pytest.mark.skipif(people.models_missing(), reason="face models not downloaded: python fetch_model.py yunet sface")
+def test_identify_runs_on_a_video_without_faces(tmp_path):
+    out = people.identify(synth(tmp_path / "v.mp4", tone=False), make_shots(0.0, end=3.0))
+    assert out["people"] == 0 and out["per_shot"] == [None]
+
+
+# ---------- watermark: tesseract, zones ----------
+def test_tesseract_output_is_parsed_by_column_name(monkeypatch):
+    tsv = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n" \
+          "5\t1\t1\t1\t1\t1\t10\t20\t80\t12\t91.5\t@someone\n5\t1\t1\t1\t1\t2\t200\t20\t30\t12\t20.0\tlow\n5\t1\t1\t1\t1\t3\t300\t20\t30\t12\t95\tab\n"
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=tsv.encode(), stderr=b""))
+    boxes, words = input_check.tesseract_boxes(np.zeros((60, 400), np.uint8), IC["ocr"], "tesseract")
+    assert words == ["@someone"] and boxes == [(10, 20, 90, 32)]
+
+
+def test_tesseract_is_found_in_the_configured_folders(tmp_path, monkeypatch):
+    fake = tmp_path / "tesseract.exe"
+    fake.write_text("")
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    assert input_check.tesseract_exe(dict(IC["ocr"], tesseract_paths=[str(tmp_path / "nope.exe"), str(fake)])) == str(fake)
+    assert input_check.tesseract_exe(dict(IC["ocr"], tesseract_paths=[])) is None
+
+
+@needs_ffmpeg
+def test_short_shots_inherit_the_watermark_zones_of_the_other_shots(tmp_path, monkeypatch):
+    cfg = {"input_check": IC}
+    monkeypatch.setattr(input_check, "text_boxes", lambda gray, c: [(300, 100, 500, 120)])  # the same place in every sample
+    monkeypatch.setattr(input_check, "tesseract_exe", lambda c: None)
+    video = synth(tmp_path / "v.mp4", seconds=6, tone=False, size="540x960")
+    info = input_check.media.probe(video)
+    out = input_check.find_text(video, info, cfg["input_check"], cuts=[2.5, 3.1], max_seconds=None)
+    by = {(z["start"], z["end"]): z for z in out["no_caption_zones"]}
+    assert by[(0.0, 2.5)]["source"] == "found in this shot" and by[(3.1, 6.0)]["source"] == "found in this shot"
+    short = by[(2.5, 3.1)]
+    assert short["source"].startswith("inherited") and short["box"] == by[(0.0, 2.5)]["box"]
+
+
+# ---------- report.md ----------
+def test_report_md_says_the_findings_in_plain_words():
+    from pipeline import report
+    r = dict(width=476, height=848, duration=27.8, fps=30.0, resolution=dict(ok=False, warning="low quality source (476 px wide): ask for the original"),
+             aspect=dict(action="zoom only, no crop"), loudness=dict(lufs=-15.4, target_lufs=-14, gain_db=1.4, lra=2.4), noise=dict(noise_floor_db=-51.0, denoise=False),
+             existing_cuts=[11.3, 12.4], speakers=dict(people=2, method="faces", per_shot_person=["A", "B"]), podcast_signals=dict(occluder_near_mouth=True, several_speakers=True),
+             podcast_likely=True, burned_in_text=dict(found=True, method="m", warning="check that you own the clip", no_caption_zones=[dict(box=[0.7, 0.2, 0.9, 0.3], start=0, end=11.3, source="found in this shot")]),
+             warnings=["low quality source"])
+    fr = dict(shots=[dict(start=0, end=11.3, found=True, headroom=0.17, text_behind_lines=1, occluders=[dict(box=[0.4, 0.4, 0.7, 0.5])], rules=["low headroom"]),
+                     dict(start=11.3, end=12.4, found=False, rules=[])])
+    text = report.input_section(r, fr)
+    for phrase in ("476x848", "1.4 dB", "no denoise", "11.3 s, 12.4 s", "People: 2", "person A", "person B", "Podcast / interview style: yes", "no captions or pop-ins at [0.7, 0.2, 0.9, 0.3]", "no face found", "low headroom", "## Warnings"):
+        assert phrase in text, phrase
 
 
 # ---------- no magic numbers ----------
-NEW_PY = ["pipeline/edit_config.py", "pipeline/input_check.py", "pipeline/face_report.py", "pipeline/edit_mode.py"]
+NEW_PY = ["pipeline/people.py", "pipeline/report.py", "pipeline/edit_config.py", "pipeline/input_check.py", "pipeline/face_report.py", "pipeline/edit_mode.py"]
 ALLOWED = {0, 1, 2, 100}
 
 
@@ -234,4 +328,16 @@ def test_golden_clip_reports_have_not_changed():
     assert got["loudness"]["lufs"] == pytest.approx(want["loudness"]["lufs"], abs=0.2)
     assert [(r["start"], r["end"]) for r in got["burned_in_text"]["regions"]] == [(r["start"], r["end"]) for r in want["burned_in_text"]["regions"]]
     shots = json.loads((GOLDEN / "face_report.json").read_text(encoding="utf-8"))["shots"]
-    assert [s["text_behind_lines"] for s in shots] and all(s["found"] for s in shots)
+    assert all(s["found"] for s in shots)
+    assert [s["person"] for s in shots] == ["A", "B", "A"] and want["speakers"]["people"] == 2  # shot 2 is the guest
+    assert [len(s["occluders"]) for s in shots] == [1, 1, 1]  # the microphone is next to the chin in all three shots
+    assert [z["source"].split()[0] for z in want["burned_in_text"]["no_caption_zones"]] == ["found", "found", "inherited"]
+
+
+@needs_ffmpeg
+@pytest.mark.skipif(not CLIP.exists() or bool(people.models_missing()), reason="needs samples/clip.mp4 and the face models")
+def test_golden_clip_people_are_found_again():
+    from pipeline import analyse
+    shots = analyse.Shots(shots=[analyse.Shot(start=a, end=b) for a, b in ((0.0, 11.3), (11.3, 12.4), (12.4, 27.83))])
+    who = people.identify(CLIP, shots)
+    assert who["people"] == 2 and who["per_shot"] == ["A", "B", "A"]
