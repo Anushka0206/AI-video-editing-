@@ -1,0 +1,109 @@
+{
+ "width": 476,
+ "height": 848,
+ "frame_height": 1920,
+ "sample_every_frames": 5,
+ "shots": [
+  {
+   "start": 0.0,
+   "end": 11.3,
+   "face_count": 1,
+   "found": true,
+   "face_box": [
+    0.4122,
+    0.2412,
+    0.6663,
+    0.3856
+   ],
+   "head_top_y": 0.1762,
+   "headroom": 0.1762,
+   "body_box": [
+    0.1326,
+    0.4217,
+    0.9459,
+    1.0
+   ],
+   "occluders": [],
+   "text_behind_lines": 1,
+   "zoom_centre_y": 0.4134,
+   "caption_zone_top": null,
+   "no_popin_boxes": [],
+   "rules": [
+    "low headroom: the zoom centre moves down so the head is never cut off at the top"
+   ]
+  },
+  {
+   "start": 11.3,
+   "end": 12.4,
+   "face_count": 1,
+   "found": true,
+   "face_box": [
+    0.4769,
+    0.2553,
+    0.7129,
+    0.3877
+   ],
+   "head_top_y": 0.1957,
+   "headroom": 0.1957,
+   "body_box": [
+    0.2173,
+    0.4208,
+    0.9725,
+    1.0
+   ],
+   "occluders": [
+    {
+     "kind": "dark object near the mouth (microphone, hand or clothing)",
+     "box": [
+      0.5202,
+      0.3351,
+      0.6825,
+      0.3977
+     ]
+    }
+   ],
+   "text_behind_lines": 2,
+   "zoom_centre_y": 0.3215,
+   "caption_zone_top": 0.3977,
+   "no_popin_boxes": [
+    [
+     0.5202,
+     0.3351,
+     0.6825,
+     0.3977
+    ]
+   ],
+   "rules": [
+    "something covers the mouth: captions start below it and no pop-in goes over it"
+   ]
+  },
+  {
+   "start": 12.4,
+   "end": 27.833,
+   "face_count": 1,
+   "found": true,
+   "face_box": [
+    0.3889,
+    0.2426,
+    0.6468,
+    0.391
+   ],
+   "head_top_y": 0.1758,
+   "headroom": 0.1758,
+   "body_box": [
+    0.1052,
+    0.4281,
+    0.9305,
+    1.0
+   ],
+   "occluders": [],
+   "text_behind_lines": 1,
+   "zoom_centre_y": 0.4168,
+   "caption_zone_top": null,
+   "no_popin_boxes": [],
+   "rules": [
+    "low headroom: the zoom centre moves down so the head is never cut off at the top"
+   ]
+  }
+ ]
+}

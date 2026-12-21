@@ -1,0 +1,86 @@
+{
+ "source": "samples\\clip.mp4",
+ "width": 476,
+ "height": 848,
+ "duration": 27.8333,
+ "fps": 30.0,
+ "has_audio": true,
+ "resolution": {
+  "ok": false,
+  "zoom_cap": 1.12,
+  "upscale_recommended": true,
+  "warning": "low quality source (476 px wide): ask for the original; zoom limited to 112%"
+ },
+ "aspect": {
+  "ratio": 0.5613,
+  "is_target": true,
+  "action": "zoom only, no crop"
+ },
+ "warnings": [
+  "low quality source (476 px wide): ask for the original; zoom limited to 112%",
+  "text that stays in one place was found in the picture: it may be a watermark or someone else's handle. Check that you own the clip, keep captions and your own handle off that area.",
+  "source is below the target width: --upscale needs realesrgan-ncnn-vulkan"
+ ],
+ "existing_cuts": [
+  11.3,
+  12.4
+ ],
+ "burned_in_text": {
+  "method": "opencv text-like blobs (tesseract not installed, so this can be wrong)",
+  "samples": 84,
+  "regions": [
+   {
+    "box": [
+     0.7573,
+     0.2854,
+     0.9198,
+     0.3029
+    ],
+    "share": 0.6471,
+    "start": 0.0,
+    "end": 11.3
+   },
+   {
+    "box": [
+     0.7573,
+     0.2854,
+     0.9198,
+     0.3029
+    ],
+    "share": 0.4768,
+    "start": 12.4,
+    "end": 27.8333
+   }
+  ],
+  "found": true,
+  "warning": "text that stays in one place was found in the picture: it may be a watermark or someone else's handle. Check that you own the clip, keep captions and your own handle off that area."
+ },
+ "loudness": {
+  "lufs": -15.4,
+  "lra": 2.4,
+  "target_lufs": -14,
+  "gain_db": 1.4
+ },
+ "noise": {
+  "noise_floor_db": -51.0,
+  "denoise": false
+ },
+ "speakers": {
+  "count": 1,
+  "method": "faces in the shot (no voice analysis, no mouth tracking)",
+  "per_shot": [
+   1,
+   1,
+   1
+  ]
+ },
+ "podcast_signals": {
+  "occluder_near_mouth": true,
+  "several_speakers": false,
+  "existing_cuts": 2,
+  "seated_person": null
+ },
+ "podcast_likely": true,
+ "seed": 1,
+ "trim_pauses": false
+}

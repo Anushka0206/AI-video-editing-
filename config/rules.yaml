@@ -1,0 +1,70 @@
+# Every number that --mode edit uses lives here. Code reads it; there are no magic numbers in the .py/.js files.
+# Ranges are [min, max] and are drawn with the seeded random (edit_config.pick_range).
+# Choices are {name: weight} and are drawn with the seed (edit_config.pick_weighted).
+# Groups of rules are added here as they are built: A = input check + face report.
+
+# TODO: set to true to make pause trimming (Part 24) the default. --trim-pauses always turns it on.
+trim_pauses_default: false
+
+precision: 4            # decimals kept in the reports
+
+cutout:
+  default_model: modnet # modnet | birefnet | rvm (birefnet / rvm are options for later)
+
+input_check:           # Part 18
+  min_width: 1080       # below this the source is "low quality"
+  low_width: 720        # below this the zoom is limited
+  zoom_cap_low_res: 1.12
+  target_aspect: [9, 16]
+  aspect_tolerance: 0.02
+  cut_scene_score: 0.25 # FFmpeg select='gt(scene,N)'
+  cut_min_gap_s: 0.4    # cuts closer than this count as one
+  loudness_target_lufs: -14
+  denoise_above_db: -45 # noise floor in the pauses; louder than this -> light denoise
+  audio:
+    sample_rate: 16000
+    window_s: 0.05
+    quiet_share: 0.1    # the quietest 10% of the windows are the pauses
+    db_per_decade: 20
+    eps: 1.0e-9
+  ocr:
+    sample_fps: 3
+    max_frames: 120
+    min_samples: 3      # samples needed inside one stretch between cuts
+    width: 960
+    min_conf: 50        # tesseract word confidence
+    min_chars: 2
+    static_share: 0.4   # text that stays at the same place in this share of the samples = burned in
+    min_area_share: 0.0004
+    max_value: 255
+    # OpenCV fallback (no tesseract): text-like blobs
+    grad_kernel: 3
+    join_w: 9
+    join_h: 1
+    min_h_share: 0.012
+    max_h_share: 0.08
+    min_aspect: 1.8
+    min_fill: 0.35
+    min_gradient: 28
+  upscale:
+    tool: realesrgan-ncnn-vulkan
+    scale: 2
+    model: realesrgan-x4plus
+    png_pattern: "%08d.png"
+
+face_report:           # Part 19
+  sample_every_frames: 5
+  head_top_pad: 0.45    # hair above the detected face box, as a share of the box height
+  headroom_low: 0.18
+  zoom_shift_down: 0.10 # of the frame height, when the headroom is low
+  text_behind_line_px: 170
+  body_half_width: 1.6  # shoulders: this many face widths each side of the face centre
+  body_top_gap: 0.25    # of the face height under the chin
+  occluder:
+    samples_per_shot: 3
+    mouth_from: 0.62    # region from here down the face box ...
+    to: 1.1             # ... to just under the chin
+    width_share: 0.7
+    dark_value: 60      # grey level 0..255 counted as dark
+    min_dark_share: 0.30
+    min_hit_share: 0.5  # share of the samples that must agree

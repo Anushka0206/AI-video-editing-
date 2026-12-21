@@ -12,3 +12,4 @@ opencv-contrib-python>=4.10,<4.12
 jax<0.5
 jaxlib<0.5
 faster-whisper>=1.1,<2
+pyyaml>=6

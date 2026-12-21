@@ -5,6 +5,8 @@
   python run.py ... --back hook_title --stills       title behind the person, 3 test frames only
   python run.py --video ... --encode output/<run>    finish the video after --stills
   python run.py --video ... --from-plan output/<run>/plan.json     rebuild a video exactly
+Edit mode (the rulebook in EDITING_RULES.md, built in groups; group A = input check + face report):
+  python run.py --mode edit --video samples/clip.mp4 --seed 1 [--trim-pauses] [--upscale]
 Scene mode (full-screen type, phone, blur and zoom, cut by the AI):
   python run.py --mode scenes --video samples/my.mp4                the words are taken from the video itself
   python run.py --mode scenes --video samples/clip.mp4 --timing samples/timing.json
@@ -19,7 +21,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from pipeline import ai_director, analyse, compose, fill_templates, make_plan, qc, render, rulebook, scene_theme, scene_video, schema, segment, transcribe
+from pipeline import ai_director, analyse, compose, edit_mode, fill_templates, make_plan, qc, render, rulebook, scene_theme, scene_video, schema, segment, transcribe
 from pipeline.schema import ROOT, read_json, write_json
 
 
@@ -72,7 +74,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True, type=Path)
     ap.add_argument("--timing", type=Path)
-    ap.add_argument("--mode", choices=["graphics", "scenes"], default="graphics", help="scenes: the AI cuts the whole talk into designed scenes")
+    ap.add_argument("--mode", choices=["graphics", "scenes", "edit"], default="graphics", help="scenes: the AI cuts the whole talk into designed scenes; edit: the rulebook engine (EDITING_RULES.md)")
     ap.add_argument("--language", help="spoken language for speech-to-text, for example hi or en; detected when left out")
     ap.add_argument("--new-words", action="store_true", help="listen to the video again and replace its saved .words.json")
     ap.add_argument("--theme", choices=sorted(scene_theme.themes()), help="colour theme for scene mode; the AI chooses when left out")
@@ -89,6 +91,8 @@ def main():
     ap.add_argument("--mask-model", choices=["birefnet", "modnet", "mediapipe"], help="person cutout; birefnet is cleanest but about 30x slower than modnet on a CPU")
     ap.add_argument("--stills", action="store_true", help="save 3 finished frames instead of encoding the video")
     ap.add_argument("--encode", type=Path, help="run folder made with --stills")
+    ap.add_argument("--trim-pauses", action="store_true", help="edit mode: cut long pauses (also on when trim_pauses_default is true in config/rules.yaml)")
+    ap.add_argument("--upscale", action="store_true", help="edit mode: upscale a low-resolution source with realesrgan-ncnn-vulkan, if installed")
     a = ap.parse_args()
     for f in (a.video, a.timing, a.ai_mock, a.lut, a.from_plan, a.encode, a.scenes_file):
         if f and not f.exists():
@@ -99,6 +103,10 @@ def main():
     if a.mode == "scenes" and (a.lut or a.from_plan or a.encode or a.stills or a.back or a.mask_model):
         ap.error("--mode scenes works without --lut, --from-plan, --encode, --stills, --back and --mask-model")
 
+    if a.mode == "edit":  # the input check runs first, before any transcription
+        if a.scenes_file or a.lut or a.from_plan or a.encode or a.stills or a.back:
+            ap.error("--mode edit does not use --scenes-file, --lut, --from-plan, --encode, --stills or --back")
+        return edit_mode.run(a, schema.load_rules(), step, analyse_cached)
     if a.timing:
         wrong = transcribe.mismatch(read_json(a.timing), a.video)
         if wrong:
