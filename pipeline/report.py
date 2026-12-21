@@ -41,5 +41,19 @@ def input_section(r, faces_report, cfg=None):
     return "\n".join(lines)
 
 
+def tagging_section(tags, words):
+    say = lambda a, b: " ".join(w.text for w in words[a:b + 1])
+    lines = ["## What the talk is about", "", f"- Topic: {tags['topic']} (niche: {tags['niche']}, mood: {tags['overall_mood']}). Tagged by: {tags['source']}."]
+    lines.append("- Beats: " + "; ".join(f"{b['type']} ({words[b['start_word']].start:.1f}-{words[b['end_word']].end:.1f} s)" for b in tags["beats"]) + ".")
+    k = tags["key_point"]
+    lines.append(f"- Key point (the one thing to remember): \"{say(k['start_word'], k['end_word'])}\"")
+    for s in tags["sentences"]:
+        marks = ", ".join(f"{words[w['i']].text} ({w['role']})" for w in s["words"])
+        lines.append(f"- {words[s['start_word']].start:.1f}-{words[s['end_word']].end:.1f} s, {s['kind']}, energy {s['energy']}, {s['emotion']}" + (f"; tagged: {marks}" if marks else "") + (f"; headline: {s['headline']}" if s["headline"] else "") + (f"; picture: {s['visual_idea']} ({s['visual_type']})" if s["visualizable"] else ""))
+    if tags["warnings"]:
+        lines += ["", "Tagger notes:"] + [f"- {w}" for w in tags["warnings"]]
+    return "\n".join(lines)
+
+
 def write(path, sections):
     path.write_text("# Edit report\n\n" + "\n\n".join(sections) + "\n", encoding="utf-8")

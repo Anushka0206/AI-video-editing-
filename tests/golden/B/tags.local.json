@@ -1,0 +1,219 @@
+{
+ "topic": "feel dont good",
+ "niche": "general",
+ "overall_mood": "negative",
+ "beats": [
+  {
+   "start_word": 0,
+   "end_word": 25,
+   "type": "hook"
+  },
+  {
+   "start_word": 26,
+   "end_word": 47,
+   "type": "problem"
+  },
+  {
+   "start_word": 48,
+   "end_word": 84,
+   "type": "reason"
+  },
+  {
+   "start_word": 85,
+   "end_word": 115,
+   "type": "solution"
+  }
+ ],
+ "key_point": {
+  "start_word": 26,
+  "end_word": 43
+ },
+ "sentences": [
+  {
+   "start_word": 0,
+   "end_word": 25,
+   "kind": "statement",
+   "energy": 1,
+   "emotion": "negative",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "headline": "don't feel comfortable",
+   "words": [
+    {
+     "i": 8,
+     "role": "negative"
+    }
+   ],
+   "objects": []
+  },
+  {
+   "start_word": 26,
+   "end_word": 43,
+   "kind": "statement",
+   "energy": 3,
+   "emotion": "negative",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "headline": "don't feel good",
+   "words": [
+    {
+     "i": 38,
+     "role": "negative"
+    },
+    {
+     "i": 40,
+     "role": "positive"
+    }
+   ],
+   "objects": []
+  },
+  {
+   "start_word": 44,
+   "end_word": 47,
+   "kind": "statement",
+   "energy": 1,
+   "emotion": "negative",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "headline": null,
+   "words": [
+    {
+     "i": 45,
+     "role": "negative"
+    },
+    {
+     "i": 47,
+     "role": "positive"
+    }
+   ],
+   "objects": []
+  },
+  {
+   "start_word": 48,
+   "end_word": 57,
+   "kind": "question",
+   "energy": 2,
+   "emotion": "curious",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "headline": null,
+   "words": [
+    {
+     "i": 52,
+     "role": "keyword"
+    }
+   ],
+   "objects": []
+  },
+  {
+   "start_word": 58,
+   "end_word": 70,
+   "kind": "statement",
+   "energy": 2,
+   "emotion": "negative",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "headline": null,
+   "words": [
+    {
+     "i": 70,
+     "role": "negative"
+    }
+   ],
+   "objects": []
+  },
+  {
+   "start_word": 71,
+   "end_word": 84,
+   "kind": "statement",
+   "energy": 2,
+   "emotion": "negative",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "headline": null,
+   "words": [
+    {
+     "i": 75,
+     "role": "negative"
+    }
+   ],
+   "objects": []
+  },
+  {
+   "start_word": 85,
+   "end_word": 94,
+   "kind": "statement",
+   "energy": 2,
+   "emotion": "positive",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "headline": null,
+   "words": [
+    {
+     "i": 91,
+     "role": "positive"
+    }
+   ],
+   "objects": []
+  },
+  {
+   "start_word": 95,
+   "end_word": 102,
+   "kind": "statement",
+   "energy": 2,
+   "emotion": "serious",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "headline": null,
+   "words": [
+    {
+     "i": 102,
+     "role": "name"
+    }
+   ],
+   "objects": [
+    {
+     "i": 102,
+     "name": "michael",
+     "kind": "thing"
+    }
+   ]
+  },
+  {
+   "start_word": 103,
+   "end_word": 115,
+   "kind": "comparison",
+   "energy": 2,
+   "emotion": "negative",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "headline": null,
+   "words": [
+    {
+     "i": 104,
+     "role": "negative"
+    },
+    {
+     "i": 110,
+     "role": "positive"
+    },
+    {
+     "i": 113,
+     "role": "negative"
+    }
+   ],
+   "objects": []
+  }
+ ],
+ "source": "local rules (no AI)",
+ "warnings": []
+}

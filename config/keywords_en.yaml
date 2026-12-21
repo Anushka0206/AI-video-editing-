@@ -1,0 +1,15 @@
+# Word lists for the LOCAL tagger only (--no-ai, or when the AI cannot be used). The AI never reads these.
+# Single lower-case words; the tagger strips punctuation before looking a word up.
+language: en
+question_words: [what, why, how, when, where, who, which, whose, whom]
+negative: [never, worst, mistake, mistakes, wrong, bad, fail, failed, failure, lose, lost, problem, problems, pain, fear, afraid, stop, quit, waste, scam, risk, uncomfortable, nobody, nothing, "don't", "can't", "won't", not, "no"]
+positive: [best, free, growth, win, won, great, love, easy, better, success, strong, stronger, higher, profit, rich, happy, good, amazing, powerful, incredible, improve]
+warning: [careful, warning, danger, avoid, mistake, mistakes, never, risk, stop]
+cta: [follow, subscribe, comment, share, save, link, bio, dm, join, click, download]
+number_words: [one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, twenty, thirty, forty, fifty, hundred, thousand, million, billion, percent, half, double, triple]
+list_markers: [first, second, third, fourth, fifth, next, finally, step, number]
+comparison: [than, versus, vs, instead, compared, difference, better, worse]
+instruction: [look, go, take, do, make, start, stop, try, remember, use, ask, write, put, keep, get, stay, build, learn, tell]
+story_markers: ["when i", "i was", "one day", "years ago", yesterday, "back then", once]
+joke: [lol, haha, funny, joke, kidding]
+filler: [a, an, the, of, to, is, are, was, were, be, like, just, actually, and, so, um, uh, you, i, it, that, this, in, "on", for, with, as, at, but, or, if, then, yo, "i'm", "you're", "that's", "what's", "who's", "where", my, me, your, they, them, we, get, got, about]

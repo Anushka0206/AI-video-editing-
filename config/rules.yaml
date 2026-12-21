@@ -99,3 +99,50 @@ people:                # who is in which shot (faces + clothes)
   torso_side: 0.5        # face widths each side of the face
   hist_bins: [16, 8]
   hist_ranges: [0, 180, 0, 256]
+
+energy:                # Part 21: loudness and pitch of every word
+  sample_rate: 16000
+  frame_s: 0.04
+  hop_s: 0.01
+  f0_min_hz: 70
+  f0_max_hz: 400
+  voiced_corr: 0.3      # autocorrelation peak that counts as a voiced frame
+  gate_db: -50          # frames quieter than this are silence
+  db_per_decade: 20
+  semitones_per_octave: 12
+  eps: 1.0e-9
+  min_voiced_frames: 3
+  f0_context_frames: 30 # frames either side used to judge a pitch value
+  f0_jump_st: 5         # a pitch more than this many semitones away from its neighbours is an error
+  pitch_parts: 3        # start and end pitch = the first and last third of the voiced frames
+  rising_st: 1.0        # a word or sentence ends "rising" at or above this many semitones
+
+tagger:                # Part 1
+  max_tags_per_sentence: 3
+  max_punch_per_sentence: 1
+  max_objects_per_sentence: 3
+  headline_max_words: 6
+  headline_min_word_len: 4   # headline words this long (or longer) must exist in the transcript
+  beat_types: [hook, problem, reason, solution, example, story, proof, list, cta, other]
+  max_issues_sent: 25
+  repair_calls: 1
+  hook_min_s: 3.0            # the hook lasts to the first full stop or this many seconds, whichever comes later
+  # the local tagger (--no-ai, or when the AI cannot be used)
+  sentence_pause_s: 0.7
+  sentence_max_words: 30
+  energy_loud_db: [-3, 0, 2, 4]   # 1 + how many of these the sentence's loudness (dB above the clip's median) reaches
+  loud_exclaim_bonus: 1
+  key_point_middle: [0.2, 0.8]    # the key point is looked for in this share of the talk
+  min_tag_word_len: 4
+  beat_body: [problem, reason, solution]
+  headline_context: 2         # words either side of the chosen word
+  energy_range: [1, 5]
+  terminal_marks: [".", "?", "!", "…"]   # a word ending in one of these ends a sentence
+  prompt_decimals: 2
+  echo_chars: 3000            # how much of a broken answer is sent back in the repair call
+  topic_words: 3
+  cta_tail_share: 0.3         # a call to action is only looked for in the last 30% of the words
+  issues_shown: 3             # problems quoted in a warning
+  keyword_files:
+    en: config/keywords_en.yaml
+    hi: config/keywords_hi.yaml

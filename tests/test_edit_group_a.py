@@ -285,7 +285,7 @@ def test_report_md_says_the_findings_in_plain_words():
 
 
 # ---------- no magic numbers ----------
-NEW_PY = ["pipeline/people.py", "pipeline/report.py", "pipeline/edit_config.py", "pipeline/input_check.py", "pipeline/face_report.py", "pipeline/edit_mode.py"]
+NEW_PY = ["pipeline/audio_energy.py", "pipeline/tagger.py", "pipeline/people.py", "pipeline/report.py", "pipeline/edit_config.py", "pipeline/input_check.py", "pipeline/face_report.py", "pipeline/edit_mode.py"]
 ALLOWED = {0, 1, 2, 100}
 
 

@@ -5,8 +5,9 @@
   python run.py ... --back hook_title --stills       title behind the person, 3 test frames only
   python run.py --video ... --encode output/<run>    finish the video after --stills
   python run.py --video ... --from-plan output/<run>/plan.json     rebuild a video exactly
-Edit mode (the rulebook in EDITING_RULES.md, built in groups; group A = input check + face report):
+Edit mode (the rulebook in EDITING_RULES.md, built in groups; groups built so far: A input check + face report, B tagger):
   python run.py --mode edit --video samples/clip.mp4 --seed 1 [--trim-pauses] [--upscale]
+  python run.py --mode edit ... --no-ai | --ai-mock tests/data/clip_tags.json     without an AI call
 Scene mode (full-screen type, phone, blur and zoom, cut by the AI):
   python run.py --mode scenes --video samples/my.mp4                the words are taken from the video itself
   python run.py --mode scenes --video samples/clip.mp4 --timing samples/timing.json
@@ -106,7 +107,7 @@ def main():
     if a.mode == "edit":  # the input check runs first, before any transcription
         if a.scenes_file or a.lut or a.from_plan or a.encode or a.stills or a.back:
             ap.error("--mode edit does not use --scenes-file, --lut, --from-plan, --encode, --stills or --back")
-        return edit_mode.run(a, schema.load_rules(), step, analyse_cached)
+        return edit_mode.run(a, schema.load_rules(), step, analyse_cached, schema.load_ai, schema.load_env, transcribe, schema.Timing)
     if a.timing:
         wrong = transcribe.mismatch(read_json(a.timing), a.video)
         if wrong:

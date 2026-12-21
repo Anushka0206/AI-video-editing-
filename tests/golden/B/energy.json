@@ -1,0 +1,698 @@
+[
+ {
+  "rms_db": -53.2232,
+  "pitch_hz": 91.954,
+  "pitch_change_st": 0.3957,
+  "rel_db": -34.4557
+ },
+ {
+  "rms_db": -21.1243,
+  "pitch_hz": 90.9091,
+  "pitch_change_st": -0.7288,
+  "rel_db": -2.3568
+ },
+ {
+  "rms_db": -10.9911,
+  "pitch_hz": 99.3827,
+  "pitch_change_st": 1.9897,
+  "rel_db": 7.7764
+ },
+ {
+  "rms_db": -17.6833,
+  "pitch_hz": 88.3978,
+  "pitch_change_st": -2.6876,
+  "rel_db": 1.0842
+ },
+ {
+  "rms_db": -11.1018,
+  "pitch_hz": 93.0233,
+  "pitch_change_st": 1.308,
+  "rel_db": 7.6657
+ },
+ {
+  "rms_db": -19.9485,
+  "pitch_hz": 85.1064,
+  "pitch_change_st": -0.7488,
+  "rel_db": -1.181
+ },
+ {
+  "rms_db": -19.1842,
+  "pitch_hz": 78.8177,
+  "pitch_change_st": -2.4218,
+  "rel_db": -0.4167
+ },
+ {
+  "rms_db": -45.9207,
+  "pitch_hz": 96.9697,
+  "pitch_change_st": 0.0667,
+  "rel_db": -27.1532
+ },
+ {
+  "rms_db": -26.2995,
+  "pitch_hz": 101.9108,
+  "pitch_change_st": -0.1099,
+  "rel_db": -7.5321
+ },
+ {
+  "rms_db": -25.6015,
+  "pitch_hz": 98.1595,
+  "pitch_change_st": -2.0859,
+  "rel_db": -6.834
+ },
+ {
+  "rms_db": -23.8739,
+  "pitch_hz": 84.6561,
+  "pitch_change_st": -0.1832,
+  "rel_db": -5.1064
+ },
+ {
+  "rms_db": -14.6291,
+  "pitch_hz": 84.6561,
+  "pitch_change_st": -1.8241,
+  "rel_db": 4.1384
+ },
+ {
+  "rms_db": -20.0992,
+  "pitch_hz": 86.0215,
+  "pitch_change_st": -0.4201,
+  "rel_db": -1.3317
+ },
+ {
+  "rms_db": -16.3852,
+  "pitch_hz": 73.3945,
+  "pitch_change_st": -1.0496,
+  "rel_db": 2.3822
+ },
+ {
+  "rms_db": -18.0464,
+  "pitch_hz": 100.3618,
+  "pitch_change_st": 5.1206,
+  "rel_db": 0.721
+ },
+ {
+  "rms_db": -18.8238,
+  "pitch_hz": 82.4742,
+  "pitch_change_st": -2.0287,
+  "rel_db": -0.0563
+ },
+ {
+  "rms_db": -41.1212,
+  "pitch_hz": 95.2381,
+  "pitch_change_st": 5.2655,
+  "rel_db": -22.3537
+ },
+ {
+  "rms_db": -16.6511,
+  "pitch_hz": 96.3855,
+  "pitch_change_st": 0.5247,
+  "rel_db": 2.1164
+ },
+ {
+  "rms_db": -20.1698,
+  "pitch_hz": 90.9091,
+  "pitch_change_st": -0.2926,
+  "rel_db": -1.4023
+ },
+ {
+  "rms_db": -18.4461,
+  "pitch_hz": 75.4717,
+  "pitch_change_st": 0.2456,
+  "rel_db": 0.3214
+ },
+ {
+  "rms_db": -10.4335,
+  "pitch_hz": 88.3978,
+  "pitch_change_st": -0.2893,
+  "rel_db": 8.334
+ },
+ {
+  "rms_db": -17.9175,
+  "pitch_hz": 86.9565,
+  "pitch_change_st": -0.1877,
+  "rel_db": 0.85
+ },
+ {
+  "rms_db": -21.3443,
+  "pitch_hz": 86.7521,
+  "pitch_change_st": 0.6569,
+  "rel_db": -2.5769
+ },
+ {
+  "rms_db": -21.8918,
+  "pitch_hz": 80.404,
+  "pitch_change_st": -0.5273,
+  "rel_db": -3.1243
+ },
+ {
+  "rms_db": -17.4933,
+  "pitch_hz": 79.2079,
+  "pitch_change_st": 1.434,
+  "rel_db": 1.2742
+ },
+ {
+  "rms_db": -21.859,
+  "pitch_hz": 78.8177,
+  "pitch_change_st": -0.4192,
+  "rel_db": -3.0915
+ },
+ {
+  "rms_db": -34.664,
+  "pitch_hz": 124.5155,
+  "pitch_change_st": -5.8251,
+  "rel_db": -15.8965
+ },
+ {
+  "rms_db": -14.6048,
+  "pitch_hz": 115.942,
+  "pitch_change_st": 1.3277,
+  "rel_db": 4.1627
+ },
+ {
+  "rms_db": -17.6558,
+  "pitch_hz": 102.5641,
+  "pitch_change_st": 0.879,
+  "rel_db": 1.1117
+ },
+ {
+  "rms_db": -13.6458,
+  "pitch_hz": 86.259,
+  "pitch_change_st": 1.6767,
+  "rel_db": 5.1217
+ },
+ {
+  "rms_db": -20.5843,
+  "pitch_hz": 85.1064,
+  "pitch_change_st": -1.3251,
+  "rel_db": -1.8168
+ },
+ {
+  "rms_db": -17.4144,
+  "pitch_hz": 84.6561,
+  "pitch_change_st": -1.3602,
+  "rel_db": 1.3531
+ },
+ {
+  "rms_db": -17.1613,
+  "pitch_hz": 82.9038,
+  "pitch_change_st": -1.4152,
+  "rel_db": 1.6062
+ },
+ {
+  "rms_db": -13.5137,
+  "pitch_hz": 75.6505,
+  "pitch_change_st": -0.5813,
+  "rel_db": 5.2538
+ },
+ {
+  "rms_db": -22.6044,
+  "pitch_hz": 70.7965,
+  "pitch_change_st": -1.4687,
+  "rel_db": -3.837
+ },
+ {
+  "rms_db": -13.8006,
+  "pitch_hz": 90.9091,
+  "pitch_change_st": 0.7018,
+  "rel_db": 4.9668
+ },
+ {
+  "rms_db": -20.253,
+  "pitch_hz": 75.1174,
+  "pitch_change_st": null,
+  "rel_db": -1.4855
+ },
+ {
+  "rms_db": -13.8741,
+  "pitch_hz": 78.8177,
+  "pitch_change_st": 2.6476,
+  "rel_db": 4.8934
+ },
+ {
+  "rms_db": -19.4674,
+  "pitch_hz": 90.9091,
+  "pitch_change_st": -1.0153,
+  "rel_db": -0.6999
+ },
+ {
+  "rms_db": -17.8642,
+  "pitch_hz": 85.5713,
+  "pitch_change_st": -1.8633,
+  "rel_db": 0.9032
+ },
+ {
+  "rms_db": -17.133,
+  "pitch_hz": 85.1064,
+  "pitch_change_st": 2.8779,
+  "rel_db": 1.6345
+ },
+ {
+  "rms_db": -19.3541,
+  "pitch_hz": 78.8177,
+  "pitch_change_st": 0.0,
+  "rel_db": -0.5866
+ },
+ {
+  "rms_db": -16.7377,
+  "pitch_hz": 79.602,
+  "pitch_change_st": 0.9269,
+  "rel_db": 2.0297
+ },
+ {
+  "rms_db": -16.8531,
+  "pitch_hz": 70.7965,
+  "pitch_change_st": 0.2293,
+  "rel_db": 1.9144
+ },
+ {
+  "rms_db": -18.7284,
+  "pitch_hz": 74.7664,
+  "pitch_change_st": null,
+  "rel_db": 0.0391
+ },
+ {
+  "rms_db": -27.4924,
+  "pitch_hz": 73.0594,
+  "pitch_change_st": null,
+  "rel_db": -8.7249
+ },
+ {
+  "rms_db": -24.7245,
+  "pitch_hz": 80.0,
+  "pitch_change_st": -0.2149,
+  "rel_db": -5.957
+ },
+ {
+  "rms_db": -24.2413,
+  "pitch_hz": null,
+  "pitch_change_st": null,
+  "rel_db": -5.4738
+ },
+ {
+  "rms_db": -28.887,
+  "pitch_hz": 73.7327,
+  "pitch_change_st": 0.0786,
+  "rel_db": -10.1195
+ },
+ {
+  "rms_db": -16.9833,
+  "pitch_hz": 91.1688,
+  "pitch_change_st": 0.1979,
+  "rel_db": 1.7842
+ },
+ {
+  "rms_db": -22.6045,
+  "pitch_hz": 92.4409,
+  "pitch_change_st": -4.6513,
+  "rel_db": -3.8371
+ },
+ {
+  "rms_db": -23.2235,
+  "pitch_hz": 209.2308,
+  "pitch_change_st": null,
+  "rel_db": -4.456
+ },
+ {
+  "rms_db": -14.9477,
+  "pitch_hz": 179.7753,
+  "pitch_change_st": -14.5292,
+  "rel_db": 3.8197
+ },
+ {
+  "rms_db": -27.6864,
+  "pitch_hz": 81.4255,
+  "pitch_change_st": -3.4548,
+  "rel_db": -8.9189
+ },
+ {
+  "rms_db": -23.502,
+  "pitch_hz": 79.2079,
+  "pitch_change_st": -1.0198,
+  "rel_db": -4.7346
+ },
+ {
+  "rms_db": -16.7118,
+  "pitch_hz": 70.7965,
+  "pitch_change_st": -0.2313,
+  "rel_db": 2.0557
+ },
+ {
+  "rms_db": -18.3063,
+  "pitch_hz": 76.555,
+  "pitch_change_st": 0.4074,
+  "rel_db": 0.4612
+ },
+ {
+  "rms_db": -18.8065,
+  "pitch_hz": 74.0741,
+  "pitch_change_st": -0.4881,
+  "rel_db": -0.0391
+ },
+ {
+  "rms_db": -18.9092,
+  "pitch_hz": 76.555,
+  "pitch_change_st": 2.8621,
+  "rel_db": -0.1417
+ },
+ {
+  "rms_db": -10.4204,
+  "pitch_hz": 91.954,
+  "pitch_change_st": 0.3946,
+  "rel_db": 8.3471
+ },
+ {
+  "rms_db": -17.0178,
+  "pitch_hz": 89.899,
+  "pitch_change_st": -1.1808,
+  "rel_db": 1.7497
+ },
+ {
+  "rms_db": -15.5383,
+  "pitch_hz": 84.2105,
+  "pitch_change_st": -0.8224,
+  "rel_db": 3.2292
+ },
+ {
+  "rms_db": -34.1909,
+  "pitch_hz": null,
+  "pitch_change_st": null,
+  "rel_db": -15.4234
+ },
+ {
+  "rms_db": -21.9911,
+  "pitch_hz": 87.4317,
+  "pitch_change_st": 1.8939,
+  "rel_db": -3.2237
+ },
+ {
+  "rms_db": -16.5627,
+  "pitch_hz": 103.587,
+  "pitch_change_st": -2.4299,
+  "rel_db": 2.2048
+ },
+ {
+  "rms_db": -16.5074,
+  "pitch_hz": 77.6699,
+  "pitch_change_st": -3.049,
+  "rel_db": 2.2601
+ },
+ {
+  "rms_db": -15.0803,
+  "pitch_hz": 82.2671,
+  "pitch_change_st": 1.7502,
+  "rel_db": 3.6872
+ },
+ {
+  "rms_db": -20.5599,
+  "pitch_hz": 71.7503,
+  "pitch_change_st": 18.7932,
+  "rel_db": -1.7924
+ },
+ {
+  "rms_db": -18.0301,
+  "pitch_hz": 158.4158,
+  "pitch_change_st": null,
+  "rel_db": 0.7374
+ },
+ {
+  "rms_db": -21.4563,
+  "pitch_hz": 223.7872,
+  "pitch_change_st": 0.7265,
+  "rel_db": -2.6888
+ },
+ {
+  "rms_db": -24.5573,
+  "pitch_hz": 172.1226,
+  "pitch_change_st": null,
+  "rel_db": -5.7898
+ },
+ {
+  "rms_db": -26.6026,
+  "pitch_hz": 93.0233,
+  "pitch_change_st": -0.0998,
+  "rel_db": -7.8352
+ },
+ {
+  "rms_db": -21.1297,
+  "pitch_hz": 97.2869,
+  "pitch_change_st": 3.0273,
+  "rel_db": -2.3623
+ },
+ {
+  "rms_db": -9.6525,
+  "pitch_hz": 113.0756,
+  "pitch_change_st": 0.1215,
+  "rel_db": 9.115
+ },
+ {
+  "rms_db": -15.9023,
+  "pitch_hz": 94.9563,
+  "pitch_change_st": 0.6745,
+  "rel_db": 2.8652
+ },
+ {
+  "rms_db": -26.8286,
+  "pitch_hz": 87.9121,
+  "pitch_change_st": -3.4881,
+  "rel_db": -8.0611
+ },
+ {
+  "rms_db": -17.3476,
+  "pitch_hz": 86.7215,
+  "pitch_change_st": -3.3742,
+  "rel_db": 1.4198
+ },
+ {
+  "rms_db": -18.8098,
+  "pitch_hz": 83.3333,
+  "pitch_change_st": -2.2488,
+  "rel_db": -0.0423
+ },
+ {
+  "rms_db": -14.2114,
+  "pitch_hz": 81.4255,
+  "pitch_change_st": -1.2958,
+  "rel_db": 4.5561
+ },
+ {
+  "rms_db": -19.3796,
+  "pitch_hz": 81.0173,
+  "pitch_change_st": 1.1229,
+  "rel_db": -0.6121
+ },
+ {
+  "rms_db": -19.4463,
+  "pitch_hz": 78.4314,
+  "pitch_change_st": 0.0847,
+  "rel_db": -0.6788
+ },
+ {
+  "rms_db": -18.498,
+  "pitch_hz": 71.7489,
+  "pitch_change_st": -1.6728,
+  "rel_db": 0.2694
+ },
+ {
+  "rms_db": -21.8837,
+  "pitch_hz": 71.4286,
+  "pitch_change_st": 1.1782,
+  "rel_db": -3.1162
+ },
+ {
+  "rms_db": -30.0592,
+  "pitch_hz": null,
+  "pitch_change_st": null,
+  "rel_db": -11.2917
+ },
+ {
+  "rms_db": -19.348,
+  "pitch_hz": 75.4717,
+  "pitch_change_st": -2.9751,
+  "rel_db": -0.5805
+ },
+ {
+  "rms_db": -19.9934,
+  "pitch_hz": 79.604,
+  "pitch_change_st": 2.3854,
+  "rel_db": -1.2259
+ },
+ {
+  "rms_db": -17.0219,
+  "pitch_hz": 96.389,
+  "pitch_change_st": -0.9087,
+  "rel_db": 1.7456
+ },
+ {
+  "rms_db": -20.8194,
+  "pitch_hz": 86.4865,
+  "pitch_change_st": -0.2344,
+  "rel_db": -2.0519
+ },
+ {
+  "rms_db": -22.1582,
+  "pitch_hz": 82.4742,
+  "pitch_change_st": -1.6584,
+  "rel_db": -3.3907
+ },
+ {
+  "rms_db": -17.3418,
+  "pitch_hz": 80.402,
+  "pitch_change_st": -1.3287,
+  "rel_db": 1.4257
+ },
+ {
+  "rms_db": -17.1531,
+  "pitch_hz": 80.289,
+  "pitch_change_st": 2.1723,
+  "rel_db": 1.6143
+ },
+ {
+  "rms_db": -15.9846,
+  "pitch_hz": 73.7327,
+  "pitch_change_st": -2.762,
+  "rel_db": 2.7829
+ },
+ {
+  "rms_db": -23.7389,
+  "pitch_hz": 76.1905,
+  "pitch_change_st": -0.2467,
+  "rel_db": -4.9714
+ },
+ {
+  "rms_db": -16.2863,
+  "pitch_hz": 73.5636,
+  "pitch_change_st": -0.6268,
+  "rel_db": 2.4812
+ },
+ {
+  "rms_db": -24.4801,
+  "pitch_hz": 77.2947,
+  "pitch_change_st": -1.1323,
+  "rel_db": -5.7126
+ },
+ {
+  "rms_db": -23.5243,
+  "pitch_hz": 76.0099,
+  "pitch_change_st": 0.4074,
+  "rel_db": -4.7568
+ },
+ {
+  "rms_db": -17.2753,
+  "pitch_hz": 73.3945,
+  "pitch_change_st": -1.5068,
+  "rel_db": 1.4921
+ },
+ {
+  "rms_db": -17.9062,
+  "pitch_hz": 75.4717,
+  "pitch_change_st": 0.3298,
+  "rel_db": 0.8612
+ },
+ {
+  "rms_db": -16.2193,
+  "pitch_hz": 70.7965,
+  "pitch_change_st": -0.1525,
+  "rel_db": 2.5482
+ },
+ {
+  "rms_db": -21.5794,
+  "pitch_hz": 78.8196,
+  "pitch_change_st": 0.3395,
+  "rel_db": -2.8119
+ },
+ {
+  "rms_db": -16.9243,
+  "pitch_hz": 76.1905,
+  "pitch_change_st": 0.0,
+  "rel_db": 1.8432
+ },
+ {
+  "rms_db": -18.705,
+  "pitch_hz": 74.4186,
+  "pitch_change_st": -0.0779,
+  "rel_db": 0.0625
+ },
+ {
+  "rms_db": -22.9128,
+  "pitch_hz": 75.1174,
+  "pitch_change_st": -0.8922,
+  "rel_db": -4.1453
+ },
+ {
+  "rms_db": -17.6432,
+  "pitch_hz": 177.7778,
+  "pitch_change_st": 0.5046,
+  "rel_db": 1.1243
+ },
+ {
+  "rms_db": -20.5622,
+  "pitch_hz": 107.3826,
+  "pitch_change_st": -7.6571,
+  "rel_db": -1.7947
+ },
+ {
+  "rms_db": -18.2733,
+  "pitch_hz": 100.0,
+  "pitch_change_st": -2.159,
+  "rel_db": 0.4942
+ },
+ {
+  "rms_db": -15.7671,
+  "pitch_hz": 91.954,
+  "pitch_change_st": -1.9943,
+  "rel_db": 3.0003
+ },
+ {
+  "rms_db": -20.4,
+  "pitch_hz": 89.8876,
+  "pitch_change_st": 3.4649,
+  "rel_db": -1.6325
+ },
+ {
+  "rms_db": -20.8422,
+  "pitch_hz": 90.912,
+  "pitch_change_st": -0.8731,
+  "rel_db": -2.0747
+ },
+ {
+  "rms_db": -16.5091,
+  "pitch_hz": 82.9016,
+  "pitch_change_st": -1.9104,
+  "rel_db": 2.2584
+ },
+ {
+  "rms_db": -33.2999,
+  "pitch_hz": 90.9091,
+  "pitch_change_st": -2.9838,
+  "rel_db": -14.5324
+ },
+ {
+  "rms_db": -32.6004,
+  "pitch_hz": 92.2198,
+  "pitch_change_st": 3.6917,
+  "rel_db": -13.8329
+ },
+ {
+  "rms_db": -17.2654,
+  "pitch_hz": 82.4742,
+  "pitch_change_st": -3.0738,
+  "rel_db": 1.5021
+ },
+ {
+  "rms_db": -15.6936,
+  "pitch_hz": 85.5615,
+  "pitch_change_st": -2.2264,
+  "rel_db": 3.0739
+ },
+ {
+  "rms_db": -24.0815,
+  "pitch_hz": 75.8294,
+  "pitch_change_st": 0.0,
+  "rel_db": -5.314
+ },
+ {
+  "rms_db": -23.3151,
+  "pitch_hz": null,
+  "pitch_change_st": null,
+  "rel_db": -4.5476
+ }
+]

@@ -1,0 +1,14 @@
+# Hindi / Hinglish word lists in ROMAN script, for the LOCAL tagger only. Devanagari input is not matched here: use the AI tagger for it.
+language: hi
+question_words: [kya, kyun, kyu, kaise, kaisa, kaisi, kab, kahan, kaun, kon, kitna, kitne, kitni]
+negative: [nahi, nahin, mat, galat, bura, dikkat, problem, dar, darr, mushkil, galti, nuksan, bekar, fail, haar, dhokha, kabhi]
+positive: [best, free, growth, mast, badhiya, accha, acha, sahi, faida, fayda, jeet, safal, tagda, zabardast, kamaal, behtar]
+warning: [savdhan, dhyan, khatra, bachke, galti, mat]
+cta: [follow, subscribe, comment, share, save, link, join, download]
+number_words: [ek, teen, char, paanch, panch, chhe, saat, aath, nau, das, sau, hazaar, hazar, lakh, crore, karod, percent, pratishat, dugna]
+list_markers: [pehla, pehle, doosra, dusra, teesra, phir, aakhir, step]
+comparison: [versus, vs, bajay, bajaye, muqabla, behtar, zyada, kam]
+instruction: [dekho, karo, lo, jao, shuru, ruko, socho, yaad, rakho, suno, batao, seekho, banao, likho, lagao, try]
+story_markers: ["ek baar", jab, tab, "pehle ki baat"]
+joke: [haha, lol, mazak, mazaak]
+filler: [hai, hain, ho, tha, thi, the, ka, ki, ke, ko, se, me, mein, par, pe, aur, toh, to, ye, yeh, woh, wo, bhi, hi, na, main, mai, mera, meri, mere, tum, aap, hum, kuch, bas, matlab, yaar, bhai]
