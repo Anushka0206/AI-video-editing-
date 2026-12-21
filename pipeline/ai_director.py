@@ -50,7 +50,8 @@ def build_request(cands, shots, profile, rules):
         shots=[dict(shot=i, start=s.start, end=s.end) for i, s in enumerate(shots.shots)]), ensure_ascii=False)
 
 
-def call_api(user, cfg, images=(), system=None):
+def call_api(user, cfg, images=(), system=None, usage=None):
+    """Returns the answer text. usage: an optional dict that is filled with the provider's token counts and cost."""
     key = os.environ.get(cfg["api_key_env"])
     if not key:
         raise RuntimeError(f"{cfg['api_key_env']} is empty: paste the key into the .env file")
@@ -66,7 +67,10 @@ def call_api(user, cfg, images=(), system=None):
     for _ in range(cfg["attempts"]):
         try:
             with urllib.request.urlopen(req, timeout=cfg["timeout_s"]) as r:
-                text = json.load(r)["choices"][0]["message"]["content"] or ""
+                data = json.load(r)
+                text = data["choices"][0]["message"]["content"] or ""
+                if usage is not None:
+                    usage.update(data.get("usage") or {}, model=data.get("model"))
             if text.strip():  # the docs warn that JSON mode sometimes returns only spaces
                 return text
             error = "empty answer"

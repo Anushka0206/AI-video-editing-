@@ -79,12 +79,40 @@
     "start": 11.3,
     "end": 12.4,
     "box": [
-     0.7573,
-     0.2854,
-     0.9198,
-     0.3029
+     0.0,
+     0.62,
+     0.28,
+     1.0
     ],
-    "source": "inherited from other shots (this shot was too short to check)"
+    "source": "corner zone: a short shot from another camera, nothing could be checked"
+   },
+   {
+    "start": 11.3,
+    "end": 12.4,
+    "box": [
+     0.72,
+     0.62,
+     1.0,
+     1.0
+    ],
+    "source": "corner zone: a short shot from another camera, nothing could be checked"
+   },
+   {
+    "start": 11.3,
+    "end": 12.4,
+    "box": [
+     0.72,
+     0.0,
+     1.0,
+     0.2
+    ],
+    "source": "corner zone: a short shot from another camera, nothing could be checked"
+   }
+  ],
+  "unchecked_short_shots": [
+   {
+    "start": 11.3,
+    "end": 12.4
    }
   ],
   "found": true,

@@ -25,4 +25,6 @@ if __name__=="__main__":
         verify(tmp,cfg)
         tmp.replace(path)
     verify(path,cfg)
+    # keep the source next to the file, so the hash can be checked against where it came from
+    path.with_name(path.name+".source.json").write_text(json.dumps(dict(file=path.name,url=cfg["url"],sha256=cfg["sha256"]),indent=1)+"\n")
     print("Verified",path)

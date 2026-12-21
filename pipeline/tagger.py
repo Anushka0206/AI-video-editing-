@@ -82,8 +82,9 @@ def _has_devanagari(text):
 
 
 # ---------- strict check ----------
-def check(raw, words, cfg=None):
-    """(Tags or None, issues, notes). Issues make the answer unusable; notes are small things fixed on the way."""
+def check(raw, words, cfg=None, drop_headlines=False):
+    """(Tags or None, issues, notes). Issues make the answer unusable; notes are small things fixed on the way.
+    drop_headlines: a headline that breaks the rules is removed (with a note) instead of rejecting the whole answer; used after the repair call."""
     cfg = cfg or load()
     t, n = cfg["tagger"], len(words)
     try:
@@ -145,14 +146,19 @@ def check(raw, words, cfg=None):
         if s.headline is not None and not s.headline.strip():
             s.headline = None
         if s.headline:
-            parts = s.headline.split()
+            parts, bad = s.headline.split(), []
             if len(parts) > t["headline_max_words"]:
-                issues.append(f"{at}.headline has {len(parts)} words, at most {t['headline_max_words']}")
+                bad.append(f"{at}.headline {s.headline!r} has {len(parts)} words, at most {t['headline_max_words']}: shorten it")
             missing = [p for p in parts if len(norm(p)) >= t["headline_min_word_len"] and norm(p) not in vocab]
             if missing:
-                issues.append(f"{at}.headline uses words that are not in the transcript: {missing}")
+                bad.append(f"{at}.headline {s.headline!r} uses words that are not in the transcript: {missing}")
             if _has_devanagari(s.headline) and not talk_is_devanagari:
-                issues.append(f"{at}.headline is in Devanagari but the transcript is in Roman letters: keep the transcript's script")
+                bad.append(f"{at}.headline is in Devanagari but the transcript is in Roman letters: keep the transcript's script")
+            if bad and drop_headlines:
+                notes.append(f"{at}: headline dropped, " + "; ".join(bad))
+                s.headline = None
+            else:
+                issues += bad
     inside = next((s for s in tags.sentences if s.start_word <= tags.key_point.start_word and tags.key_point.end_word <= s.end_word), None)
     if inside is None:
         issues.append("key_point must lie inside one sentence")
@@ -331,8 +337,10 @@ def tag(words, energy, summary, ai_cfg=None, mock=None, call=call_api, language=
     t = cfg["tagger"]
     warnings = []
 
+    usage, answers = [], []
+
     def done(tags, source):
-        return dict(**tags.model_dump(), source=source, warnings=warnings)
+        return dict(**tags.model_dump(), source=source, warnings=warnings, usage=usage, ai_answers=answers)
 
     def local(source):
         raw = heuristic(words, energy, keywords(language), cfg, summary)
@@ -352,10 +360,15 @@ def tag(words, energy, summary, ai_cfg=None, mock=None, call=call_api, language=
         return local("local rules (no AI)")
     guide, user = (KIT / "tagger_guide.md").read_text(encoding="utf-8"), request(words, energy, summary, cfg)
     previous, issues = None, []
+    # a stable tagger: low temperature, and ask the provider to report tokens and cost
+    ai_cfg = dict(ai_cfg, temperature=t["temperature"], extra_body={**ai_cfg.get("extra_body", {}), "usage": {"include": True}})
     for attempt in range(1 + t["repair_calls"]):
         extra = "" if previous is None else ("\n\nYour previous answer:\n" + previous + "\n\nCorrect these problems and return the complete JSON again:\n- " + "\n- ".join(issues))
         try:
-            text = call(user + extra, ai_cfg, system=guide)
+            used = {}
+            text = call(user + extra, ai_cfg, system=guide, usage=used)
+            usage.append(used)
+            answers.append(text)
         except (RuntimeError, OSError, KeyError, IndexError) as e:
             warnings.append(f"the AI could not be used ({e}), local rules were used")
             return local("local rules (AI unavailable)")
@@ -364,7 +377,7 @@ def tag(words, energy, summary, ai_cfg=None, mock=None, call=call_api, language=
         except ValueError as e:
             previous, issues = text[:t["echo_chars"]], [f"the answer was not valid JSON ({e})"]
             continue
-        tags, issues, notes = check(raw, words, cfg)
+        tags, issues, notes = check(raw, words, cfg, drop_headlines=attempt == t["repair_calls"])  # the last chance: drop bad headlines, keep the rest
         if not issues:
             warnings += notes
             return done(tags, "ai" if attempt == 0 else "ai (after one repair)")

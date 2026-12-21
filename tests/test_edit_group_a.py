@@ -256,17 +256,50 @@ def test_tesseract_is_found_in_the_configured_folders(tmp_path, monkeypatch):
 
 
 @needs_ffmpeg
-def test_short_shots_inherit_the_watermark_zones_of_the_other_shots(tmp_path, monkeypatch):
-    cfg = {"input_check": IC}
+def test_a_short_shot_is_reported_as_unchecked_not_copied(tmp_path, monkeypatch):
     monkeypatch.setattr(input_check, "text_boxes", lambda gray, c: [(300, 100, 500, 120)])  # the same place in every sample
     monkeypatch.setattr(input_check, "tesseract_exe", lambda c: None)
     video = synth(tmp_path / "v.mp4", seconds=6, tone=False, size="540x960")
-    info = input_check.media.probe(video)
-    out = input_check.find_text(video, info, cfg["input_check"], cuts=[2.5, 3.1], max_seconds=None)
-    by = {(z["start"], z["end"]): z for z in out["no_caption_zones"]}
-    assert by[(0.0, 2.5)]["source"] == "found in this shot" and by[(3.1, 6.0)]["source"] == "found in this shot"
-    short = by[(2.5, 3.1)]
-    assert short["source"].startswith("inherited") and short["box"] == by[(0.0, 2.5)]["box"]
+    out = input_check.find_text(video, input_check.media.probe(video), IC, cuts=[2.5, 3.1], max_seconds=None)
+    assert [(z["start"], z["end"]) for z in out["no_caption_zones"]] == [(0.0, 2.5), (3.1, 6.0)]
+    assert out["unchecked_short_shots"] == [dict(start=2.5, end=3.1)]
+
+
+def shot(start, end, person, box=(0.45, 0.3, 0.65, 0.42), found=True):
+    return dict(start=start, end=end, person=person, face_box=list(box), found=found)
+
+
+def found_text_report(*zones):
+    return dict(burned_in_text=dict(no_caption_zones=[dict(start=a, end=b, box=box, source="found in this shot") for a, b, box in zones], unchecked_short_shots=[dict(start=11.3, end=12.4)]))
+
+
+CORNERS = IC["ocr"]["corner_zones"]
+
+
+def test_a_short_shot_from_the_same_camera_gets_the_zone_found_in_its_own_camera():
+    report = found_text_report((0.0, 11.3, [0.75, 0.28, 0.92, 0.30]))
+    shots = dict(shots=[shot(0.0, 11.3, "A"), shot(11.3, 12.4, "A", box=(0.46, 0.31, 0.66, 0.43))])
+    zones = input_check.short_shot_zones(report, shots)["burned_in_text"]["no_caption_zones"]
+    assert [z["box"] for z in zones if z["start"] == 11.3] == [[0.75, 0.28, 0.92, 0.30]] and "same camera" in zones[-1]["source"]
+
+
+def test_a_short_shot_from_another_camera_blocks_both_bottom_corners_and_the_top_right_corner():
+    report = found_text_report((0.0, 11.3, [0.75, 0.28, 0.92, 0.30]))
+    shots = dict(shots=[shot(0.0, 11.3, "A"), shot(11.3, 12.4, "B", box=(0.38, 0.25, 0.54, 0.40))])  # the guest: another person
+    zones = [z for z in input_check.short_shot_zones(report, shots)["burned_in_text"]["no_caption_zones"] if z["start"] == 11.3]
+    assert [z["box"] for z in zones] == CORNERS and len(CORNERS) == 3
+    bottom_left, bottom_right, top_right = CORNERS
+    assert bottom_left[0] == 0 and bottom_left[-1] == 1 and bottom_right[2] == 1 and bottom_right[-1] == 1 and top_right[2] == 1 and top_right[1] == 0
+    assert all(z["source"].startswith("corner zone") for z in zones)
+
+
+def test_the_same_person_in_a_different_framing_is_another_camera_and_unknown_people_get_corners():
+    report = found_text_report((0.0, 11.3, [0.75, 0.28, 0.92, 0.30]))
+    far = dict(shots=[shot(0.0, 11.3, "A"), shot(11.3, 12.4, "A", box=(0.1, 0.5, 0.3, 0.62))])  # same person, face somewhere else
+    assert [z["box"] for z in input_check.short_shot_zones(report, far)["burned_in_text"]["no_caption_zones"] if z["start"] == 11.3] == CORNERS
+    report = found_text_report((0.0, 11.3, [0.75, 0.28, 0.92, 0.30]))
+    unknown = dict(shots=[shot(0.0, 11.3, None), shot(11.3, 12.4, None)])
+    assert [z["box"] for z in input_check.short_shot_zones(report, unknown)["burned_in_text"]["no_caption_zones"] if z["start"] == 11.3] == CORNERS
 
 
 # ---------- report.md ----------
@@ -331,7 +364,8 @@ def test_golden_clip_reports_have_not_changed():
     assert all(s["found"] for s in shots)
     assert [s["person"] for s in shots] == ["A", "B", "A"] and want["speakers"]["people"] == 2  # shot 2 is the guest
     assert [len(s["occluders"]) for s in shots] == [1, 1, 1]  # the microphone is next to the chin in all three shots
-    assert [z["source"].split()[0] for z in want["burned_in_text"]["no_caption_zones"]] == ["found", "found", "inherited"]
+    assert all(s["caption_zone_top"] == s["occluders"][0]["box"][-1] and s["no_popin_boxes"] for s in shots)  # the guest's mic too: captions and pop-ins stay clear
+    assert [z["source"].split()[0] for z in want["burned_in_text"]["no_caption_zones"]] == ["found", "found", "corner", "corner", "corner"]  # shot 2 = another camera
 
 
 @needs_ffmpeg

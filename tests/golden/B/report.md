@@ -13,7 +13,9 @@
   - text that stays in one place was found in the picture: it may be a watermark or someone else's handle. Check that you own the clip, keep captions and your own handle off that area.
   - no captions or pop-ins at [0.7573, 0.2854, 0.9198, 0.3029] from 0.0 to 11.3 s (found in this shot)
   - no captions or pop-ins at [0.7573, 0.2854, 0.9198, 0.3029] from 12.4 to 27.8333 s (found in this shot)
-  - no captions or pop-ins at [0.7573, 0.2854, 0.9198, 0.3029] from 11.3 to 12.4 s (inherited from other shots (this shot was too short to check))
+  - no captions or pop-ins at [0.0, 0.62, 0.28, 1.0] from 11.3 to 12.4 s (corner zone: a short shot from another camera, nothing could be checked)
+  - no captions or pop-ins at [0.72, 0.62, 1.0, 1.0] from 11.3 to 12.4 s (corner zone: a short shot from another camera, nothing could be checked)
+  - no captions or pop-ins at [0.72, 0.0, 1.0, 0.2] from 11.3 to 12.4 s (corner zone: a short shot from another camera, nothing could be checked)
 
 ## Faces, shot by shot
 

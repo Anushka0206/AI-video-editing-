@@ -170,14 +170,8 @@ def find_text(video, info, cfg, cuts=(), max_seconds=None):
             regions.append(dict(r, start=round(start, P), end=round(end, P)))
             zones.append(dict(start=round(start, P), end=round(end, P), box=r["box"], source="found in this shot"))
         if not found and end - start < c["short_shot_s"]:
-            missed.append((start, end))
-    boxes = []
-    for r in regions:
-        if r["box"] not in boxes:
-            boxes.append(r["box"])
-    for start, end in missed:  # a short shot gives too few samples: keep the positions seen in the other shots, to be safe
-        zones += [dict(start=round(start, P), end=round(end, P), box=b, source="inherited from other shots (this shot was too short to check)") for b in boxes]
-    out = dict(method="OpenCV text-like blobs + tesseract" if exe else "OpenCV text-like blobs (tesseract not installed, so this can be wrong)", samples=len(masks), regions=regions, no_caption_zones=zones, found=bool(regions))
+            missed.append(dict(start=round(start, P), end=round(end, P)))
+    out = dict(method="OpenCV text-like blobs + tesseract" if exe else "OpenCV text-like blobs (tesseract not installed, so this can be wrong)", samples=len(masks), regions=regions, no_caption_zones=zones, unchecked_short_shots=missed, found=bool(regions))
     if exe:
         out["words"] = sorted(set(words))[:c["max_frames"]]
     if regions:
@@ -219,6 +213,37 @@ def add_faces(report, faces, shots, face_report, people=None):
     report["speakers"] = dict(people=count, faces_per_shot=per_shot, per_shot_person=people["per_shot"] if people else None, face_similarity=people["face_similarity"] if people else None, method=method)
     report["podcast_signals"] = dict(occluder_near_mouth=mic, several_speakers=count > 1, existing_cuts=len(report["existing_cuts"]), seated_person=None)
     report["podcast_likely"] = mic or count > 1
+    return report
+
+
+def _shot_at(shots, t):
+    return next((s for s in shots if s["start"] <= t < s["end"]), None)
+
+
+def same_camera(a, b, c):
+    """Two shots from one camera: the same person, about the same place and size in the picture."""
+    if not (a["found"] and b["found"]) or a.get("person") is None or a.get("person") != b.get("person"):
+        return False
+    (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = a["face_box"], b["face_box"]
+    shift = max(abs((ax0 + ax1) / 2 - (bx0 + bx1) / 2), abs((ay0 + ay1) / 2 - (by0 + by1) / 2))
+    size = (ax1 - ax0) / (bx1 - bx0)
+    return shift <= c["face_shift"] and 1 / c["size_ratio"] <= size <= c["size_ratio"]
+
+
+def short_shot_zones(report, face_report, rules=None):
+    """No-caption zones for short shots where the text check had too few samples (needs people and face boxes, so it runs after add_faces).
+    Same camera as a shot where text was found: use those positions. Another camera: block the corners where watermarks usually sit."""
+    c = (rules or load())["input_check"]["ocr"]
+    text, shots, p = report["burned_in_text"], face_report["shots"], load()["precision"]
+    for gap in text.get("unchecked_short_shots", []):
+        target = _shot_at(shots, (gap["start"] + gap["end"]) / 2)
+        refs = [(z, _shot_at(shots, (z["start"] + z["end"]) / 2)) for z in text["no_caption_zones"] if z["source"] == "found in this shot"]
+        same = [(z, s) for z, s in refs if target and s and same_camera(target, s, c["same_camera"])]
+        if same:
+            for z, s in same:
+                text["no_caption_zones"].append(dict(start=gap["start"], end=gap["end"], box=z["box"], source=f"same camera as {s['start']}-{s['end']} s, where it was found"))
+        else:
+            text["no_caption_zones"] += [dict(start=gap["start"], end=gap["end"], box=[round(v, p) for v in box], source="corner zone: a short shot from another camera, nothing could be checked") for box in c["corner_zones"]]
     return report
 
 

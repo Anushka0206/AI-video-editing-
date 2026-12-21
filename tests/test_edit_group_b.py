@@ -174,8 +174,10 @@ class FakeAI:
     def __init__(self, *answers):
         self.answers, self.calls = list(answers), []
 
-    def __call__(self, user, cfg, system=None):
-        self.calls.append((user, system))
+    def __call__(self, user, cfg, system=None, usage=None):
+        self.calls.append((user, system, cfg))
+        if usage is not None:
+            usage.update(total_tokens=10)
         answer = self.answers.pop(0)
         if isinstance(answer, Exception):
             raise answer
@@ -190,7 +192,9 @@ def test_one_repair_call_fixes_an_answer_and_sends_the_problems_back():
     out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG)
     assert out["source"] == "ai (after one repair)" and len(ai.calls) == 2
     assert "energy 9" in ai.calls[1][0] and "Your previous answer" in ai.calls[1][0]
-    assert "tag a talk" in ai.calls[0][1] or "You tag a talk" in ai.calls[0][1]
+    assert "You tag a talk" in ai.calls[0][1]
+    assert ai.calls[0][2]["temperature"] == CFG["tagger"]["temperature"] and ai.calls[0][2]["extra_body"]["usage"] == {"include": True}
+    assert out["usage"] == [{"total_tokens": 10}, {"total_tokens": 10}]
 
 
 @needs_words
@@ -329,3 +333,45 @@ def test_golden_mock_tags_are_the_fixture_and_the_report_is_stable():
     out = tagger.tag(words, flat(words), {}, mock=FIXTURE, cfg=CFG)
     want = json.loads((GOLDEN / "tags.mock.json").read_text(encoding="utf-8"))
     assert out["sentences"] == want["sentences"] and out["source"] == "mock"
+
+
+# ---------- after the live call: headlines are dropped, not the whole answer ----------
+@needs_words
+def test_a_bad_headline_after_the_repair_call_is_dropped_and_the_rest_is_kept():
+    bad = fixture()
+    bad["sentences"][5]["headline"] = "That makes you change"  # 'makes' is not in the talk
+    ai = FakeAI(bad, bad)
+    out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG)
+    assert out["source"] == "ai (after one repair)" and len(ai.calls) == 2
+    assert out["sentences"][5]["headline"] is None and out["sentences"][4]["headline"] == "Look in the mirror"
+    assert "headline dropped" in out["warnings"][0] and "makes" in out["warnings"][0]
+    assert "'That makes you change'" in ai.calls[1][0]  # the repair call is told which headline and why
+
+
+@needs_words
+def test_the_first_attempt_is_still_strict_about_headlines():
+    bad = fixture()
+    bad["sentences"][5]["headline"] = "That makes you change"
+    ai = FakeAI(bad, fixture())
+    out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG)
+    assert out["source"] == "ai (after one repair)" and out["warnings"] == [] and out["sentences"][5]["headline"] == "That's when you change"
+
+
+@needs_words
+def test_only_headlines_are_dropped_a_broken_structure_still_falls_back_to_local_rules():
+    bad = fixture()
+    bad["sentences"][5]["headline"] = "That makes you change"
+    bad["sentences"][0]["energy"] = 9
+    out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=FakeAI(bad, bad), cfg=CFG, language="en")
+    assert out["source"] == "local rules (AI answer invalid)"
+
+
+@needs_words
+def test_the_saved_live_answers_replay_to_the_saved_result_for_free():
+    for n in (1, 2):
+        saved = json.loads((GOLDEN / f"live_run{n}.json").read_text(encoding="utf-8"))
+        ai = FakeAI(*saved["ai_answers"])
+        out = tagger.tag(clip_words(), flat(clip_words()), {}, ai_cfg={"x": 1}, call=ai, cfg=CFG)
+        want = saved["accepted_under_current_rules"]
+        assert out["source"] == want["source"] == "ai (after one repair)" and out["sentences"] == want["sentences"] and out["beats"] == want["beats"]
+        assert (out["key_point"]["start_word"], out["key_point"]["end_word"]) == (71, 84)  # both live runs: 15.6-18.9 s

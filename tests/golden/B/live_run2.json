@@ -1,0 +1,815 @@
+{
+ "seed": 42,
+ "model": "deepseek/deepseek-v4.1-flash-1214",
+ "live_result_source": "local rules (AI answer invalid)",
+ "live_warnings": [
+  "the AI answer was still not valid after the repair call, local rules were used: sentences[4].headline uses words that are not in the transcript: ['makes']"
+ ],
+ "usage": [
+  {
+   "prompt_tokens": 3924,
+   "completion_tokens": 848,
+   "total_tokens": 4772,
+   "cost": 0.0004506,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0004506,
+    "upstream_inference_prompt_cost": 0.0001962,
+    "upstream_inference_completions_cost": 0.0002544
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   },
+   "model": "deepseek/deepseek-v4.1-flash-1214"
+  },
+  {
+   "prompt_tokens": 5082,
+   "completion_tokens": 1123,
+   "total_tokens": 6205,
+   "cost": 0.00071805,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00071805,
+    "upstream_inference_prompt_cost": 0.00038115,
+    "upstream_inference_completions_cost": 0.0003369
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   },
+   "model": "deepseek/deepseek-v4.1-flash-1214"
+  }
+ ],
+ "ai_answers": [
+  {
+   "topic": "Using discomfort as a trigger for action and change",
+   "niche": "personal development / wellness",
+   "overall_mood": "motivational and reflective",
+   "beats": [
+    {
+     "type": "hook",
+     "start_word": 0,
+     "end_word": 25
+    },
+    {
+     "type": "problem",
+     "start_word": 26,
+     "end_word": 57
+    },
+    {
+     "type": "solution",
+     "start_word": 58,
+     "end_word": 70
+    },
+    {
+     "type": "reason",
+     "start_word": 71,
+     "end_word": 84
+    },
+    {
+     "type": "proof",
+     "start_word": 85,
+     "end_word": 102
+    },
+    {
+     "type": "cta",
+     "start_word": 103,
+     "end_word": 115
+    }
+   ],
+   "key_point": {
+    "start_word": 71,
+    "end_word": 84
+   },
+   "sentences": [
+    {
+     "start_word": 0,
+     "end_word": 25,
+     "kind": "statement",
+     "energy": 3,
+     "emotion": "serious",
+     "visualizable": true,
+     "visual_idea": "a person sitting still in a room, then standing up and walking out the door",
+     "visual_type": "photo",
+     "headline": "Take action immediately",
+     "words": [
+      {
+       "i": 10,
+       "role": "negative"
+      },
+      {
+       "i": 20,
+       "role": "action"
+      },
+      {
+       "i": 24,
+       "role": "punch"
+      }
+     ],
+     "objects": []
+    },
+    {
+     "start_word": 26,
+     "end_word": 43,
+     "kind": "story",
+     "energy": 3,
+     "emotion": "negative",
+     "visualizable": true,
+     "visual_idea": "comment notifications piling up on a phone screen",
+     "visual_type": "ui_mockup",
+     "headline": null,
+     "words": [
+      {
+       "i": 28,
+       "role": "keyword"
+      },
+      {
+       "i": 40,
+       "role": "negative"
+      }
+     ],
+     "objects": [
+      {
+       "i": 28,
+       "name": "comments",
+       "kind": "thing"
+      }
+     ]
+    },
+    {
+     "start_word": 44,
+     "end_word": 57,
+     "kind": "question",
+     "energy": 3,
+     "emotion": "curious",
+     "visualizable": false,
+     "visual_type": "none",
+     "headline": "First step to getting motivated",
+     "words": [
+      {
+       "i": 47,
+       "role": "negative"
+      },
+      {
+       "i": 52,
+       "role": "keyword"
+      },
+      {
+       "i": 57,
+       "role": "question_word"
+      }
+     ],
+     "objects": []
+    },
+    {
+     "start_word": 58,
+     "end_word": 70,
+     "kind": "instruction",
+     "energy": 4,
+     "emotion": "serious",
+     "visualizable": true,
+     "visual_idea": "someone looking at their reflection in a mirror with a serious expression",
+     "visual_type": "photo",
+     "headline": "Look in the mirror",
+     "words": [
+      {
+       "i": 63,
+       "role": "action"
+      },
+      {
+       "i": 66,
+       "role": "keyword"
+      },
+      {
+       "i": 70,
+       "role": "punch"
+      }
+     ],
+     "objects": [
+      {
+       "i": 66,
+       "name": "mirror",
+       "kind": "thing"
+      }
+     ]
+    },
+    {
+     "start_word": 71,
+     "end_word": 84,
+     "kind": "statement",
+     "energy": 4,
+     "emotion": "inspiring",
+     "visualizable": true,
+     "visual_idea": "a person stepping out of a comfort zone, a line being crossed",
+     "visual_type": "process",
+     "headline": "Discomfort makes change",
+     "words": [
+      {
+       "i": 75,
+       "role": "keyword"
+      },
+      {
+       "i": 79,
+       "role": "punch"
+      },
+      {
+       "i": 84,
+       "role": "positive"
+      }
+     ],
+     "objects": [
+      {
+       "i": 75,
+       "name": "discomfort",
+       "kind": "feeling"
+      }
+     ]
+    },
+    {
+     "start_word": 85,
+     "end_word": 102,
+     "kind": "statement",
+     "energy": 3,
+     "emotion": "funny",
+     "visualizable": true,
+     "visual_idea": "a quote card with a wellness slogan being copied",
+     "visual_type": "quote",
+     "headline": "Higher up wellness quote",
+     "words": [
+      {
+       "i": 93,
+       "role": "keyword"
+      },
+      {
+       "i": 98,
+       "role": "action"
+      },
+      {
+       "i": 102,
+       "role": "name"
+      }
+     ],
+     "objects": [
+      {
+       "i": 93,
+       "name": "wellness",
+       "kind": "thing"
+      }
+     ]
+    },
+    {
+     "start_word": 103,
+     "end_word": 115,
+     "kind": "statement",
+     "energy": 4,
+     "emotion": "serious",
+     "visualizable": true,
+     "visual_idea": "two arrows pulling in opposite directions, one labeled pain of changing, the other pain of not changing",
+     "visual_type": "comparison",
+     "headline": "Pain of changing stronger",
+     "words": [
+      {
+       "i": 104,
+       "role": "keyword"
+      },
+      {
+       "i": 110,
+       "role": "punch"
+      },
+      {
+       "i": 113,
+       "role": "keyword"
+      }
+     ],
+     "objects": [
+      {
+       "i": 104,
+       "name": "pain",
+       "kind": "feeling"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "topic": "Using discomfort as a trigger for action and change",
+   "niche": "personal development / wellness",
+   "overall_mood": "motivational and reflective",
+   "beats": [
+    {
+     "type": "hook",
+     "start_word": 0,
+     "end_word": 25
+    },
+    {
+     "type": "problem",
+     "start_word": 26,
+     "end_word": 57
+    },
+    {
+     "type": "solution",
+     "start_word": 58,
+     "end_word": 70
+    },
+    {
+     "type": "reason",
+     "start_word": 71,
+     "end_word": 84
+    },
+    {
+     "type": "proof",
+     "start_word": 85,
+     "end_word": 102
+    },
+    {
+     "type": "cta",
+     "start_word": 103,
+     "end_word": 115
+    }
+   ],
+   "key_point": {
+    "start_word": 71,
+    "end_word": 84
+   },
+   "sentences": [
+    {
+     "start_word": 0,
+     "end_word": 25,
+     "kind": "statement",
+     "energy": 3,
+     "emotion": "serious",
+     "visualizable": true,
+     "visual_idea": "a person sitting still in a room, then standing up and walking out the door",
+     "visual_type": "photo",
+     "headline": "Take action immediately",
+     "words": [
+      {
+       "i": 10,
+       "role": "negative"
+      },
+      {
+       "i": 20,
+       "role": "action"
+      },
+      {
+       "i": 24,
+       "role": "punch"
+      }
+     ],
+     "objects": []
+    },
+    {
+     "start_word": 26,
+     "end_word": 43,
+     "kind": "story",
+     "energy": 3,
+     "emotion": "negative",
+     "visualizable": true,
+     "visual_idea": "comment notifications piling up on a phone screen",
+     "visual_type": "ui_mockup",
+     "headline": null,
+     "words": [
+      {
+       "i": 28,
+       "role": "keyword"
+      },
+      {
+       "i": 40,
+       "role": "negative"
+      }
+     ],
+     "objects": [
+      {
+       "i": 28,
+       "name": "comments",
+       "kind": "thing"
+      }
+     ]
+    },
+    {
+     "start_word": 44,
+     "end_word": 57,
+     "kind": "question",
+     "energy": 3,
+     "emotion": "curious",
+     "visualizable": false,
+     "visual_type": "none",
+     "headline": "First step to getting motivated",
+     "words": [
+      {
+       "i": 47,
+       "role": "negative"
+      },
+      {
+       "i": 52,
+       "role": "keyword"
+      },
+      {
+       "i": 57,
+       "role": "question_word"
+      }
+     ],
+     "objects": []
+    },
+    {
+     "start_word": 58,
+     "end_word": 70,
+     "kind": "instruction",
+     "energy": 4,
+     "emotion": "serious",
+     "visualizable": true,
+     "visual_idea": "someone looking at their reflection in a mirror with a serious expression",
+     "visual_type": "photo",
+     "headline": "Look in the mirror",
+     "words": [
+      {
+       "i": 63,
+       "role": "action"
+      },
+      {
+       "i": 66,
+       "role": "keyword"
+      },
+      {
+       "i": 70,
+       "role": "punch"
+      }
+     ],
+     "objects": [
+      {
+       "i": 66,
+       "name": "mirror",
+       "kind": "thing"
+      }
+     ]
+    },
+    {
+     "start_word": 71,
+     "end_word": 84,
+     "kind": "statement",
+     "energy": 4,
+     "emotion": "inspiring",
+     "visualizable": true,
+     "visual_idea": "a person stepping out of a comfort zone, a line being crossed",
+     "visual_type": "process",
+     "headline": "Uncomfortable makes change",
+     "words": [
+      {
+       "i": 75,
+       "role": "keyword"
+      },
+      {
+       "i": 79,
+       "role": "punch"
+      },
+      {
+       "i": 84,
+       "role": "positive"
+      }
+     ],
+     "objects": [
+      {
+       "i": 75,
+       "name": "discomfort",
+       "kind": "feeling"
+      }
+     ]
+    },
+    {
+     "start_word": 85,
+     "end_word": 102,
+     "kind": "statement",
+     "energy": 3,
+     "emotion": "funny",
+     "visualizable": true,
+     "visual_idea": "a quote card with a wellness slogan being copied",
+     "visual_type": "quote",
+     "headline": "Higher up wellness quote",
+     "words": [
+      {
+       "i": 93,
+       "role": "keyword"
+      },
+      {
+       "i": 98,
+       "role": "action"
+      },
+      {
+       "i": 102,
+       "role": "name"
+      }
+     ],
+     "objects": [
+      {
+       "i": 93,
+       "name": "wellness",
+       "kind": "thing"
+      }
+     ]
+    },
+    {
+     "start_word": 103,
+     "end_word": 115,
+     "kind": "statement",
+     "energy": 4,
+     "emotion": "serious",
+     "visualizable": true,
+     "visual_idea": "two arrows pulling in opposite directions, one labeled pain of changing, the other pain of not changing",
+     "visual_type": "comparison",
+     "headline": "Pain of changing stronger",
+     "words": [
+      {
+       "i": 104,
+       "role": "keyword"
+      },
+      {
+       "i": 110,
+       "role": "punch"
+      },
+      {
+       "i": 113,
+       "role": "keyword"
+      }
+     ],
+     "objects": [
+      {
+       "i": 104,
+       "name": "pain",
+       "kind": "feeling"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "accepted_under_current_rules": {
+  "topic": "Using discomfort as a trigger for action and change",
+  "niche": "personal development / wellness",
+  "overall_mood": "motivational and reflective",
+  "beats": [
+   {
+    "start_word": 0,
+    "end_word": 25,
+    "type": "hook"
+   },
+   {
+    "start_word": 26,
+    "end_word": 57,
+    "type": "problem"
+   },
+   {
+    "start_word": 58,
+    "end_word": 70,
+    "type": "solution"
+   },
+   {
+    "start_word": 71,
+    "end_word": 84,
+    "type": "reason"
+   },
+   {
+    "start_word": 85,
+    "end_word": 102,
+    "type": "proof"
+   },
+   {
+    "start_word": 103,
+    "end_word": 115,
+    "type": "cta"
+   }
+  ],
+  "key_point": {
+   "start_word": 71,
+   "end_word": 84
+  },
+  "sentences": [
+   {
+    "start_word": 0,
+    "end_word": 25,
+    "kind": "statement",
+    "energy": 3,
+    "emotion": "serious",
+    "visualizable": true,
+    "visual_idea": "a person sitting still in a room, then standing up and walking out the door",
+    "visual_type": "photo",
+    "headline": "Take action immediately",
+    "words": [
+     {
+      "i": 10,
+      "role": "negative"
+     },
+     {
+      "i": 20,
+      "role": "action"
+     },
+     {
+      "i": 24,
+      "role": "punch"
+     }
+    ],
+    "objects": []
+   },
+   {
+    "start_word": 26,
+    "end_word": 43,
+    "kind": "story",
+    "energy": 3,
+    "emotion": "negative",
+    "visualizable": true,
+    "visual_idea": "comment notifications piling up on a phone screen",
+    "visual_type": "ui_mockup",
+    "headline": null,
+    "words": [
+     {
+      "i": 28,
+      "role": "keyword"
+     },
+     {
+      "i": 40,
+      "role": "negative"
+     }
+    ],
+    "objects": [
+     {
+      "i": 28,
+      "name": "comments",
+      "kind": "thing"
+     }
+    ]
+   },
+   {
+    "start_word": 44,
+    "end_word": 57,
+    "kind": "question",
+    "energy": 3,
+    "emotion": "curious",
+    "visualizable": false,
+    "visual_idea": null,
+    "visual_type": "none",
+    "headline": "First step to getting motivated",
+    "words": [
+     {
+      "i": 47,
+      "role": "negative"
+     },
+     {
+      "i": 52,
+      "role": "keyword"
+     },
+     {
+      "i": 57,
+      "role": "question_word"
+     }
+    ],
+    "objects": []
+   },
+   {
+    "start_word": 58,
+    "end_word": 70,
+    "kind": "instruction",
+    "energy": 4,
+    "emotion": "serious",
+    "visualizable": true,
+    "visual_idea": "someone looking at their reflection in a mirror with a serious expression",
+    "visual_type": "photo",
+    "headline": "Look in the mirror",
+    "words": [
+     {
+      "i": 63,
+      "role": "action"
+     },
+     {
+      "i": 66,
+      "role": "keyword"
+     },
+     {
+      "i": 70,
+      "role": "punch"
+     }
+    ],
+    "objects": [
+     {
+      "i": 66,
+      "name": "mirror",
+      "kind": "thing"
+     }
+    ]
+   },
+   {
+    "start_word": 71,
+    "end_word": 84,
+    "kind": "statement",
+    "energy": 4,
+    "emotion": "inspiring",
+    "visualizable": true,
+    "visual_idea": "a person stepping out of a comfort zone, a line being crossed",
+    "visual_type": "process",
+    "headline": null,
+    "words": [
+     {
+      "i": 75,
+      "role": "keyword"
+     },
+     {
+      "i": 79,
+      "role": "punch"
+     },
+     {
+      "i": 84,
+      "role": "positive"
+     }
+    ],
+    "objects": [
+     {
+      "i": 75,
+      "name": "discomfort",
+      "kind": "feeling"
+     }
+    ]
+   },
+   {
+    "start_word": 85,
+    "end_word": 102,
+    "kind": "statement",
+    "energy": 3,
+    "emotion": "funny",
+    "visualizable": true,
+    "visual_idea": "a quote card with a wellness slogan being copied",
+    "visual_type": "quote",
+    "headline": "Higher up wellness quote",
+    "words": [
+     {
+      "i": 93,
+      "role": "keyword"
+     },
+     {
+      "i": 98,
+      "role": "action"
+     },
+     {
+      "i": 102,
+      "role": "name"
+     }
+    ],
+    "objects": [
+     {
+      "i": 93,
+      "name": "wellness",
+      "kind": "thing"
+     }
+    ]
+   },
+   {
+    "start_word": 103,
+    "end_word": 115,
+    "kind": "statement",
+    "energy": 4,
+    "emotion": "serious",
+    "visualizable": true,
+    "visual_idea": "two arrows pulling in opposite directions, one labeled pain of changing, the other pain of not changing",
+    "visual_type": "comparison",
+    "headline": "Pain of changing stronger",
+    "words": [
+     {
+      "i": 104,
+      "role": "keyword"
+     },
+     {
+      "i": 110,
+      "role": "punch"
+     },
+     {
+      "i": 113,
+      "role": "keyword"
+     }
+    ],
+    "objects": [
+     {
+      "i": 104,
+      "name": "pain",
+      "kind": "feeling"
+     }
+    ]
+   }
+  ],
+  "source": "ai (after one repair)",
+  "warnings": [
+   "sentences[4]: headline dropped, sentences[4].headline 'Uncomfortable makes change' uses words that are not in the transcript: ['makes']"
+  ]
+ }
+}

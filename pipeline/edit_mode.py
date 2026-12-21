@@ -35,6 +35,7 @@ def run(a, rules, step, analyse_cached, load_ai, load_env, transcribe, Timing):
     input_check.add_faces(report, faces, shots, faces_report, who)
     for s, person in zip(faces_report["shots"], report["speakers"]["per_shot_person"] or [None] * len(faces_report["shots"])):
         s["person"] = person
+    input_check.short_shot_zones(report, faces_report, cfg)
     report.update(seed=seed, trim_pauses=trim)
     write_json(out / "input_report.json", report)
     write_json(out / "face_report.json", faces_report)

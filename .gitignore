@@ -3,7 +3,8 @@
 .venv/
 node_modules/
 output/
-models/
+models/*
+!models/*.source.json
 __pycache__/
 .pytest_cache/
 *.pyc

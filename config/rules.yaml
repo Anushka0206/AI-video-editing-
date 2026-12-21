@@ -32,7 +32,14 @@ input_check:           # Part 18
     sample_fps: 3
     max_frames: 120
     min_samples: 3      # samples needed inside one stretch between cuts
-    short_shot_s: 1.5   # a shot shorter than this with no text found inherits the positions found in other shots
+    short_shot_s: 1.5   # a shot shorter than this with too few samples to check gets zones from the rules below
+    same_camera:        # a short shot counts as the same camera as a checked shot when the person is the same and the face sits about there
+      face_shift: 0.08  # of the frame, centre of the face
+      size_ratio: 1.25
+    corner_zones:       # another camera: block where watermarks usually sit (x0, y0, x1, y1 as 0..1): bottom-left, bottom-right, top-right
+      - [0.0, 0.62, 0.28, 1.0]
+      - [0.72, 0.62, 1.0, 1.0]
+      - [0.72, 0.0, 1.0, 0.2]
     tesseract_every: 2  # with tesseract only every 2nd sample is read (it is slow)
     tesseract_paths:    # looked at when tesseract is not on PATH
       - C:/Program Files/Tesseract-OCR/tesseract.exe
@@ -124,6 +131,7 @@ tagger:                # Part 1
   headline_max_words: 6
   headline_min_word_len: 4   # headline words this long (or longer) must exist in the transcript
   beat_types: [hook, problem, reason, solution, example, story, proof, list, cta, other]
+  temperature: 0.2           # the tagger must be stable; variety comes from the rules engine and the seed
   max_issues_sent: 25
   repair_calls: 1
   hook_min_s: 3.0            # the hook lasts to the first full stop or this many seconds, whichever comes later

@@ -18,6 +18,7 @@ Allowed values
 - word role: keyword | number | punch | negative | positive | brand | name | action | question_word
 - object kind: brand | app | tool | place | thing | action | feeling
 - beat type: hook | problem | reason | solution | example | story | proof | list | cta | other
+  (cta = only an explicit ask to the viewer: follow, comment, save, subscribe, buy. A closing quote or conclusion is proof or other, never cta.)
 
 Rules
 1. Word numbers only. Never write the transcript text yourself. The one exception is headline.
