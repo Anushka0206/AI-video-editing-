@@ -9,6 +9,7 @@
 
 trim_pauses_default: false   # TODO: set to true to make pause trimming (Part 24) the default; --trim-pauses always turns it on. # default, untuned
 
+seed_default: 1        # the first seed tried when --seed is not given; later runs of the same video reshuffle from it # default, untuned
 precision: 4            # decimals kept in the reports # default, untuned
 
 dev:
@@ -324,6 +325,7 @@ edit_render:
   stills_width: 540     # width of saved frames, 0 = full size # default, untuned
 
 framing:               # Parts 5, 6, 7, 12: zoom, person cutout, background blur, camera feel
+  intensity: 1         # how far the zoom levels are from 1; a direction changes it (variety.zoom_intensity) # default, untuned
   personality_weights: {snappy: 1, smooth: 1}   # motion personality, drawn with the seed until directions exist (group H) # default, untuned
   levels: {wide: 1.0, medium: 1.12, close: 1.25}   # zoom levels as a scale of the frame # from EDITING_RULES.md
   close_max_face_width: 0.30   # close only if the face box is narrower than this share of the frame width # from EDITING_RULES.md
@@ -331,6 +333,7 @@ framing:               # Parts 5, 6, 7, 12: zoom, person cutout, background blur
   punch_lead_frames: 2         # starts this many frames before the word # from EDITING_RULES.md
   punch_out_delay_s: [0.5, 1.0]   # from EDITING_RULES.md
   punch_out_frames: [12, 18]   # from EDITING_RULES.md
+  reaction_zoom: 1.08          # a reaction shot zooms 100 -> 108% # from EDITING_RULES.md
   push_amount: 0.05            # a slow push over a high-energy sentence # from EDITING_RULES.md
   push_min_energy: 4           # from EDITING_RULES.md
   calm_max_energy: 2           # from EDITING_RULES.md
@@ -384,3 +387,206 @@ framing:               # Parts 5, 6, 7, 12: zoom, person cutout, background blur
     bg_blob_alpha: 0.35          # default, untuned
     headline_anim: {from: {scale: 0.8, opacity: 0}, duration: 0.25, ease: "back.out(1.7)", fade_s: 0.12}   # default, untuned
     headline_lines: 2            # a headline may use this many lines # default, untuned
+
+motion:                # Part 10: which animation for what. Presets are data (GSAP from-values); the personality picks one per element.
+  presets:             # entry 0.25-0.6 s; a new preset is a new entry here, no code
+    scale_pop: {from: {scale: 0.6, opacity: 0}, duration: 0.25, ease: "back.out(1.7)"}   # from EDITING_RULES.md
+    blur_focus: {from: {opacity: 0, filter: "blur(18px)", scale: 1.06}, duration: 0.4, ease: "power2.out"}   # from EDITING_RULES.md
+    drop_bounce: {from: {y: -140, opacity: 0}, duration: 0.55, ease: "bounce.out"}   # from EDITING_RULES.md
+    fade: {from: {opacity: 0}, duration: 0.3, ease: "power1.out"}   # from EDITING_RULES.md
+    flash_scale: {from: {opacity: 0, scale: 1.35}, duration: 0.25, ease: "power4.out"}   # from EDITING_RULES.md
+    slide_up_blur: {from: {y: 70, opacity: 0, filter: "blur(10px)"}, duration: 0.3, ease: "power3.out"}   # from EDITING_RULES.md
+    fade_rise: {from: {y: 34, opacity: 0}, duration: 0.45, ease: "power2.out"}   # from EDITING_RULES.md
+    draw_in: {from: {scaleX: 0, opacity: 0}, duration: 0.4, ease: "power3.out"}   # from EDITING_RULES.md
+    steps_reveal: {from: {opacity: 0, y: 24}, duration: 0.3, ease: "steps(6)"}   # from EDITING_RULES.md
+    mask_wipe: {from: {clipPath: "inset(0 100% 0 0)", opacity: 1}, duration: 0.45, ease: "power3.inOut"}   # from EDITING_RULES.md
+  table:               # element -> personality -> preset
+    popin: {snappy: scale_pop, smooth: blur_focus, bouncy: drop_bounce, minimal: fade, glitch: flash_scale}   # from EDITING_RULES.md
+    ui_item: {snappy: slide_up_blur, smooth: fade_rise, bouncy: scale_pop, minimal: draw_in, glitch: steps_reveal}   # from EDITING_RULES.md
+    headline: {snappy: slide_up_blur, smooth: blur_focus, bouncy: drop_bounce, minimal: mask_wipe, glitch: steps_reveal}   # from EDITING_RULES.md
+    line: {snappy: draw_in, smooth: draw_in, bouncy: draw_in, minimal: draw_in, glitch: steps_reveal}   # from EDITING_RULES.md
+  number_roll: {snappy: {duration: 0.7, ease: "power3.out"}, smooth: {duration: 1.2, ease: "power2.inOut"}, bouncy: {duration: 0.9, ease: "back.out(1.4)"}, minimal: {duration: 0.5, ease: "none"}, glitch: {duration: 0.7, ease: "steps(12)"}}   # from EDITING_RULES.md
+  exit: {to: {opacity: 0, scale: 0.95}, duration: 0.2, ease: "power2.in"}   # exits are faster than entries (0.2-0.4 s) # from EDITING_RULES.md
+  entry_s: [0.25, 0.6]         # from EDITING_RULES.md
+  exit_s: [0.2, 0.4]           # from EDITING_RULES.md
+  max_same_window: 3           # elements that may start in the same window # from EDITING_RULES.md
+  window_s: 0.2                # from EDITING_RULES.md
+  motion_blur_px_per_s: 600    # faster moves get motion blur # from EDITING_RULES.md
+  no_repeat: 3                 # never the same preset this many times in a row # from EDITING_RULES.md
+
+graphics:              # Parts 8, 9, 11 and PROJECT_MASTER section 7: composable parts (container x content x motion x decor)
+  lead_frames: 2       # an element starts this many frames before its word # from EDITING_RULES.md
+  typing:              # chat scenes: three dots show before each bubble, like a person typing
+    dots: 3            # default, untuned
+    dot_em: 0.35       # dot size, em of the scene text # default, untuned
+    lead_s: 0.45       # the dots show this long before the bubble # default, untuned
+    step_s: 0.12       # delay between one dot and the next # default, untuned
+    pulse_s: 0.3       # one dot bounce # default, untuned
+  reaction:            # a short pop-in reaction: a word the speaker sets off with a mark, or a feeling emoji (only where emoji are allowed). Words only from the transcript
+    max_count: {low: 1, normal: 4}   # per video, by graphics.density # default, untuned
+    max_words: 2                     # words in a text reaction # default, untuned
+    min_chars: 2                     # shorter text is not shown # default, untuned
+    emoji_kinds: [feeling]           # object kinds that may become an emoji reaction # default, untuned
+    stay_s: [1, 1.8]                 # default, untuned
+    min_gap_s: 6                     # default, untuned
+    first_s: 1                       # never in the first second # default, untuned
+    placement: [beside_face, above_head, top_corner]   # default, untuned
+    pad: 0.4                         # em of the text size # default, untuned
+    radius: 0.5                      # share of the height # default, untuned
+    tilt_deg: [-6, 6]                # default, untuned
+    glyph_scale: 1.2                 # an emoji box is this many text sizes high # default, untuned
+    hex_base: 16                     # emoji ids are hexadecimal code points # default, untuned
+    colour_role: accent_2            # theme roles # default, untuned
+    text_role: text_on_light         # default, untuned
+  comment_stack:       # cards that arrive one after another, each is a short run of the transcript
+    max_count: {low: 1, normal: 2}   # per video, by graphics.density # default, untuned
+    visual_types: [quote, ui_mockup] # sentence visual types that call for it (a cutaway scene wins where one is planned) # default, untuned
+    min_items: 2                     # default, untuned
+    max_items: 3                     # default, untuned
+    item_max_words: 6                # default, untuned
+    min_chars: 3                     # default, untuned
+    hold_s: 1.2                      # the stack stays this long after its last word # default, untuned
+    min_gap_s: 8                     # default, untuned
+    first_s: 1                       # default, untuned
+    width: 0.8                       # share of the frame width (never wider than the safe sides) # default, untuned
+    card_lines: 1.4                  # card height, lines of the text size # default, untuned
+    pad: 0.45                        # em of the text size # default, untuned
+    gap: 0.35                        # em of the text size, between cards # default, untuned
+    radius: 0.45                     # em of the text size # default, untuned
+    colour_role: bg_dark             # theme roles # default, untuned
+    text_role: text_on_video         # default, untuned
+    bar_role: accent                 # default, untuned
+    bar_em: 0.2                      # width of the accent bar at the card's left edge, em of the text size # default, untuned
+    side_pad_em: 0.6                 # default, untuned
+  density: low         # how much graphics the edit carries: low | normal (the user asked for less graphics) # default, untuned
+  density_levels:      # settings written over graphics.* for each level
+    low: {cutaway_max_share: 0.15, decor_count: [0, 1], background_blobs: [0, 0], popin_min_gap_s: 6, blob_alpha: 0.15, bg_blobs: 0}   # default, untuned
+    normal: {}         # the numbers below as they are
+  cutaway:
+    length_s: [2, 7]             # from EDITING_RULES.md
+    first_s: 1                   # never during the first second: the face is seen first # from EDITING_RULES.md
+    face_between_s: 1.5          # the face for at least this long between two cutaways # from EDITING_RULES.md
+    max_share: 0.4               # of the video's time # from EDITING_RULES.md
+    key_point_exception: number_fact   # only a number fact may cut away during the key point # from EDITING_RULES.md
+    build_gap_s: 0.3             # between two items that build # from EDITING_RULES.md
+    kind_by_visual_type: {ui_mockup: phone_build, list: list_build, cards: card_stack, number: number_roll, comparison: compare_split, process: process_flow, quote: phone_quote, photo: fullscreen_picture}   # from EDITING_RULES.md
+    kind_by_sentence_kind: {list_item: list_build, number_fact: number_roll, comparison: compare_split}   # when visual_type does not say # from EDITING_RULES.md
+    fallbacks: {fullscreen_picture: fullscreen_text}   # no stock photo library offline: a text scene with a generated background, said in the report # default, untuned
+    area: {top: 0.12, bottom: 0.58}   # scenes keep to this band of the height: the caption place (lower third) stays free # default, untuned
+    max_items: 4                 # items in a list, a process or cards # default, untuned
+    item_max_words: 4            # words per item (from the transcript, never made up) # default, untuned
+    split_marks: [",", ";", ":", ".", "?", "!", "…"]   # where a sentence is cut into items # default, untuned
+    compare_marks: [than, vs, versus, but, or, instead]   # a comparison is cut at one of these, else in the middle # default, untuned
+    min_sentence_words: 4        # a sentence with fewer words has nothing to build # default, untuned
+    quote_max_words: 12          # words in one chat bubble # default, untuned
+    min_items: 2                 # a list, process or cards scene needs this many items # default, untuned
+  parts:
+    containers_by_kind:
+      phone_quote: [phone, chat_bubble]
+      phone_build: [phone]
+      list_build: [card, glass_panel, sticky_note]
+      card_stack: [card, glass_panel]
+      compare_split: [card, glass_panel, none]
+      process_flow: [card, glass_panel, none]
+      number_roll: [none, card]
+      fullscreen_text: [none]
+    decor: [glow, grain, outline, shadow, accent_shapes]
+    decor_count: [1, 2]          # decor layers on a scene, drawn with the seed # default, untuned
+    background_blobs: [3, 5]     # default, untuned
+    blob_size: [0.3, 0.6]        # share of the frame width # default, untuned
+    blob_alpha: 0.3              # default, untuned
+    card_pad: 0.04               # share of the frame width # default, untuned
+    item_px: [58, 70]            # text size in a scene item (the caption size) # default, untuned
+    number_px_scale: 1           # the number uses the number_roll_px of typography # default, untuned
+  popin:
+    stay_s: [1, 2.5]             # from EDITING_RULES.md
+    min_gap_s: 3                 # at most 1 pop-in per this many seconds # from EDITING_RULES.md
+    max_on_screen: 1             # from EDITING_RULES.md
+    placement: [above_head, beside_face, top_corner]   # first one that is free # from EDITING_RULES.md
+    icon_share: 0.16             # icon size, share of the frame width # default, untuned
+    margin: 0.02                 # share of the frame height kept round it # default, untuned
+    min_icon_score: 0.55         # weaker library matches are refused: no icon is better than a wrong one # default, untuned
+    object_kinds: {thing: icon, action: icon, tool: icon, place: icon, app: name_chip, brand: name_chip, feeling: emoji}   # from EDITING_RULES.md
+    emoji_allowed: false         # only when the direction allows emoji (directions: group H) # from EDITING_RULES.md
+    name_roles: [brand, name]    # a word with one of these roles gets a name chip # from EDITING_RULES.md
+    chip: {pad: 0.35, radius: 0.5, gap: 0.3}   # em of the label size: padding, corner radius, gap to the icon # default, untuned
+    clear_zones: true            # keep out of the zones.json / detected no-caption zones # from EDITING_RULES.md
+  transition:
+    frames: [6, 10]              # from EDITING_RULES.md
+    min_word_gap_s: 0.06         # a cut only in a gap between words at least this long # from EDITING_RULES.md
+    snap_s: 0.5                  # how far a cut may move to find that gap # default, untuned
+    face_to_scene: {snappy: [whip_pan], smooth: [blur_dissolve], minimal: [mask_wipe], bouncy: [whip_pan], glitch: [whip_pan]}   # from EDITING_RULES.md
+    scene_to_face: {snappy: [zoom_through, blur_dissolve], smooth: [blur_dissolve, zoom_through], minimal: [blur_dissolve], bouncy: [zoom_through], glitch: [zoom_through]}   # from EDITING_RULES.md
+    scene_to_scene: [push, mask_wipe]   # from EDITING_RULES.md
+    into_key_point: {snappy: flash_cut, glitch: flash_cut, smooth: none, minimal: none, bouncy: none}   # blur_focus needs a blurred picture layer: not built yet # from EDITING_RULES.md
+    flash: {colour_role: text_on_video, peak: 0.85}   # the flash frame, drawn in a theme role # default, untuned
+    whip_px: 1200                # a whip pan travels this far # default, untuned
+    blur_px: 24                  # default, untuned
+    styles:                      # how a scene comes in and goes out: GSAP from / to values (the entry / exit of the scene layer)
+      whip_pan: {in: {from: {x: 1200, filter: "blur(24px)"}, to: {x: 0, filter: "blur(0px)"}, ease: "power4.out"}, out: {from: {x: 0, filter: "blur(0px)"}, to: {x: -1200, filter: "blur(24px)"}, ease: "power4.in"}}   # from EDITING_RULES.md
+      blur_dissolve: {in: {from: {opacity: 0, filter: "blur(24px)"}, to: {opacity: 1, filter: "blur(0px)"}, ease: "power2.out"}, out: {from: {opacity: 1, filter: "blur(0px)"}, to: {opacity: 0, filter: "blur(24px)"}, ease: "power2.in"}}   # from EDITING_RULES.md
+      mask_wipe: {in: {from: {clipPath: "inset(0% 100% 0% 0%)"}, to: {clipPath: "inset(0% 0% 0% 0%)"}, ease: "power3.inOut"}, out: {from: {clipPath: "inset(0% 0% 0% 0%)"}, to: {clipPath: "inset(0% 0% 0% 100%)"}, ease: "power3.inOut"}}   # from EDITING_RULES.md
+      zoom_through: {in: {from: {scale: 1.6, opacity: 0}, to: {scale: 1, opacity: 1}, ease: "power3.out"}, out: {from: {scale: 1, opacity: 1}, to: {scale: 1.8, opacity: 0}, ease: "power3.in"}}   # from EDITING_RULES.md
+      push: {in: {from: {xPercent: 100}, to: {xPercent: 0}, ease: "power3.inOut"}, out: {from: {xPercent: 0}, to: {xPercent: -100}, ease: "power3.inOut"}}   # from EDITING_RULES.md
+      hard_cut: {in: {from: {}, to: {}, ease: "none"}, out: {from: {}, to: {}, ease: "none"}}   # from EDITING_RULES.md
+
+pacing:                # Parts 13, 14, 21, 22: how often something changes, the hook and ending recipes, reaction shots
+  max_gap_s: {5: 1.2, 4: 1.8, 3: 2.5, 2: 3.5, 1: 5}   # longest time without a visual change, by sentence energy # from EDITING_RULES.md
+  direction_factor: {fast: 0.8, medium: 1.0, calm: 1.3}   # multiplies the gaps; directions arrive in group H, until then medium # from EDITING_RULES.md
+  direction_default: medium    # default, untuned
+  low_lra_lu: 4                # a loudness range below this is a calm, even speaker # from EDITING_RULES.md
+  low_lra_factor: 0.85         # ... who needs more events: gaps times this # from EDITING_RULES.md
+  fixes: [zoom_change, blur_headline, pop_in, slow_push]   # tried in this order # from EDITING_RULES.md
+  fix_zoom_after_s: 0.8        # a zoom change comes at this share of the allowed gap after the last change (share 0..1) # default, untuned
+  calm_before_key_s: [0.3, 0.5]   # fewer events just before the key point # from EDITING_RULES.md
+  calm_kinds: [popin, feel_push, push, pacing_change]   # event kinds dropped in that window # default, untuned
+  hook:
+    start_level: medium        # frame 0 is already zoomed # from EDITING_RULES.md
+    caption_by_s: 0.3          # from EDITING_RULES.md
+    strong_by_s: 1.5           # from EDITING_RULES.md
+    change_by_s: 3             # from EDITING_RULES.md
+    emphasis_window_s: 2       # the loudest word in the first seconds is the hook emphasis point # from EDITING_RULES.md
+    strong_cutouts: [text_behind]   # cutout kinds that count as the strong element # from EDITING_RULES.md
+    strong_scenes: [number_roll]    # from EDITING_RULES.md
+    strong_zooms: [punch_in, hook_punch]   # from EDITING_RULES.md
+    change_kinds: [cut, beat, question, calm, pacing_change, punch_in, hook_punch, key_point, reaction]   # zoom kinds that count as a framing change # default, untuned
+  ending:
+    beat_types: [cta, ending]  # beats that make the ending (the last beat when none is named) # default, untuned
+    hold_s: 0.5                # no cut in the last seconds # from EDITING_RULES.md
+    keep_roles: [action]       # the only emphasis left in the ending # from EDITING_RULES.md
+    strong_margin_db: 0        # last phrase louder than the average by this much = strong ending # from EDITING_RULES.md
+  loud_phrase:
+    middle_share: [0.2, 0.8]   # the middle 60% of the video # from EDITING_RULES.md
+    quieter_db: 3              # key point quieter than the loudest phrase by more than this: add a punch zoom there too # from EDITING_RULES.md
+  reaction:
+    max_s: 3                   # a shot of the other person this short between two shots of the same person = a reaction # default, untuned
+    min_s: 0.6                 # shorter reactions are kept (extending needs a pause to borrow: only done with --trim-pauses) # from EDITING_RULES.md
+
+trim:                  # Part 24: pause trimming (--trim-pauses)
+  pause_min_s: 0.30            # from EDITING_RULES.md
+  pad_s: 0.08                  # kept on each side of a cut pause # from EDITING_RULES.md
+  before_key_keep_s: 0.25      # the pause before the key point is kept (a dramatic beat) # from EDITING_RULES.md
+  before_last_keep_s: 0.15     # the last pause before the final line # from EDITING_RULES.md
+  end_hold_s: 0.5              # kept after the last word: no cut on it # from EDITING_RULES.md
+  min_saved_s: 0.1             # a trim that saves less than this is not worth a second analysis # default, untuned
+
+variety:               # PROJECT_MASTER section 6: a different professional look every time
+  directions_file: scene_kit/directions.json
+  runs_dir: runs                 # per-video and global history live here
+  history_runs: 5                # the last runs of one video that a new run must look different from # from PROJECT_MASTER.md
+  global_videos: 20              # the last videos whose graphics get a lower weight # from PROJECT_MASTER.md
+  similarity_max: 0.55           # more similar than this to a recent run: reshuffle # from PROJECT_MASTER.md
+  max_reshuffles: 8              # how many other seeds are tried before the most different one is used # default, untuned
+  topic_weight: 2                # direction score per matching topic word # default, untuned
+  topic_cap: 3                   # at most this many topic words count # default, untuned
+  setting_weight: 3              # direction score when its setting (podcast) is what the video shows # default, untuned
+  colour_weight: 2               # direction score: its best theme's hue distance from the video's colours, share of the half circle # default, untuned
+  base_score: 1                  # every direction has this much, so no direction is impossible # default, untuned
+  history_penalty: 0.2           # weight lost per recent use of a container, icon, theme or direction (global history) # default, untuned
+  min_weight: 0.15               # a recently used thing never goes below this share # default, untuned
+  zoom_intensity: {low: 0.6, medium: 1, high: 1.3}   # scales how far the zoom levels are from 1 # default, untuned
+  hash_bytes: 1048576            # the video hash reads this many bytes # default, untuned
+  hash_chars: 16                 # length of the video id # default, untuned
+  report_top: 3                  # directions listed in report.md # default, untuned
+  preview_width: 540             # --variants previews # from PROJECT_MASTER.md
+  preview_height: 960            # from PROJECT_MASTER.md

@@ -92,6 +92,8 @@ def main():
     ap.add_argument("--mask-model", choices=["birefnet", "modnet", "mediapipe"], help="person cutout; birefnet is cleanest but about 30x slower than modnet on a CPU")
     ap.add_argument("--stills", action="store_true", help="save 3 finished frames instead of encoding the video")
     ap.add_argument("--encode", type=Path, help="run folder made with --stills")
+    ap.add_argument("--variants", type=int, default=0, help="edit mode: K different directions with one AI call; writes preview_1..K.mp4 (540x960)")
+    ap.add_argument("--direction", help="edit mode: use this direction from scene_kit/directions.json (an explicit --seed repeats a run exactly)")
     ap.add_argument("--trim-pauses", action="store_true", help="edit mode: cut long pauses (also on when trim_pauses_default is true in config/rules.yaml)")
     ap.add_argument("--no-render", action="store_true", help="edit mode: write timeline.json and the reports but do not render final.mp4")
     ap.add_argument("--upscale", action="store_true", help="edit mode: upscale a low-resolution source with realesrgan-ncnn-vulkan, if installed")

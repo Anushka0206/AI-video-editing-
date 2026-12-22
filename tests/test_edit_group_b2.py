@@ -280,7 +280,7 @@ def test_the_example_file_is_valid_and_documented():
 
 
 # ---------- markers in config/rules.yaml ----------
-MARKERS = ("# from EDITING_RULES.md", "# default, untuned", "# tuned_on: clip.mp4 only")
+MARKERS = ("# from EDITING_RULES.md", "# from PROJECT_MASTER.md", "# default, untuned", "# tuned_on: clip.mp4 only")
 
 
 def rule_lines():

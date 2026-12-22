@@ -14,3 +14,4 @@ samples/*.mp4
 samples/*.words.json
 reference/
 *.zip
+runs/
