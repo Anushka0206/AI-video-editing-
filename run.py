@@ -96,10 +96,12 @@ def main():
     ap.add_argument("--direction", help="edit mode: use this direction from scene_kit/directions.json (an explicit --seed repeats a run exactly)")
     ap.add_argument("--trim-pauses", action="store_true", help="edit mode: cut long pauses (also on when trim_pauses_default is true in config/rules.yaml)")
     ap.add_argument("--no-sound", action="store_true", help="edit mode: no sfx and no music bed; the voice only")
+    ap.add_argument("--no-transcript", action="store_true", help="edit mode: skip speech to text and edit from the sound alone (Part 25; no captions)")
+    ap.add_argument("--text", type=Path, help="edit mode: an .srt or plain text for the captions, placed on the sound of the voice (use with a failed or skipped transcript)")
     ap.add_argument("--no-render", action="store_true", help="edit mode: write timeline.json and the reports but do not render final.mp4")
     ap.add_argument("--upscale", action="store_true", help="edit mode: upscale a low-resolution source with realesrgan-ncnn-vulkan, if installed")
     a = ap.parse_args()
-    for f in (a.video, a.timing, a.ai_mock, a.lut, a.from_plan, a.encode, a.scenes_file):
+    for f in (a.video, a.text, a.timing, a.ai_mock, a.lut, a.from_plan, a.encode, a.scenes_file):
         if f and not f.exists():
             ap.error(f"file not found: {f}")
 

@@ -685,3 +685,19 @@ sound:                 # Group I (PROJECT_MASTER.md section 8): sfx_hook events,
     kick: {f_start: 110, f_end: 48, decay_s: 0.12, length_s: 0.3}   # the soft pulse under the pad # default, untuned
     tracks: {calm_minor: {moods: [calm, serious, thoughtful, reflective, sad, emotional], bpm: 72, energy: [1, 2], root_hz: 110, chord: minor, progression: [0, 8, 5, 7, 0, 8, 3, 7], pulse: 0.0}, drive_minor: {moods: [serious, inspiring, intense, motivational, determined], bpm: 92, energy: [2, 4], root_hz: 98, chord: minor, progression: [0, 5, 8, 7, 0, 5, 3, 7], pulse: 0.5}, warm_major: {moods: [warm, friendly, hopeful, inspiring, positive, educational], bpm: 96, energy: [2, 4], root_hz: 110, chord: major, progression: [0, 5, 7, 5, 0, 9, 7, 5], pulse: 0.25}, upbeat_major: {moods: [upbeat, fun, happy, playful, energetic, excited], bpm: 112, energy: [3, 5], root_hz: 123, chord: major, progression: [0, 7, 9, 5, 0, 7, 9, 5], pulse: 0.6}, urgent_minor: {moods: [urgent, intense, angry, dramatic, energetic, serious], bpm: 124, energy: [4, 5], root_hz: 98, chord: minor, progression: [0, 0, 8, 7, 0, 0, 8, 10], pulse: 0.8}}   # default, untuned
     pad_gain: 1.0       # default, untuned
+
+fallback:              # Part 25: an edit without a transcript, from the sound alone (group G2)
+  floor_percentile: 10  # the quietest tenth of the clip is taken as its noise floor # default, untuned
+  above_floor_db: 12    # speech = this many dB above that floor (never below energy.gate_db) # default, untuned
+  pause_s: 0.30         # a silence at least this long ends a phrase (Part 24) # from EDITING_RULES.md
+  min_phrase_s: 0.25    # shorter sounds (a cough, a click) are not phrases # default, untuned
+  min_word_s: 0.05      # shortest word time when text is spread over the sound # default, untuned
+  level_db: [-6, -2, 2, 5] # a phrase is energy 1..5: one step for each of these dB (against the median phrase) it reaches # default, untuned
+  body_beat: problem    # beat type used for everything after the hook # default, untuned
+  warning: "Captions need a transcript - upload an .srt or type the text." # from EDITING_RULES.md
+  text_warning: "The words come from your text, placed on the sound of the voice by loudness (not by a speech model): a caption can sit a word or so early or late."
+  srt_units: {hour_s: 3600, minute_s: 60, fraction_base: 10} # how to read 00:01:02,500 # default, untuned
+  mask_note_words: [mask] # a camera note with one of these words goes to the report warnings # default, untuned
+
+report_summary:        # Part 27
+  labels: {caption_group: caption groups, zoom: zoom moves, shake: shakes, blur: blurred backgrounds, cutout: cutouts, headline: headlines, scene: cutaway scenes, popin: pop-ins} # default, untuned
