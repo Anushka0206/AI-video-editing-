@@ -384,3 +384,19 @@ framing:               # Parts 5, 6, 7, 12: zoom, person cutout, background blur
     bg_blob_alpha: 0.35          # default, untuned
     headline_anim: {from: {scale: 0.8, opacity: 0}, duration: 0.25, ease: "back.out(1.7)", fade_s: 0.12}   # default, untuned
     headline_lines: 2            # a headline may use this many lines # default, untuned
+
+fallback:              # Part 25: an edit without a transcript, from the sound alone (group G2)
+  floor_percentile: 10  # the quietest tenth of the clip is taken as its noise floor # default, untuned
+  above_floor_db: 12    # speech = this many dB above that floor (never below energy.gate_db) # default, untuned
+  pause_s: 0.30         # a silence at least this long ends a phrase (Part 24) # from EDITING_RULES.md
+  min_phrase_s: 0.25    # shorter sounds (a cough, a click) are not phrases # default, untuned
+  min_word_s: 0.05      # shortest word time when text is spread over the sound # default, untuned
+  level_db: [-6, -2, 2, 5] # a phrase is energy 1..5: one step for each of these dB (against the median phrase) it reaches # default, untuned
+  body_beat: problem    # beat type used for everything after the hook # default, untuned
+  warning: "Captions need a transcript - upload an .srt or type the text." # from EDITING_RULES.md
+  text_warning: "The words come from your text, placed on the sound of the voice by loudness (not by a speech model): a caption can sit a word or so early or late."
+  srt_units: {hour_s: 3600, minute_s: 60, fraction_base: 10} # how to read 00:01:02,500 # default, untuned
+  mask_note_words: [mask] # a camera note with one of these words goes to the report warnings # default, untuned
+
+report_summary:        # Part 27
+  labels: {caption_group: caption groups, zoom: zoom moves, shake: shakes, blur: blurred backgrounds, cutout: cutouts, headline: headlines, scene: cutaway scenes, popin: pop-ins} # default, untuned

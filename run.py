@@ -93,10 +93,12 @@ def main():
     ap.add_argument("--stills", action="store_true", help="save 3 finished frames instead of encoding the video")
     ap.add_argument("--encode", type=Path, help="run folder made with --stills")
     ap.add_argument("--trim-pauses", action="store_true", help="edit mode: cut long pauses (also on when trim_pauses_default is true in config/rules.yaml)")
+    ap.add_argument("--no-transcript", action="store_true", help="edit mode: skip speech to text and edit from the sound alone (Part 25; no captions)")
+    ap.add_argument("--text", type=Path, help="edit mode: an .srt or plain text for the captions, placed on the sound of the voice (use with a failed or skipped transcript)")
     ap.add_argument("--no-render", action="store_true", help="edit mode: write timeline.json and the reports but do not render final.mp4")
     ap.add_argument("--upscale", action="store_true", help="edit mode: upscale a low-resolution source with realesrgan-ncnn-vulkan, if installed")
     a = ap.parse_args()
-    for f in (a.video, a.timing, a.ai_mock, a.lut, a.from_plan, a.encode, a.scenes_file):
+    for f in (a.video, a.text, a.timing, a.ai_mock, a.lut, a.from_plan, a.encode, a.scenes_file):
         if f and not f.exists():
             ap.error(f"file not found: {f}")
 

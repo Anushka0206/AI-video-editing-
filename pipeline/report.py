@@ -1,4 +1,6 @@
 """Part 27 (so far only the input part): report.md in plain words, next to the other files of the run. Later groups add their own sections."""
+from collections import Counter
+
 from .edit_config import load
 
 
@@ -110,4 +112,37 @@ def camera_section(timeline, notes, fps):
         elif e["type"] == "shake":
             lines.append(f"  - shake {when(e)}: {e['reason']}")
     lines += [f"- {x}" for x in notes]
+    return "\n".join(lines)
+
+
+def fallback_section(tags, spans, cfg):
+    f = cfg["fallback"]
+    lines = ["## Edit from the sound alone", "", f"- **{f['warning']}**", f"- {len(spans)} phrases found by loudness (a pause of {f['pause_s']} s or more ends a phrase); the first is the hook, the loudest is the key point, the last gets the ending move.",
+             "- Made: camera moves from phrase energy. Not made: captions, pop-ins, word colours, headlines, cutouts with text."]
+    for k, (a, b, db) in enumerate(spans):
+        lines.append(f"  - phrase {k}: {a:.1f}-{b:.1f} s, {round(db, cfg['precision'])} dB, energy {tags['sentences'][k]['energy']}")
+    return "\n".join(lines)
+
+
+def warnings_all(report, tags_warnings, notes, cfg):
+    """Every warning of the run in one list: input check, tagger, no transcript, a cutout mask that fell back to a blurred background."""
+    words = cfg["fallback"]["mask_note_words"]
+    out = list(report["warnings"]) + list(tags_warnings) + [n for n in notes if any(w in n for w in words)]
+    return list(dict.fromkeys(out))
+
+
+def summary_section(report, faces_report, timeline, fps, theme_name, why, notes, tags_warnings, no_text, cfg, trim=None):
+    """Part 27, the top of report.md: direction, edit summary, warnings."""
+    ev, labels = timeline["events"], cfg["report_summary"]["labels"]
+    count = Counter(e["type"] for e in ev)
+    sp = report["speakers"]
+    lines = ["## Summary", "", "### Direction", "",
+             f"- Theme **{theme_name}**: {why}. Motion personality: {timeline.get('personality')}.",
+             f"- Podcast / interview style: {_say(report['podcast_likely'])}; people: {sp['people']}."]
+    lines += ["", "### What was made", ""]
+    lines.append(f"- Cuts made: {trim['cuts'] if trim else 0}, seconds saved: {trim['seconds_saved'] if trim else 0}" + ("" if trim else " (pause trimming off)") + ".")
+    lines += [f"- {labels[t].capitalize()}: {count.get(t, 0)}" for t in labels]
+    lines += ["", "### Warnings", ""]
+    ws = warnings_all(report, tags_warnings, notes, cfg)
+    lines += [f"- {w}" for w in ws] or ["- none"]
     return "\n".join(lines)
