@@ -12,6 +12,7 @@ def build(events, fps, size, duration_s, source, seed, theme_name, theme, cfg, d
         version=1, fps=fps, width=size[0], height=size[1], duration_frames=round(duration_s * fps), source=str(source), seed=seed, theme=theme_name, roles={r: theme[r] for r in cfg["theme"]["roles"]},
         font_stack=", ".join(f'"{n}"' for n in stack), pop_scale=cfg["captions"]["pop_scale"], pop_s=cfg["captions"]["pop_s"], duration=round(duration_s, cfg["precision"]),
         fonts=dict(latin=cfg["captions"]["fonts"]["latin"], devanagari=cfg["captions"]["fonts"]["devanagari"]), letter_spacing=typo["letter_spacing"], line_height=typo["line_height"], word_gap=typo["word_gap"],
+        styles=cfg["graphics"]["transition"]["styles"], exit=cfg["motion"]["exit"], label_weight=typo["label_weight"],
         source_size=list(source_size or size), initial_scale=(camera or {}).get("initial_scale", 1.0), personality=(camera or {}).get("personality"), face_track=(camera or {}).get("face_track", []),
         events=sorted(events, key=lambda e: (e["start_frame"], e["end_frame"], e["id"])))
 

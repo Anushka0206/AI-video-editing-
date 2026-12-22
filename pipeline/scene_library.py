@@ -90,14 +90,14 @@ def score(words, name, tags):
     return value - .18 * len(name - matched) + (.3 if matched and name == matched and covered >= .5 else 0)
 
 
-def search(concept, used=(), recent=()):
-    """(id, score) of the best picture, or None."""
+def search(concept, used=(), recent=(), allow_emoji=True):
+    """(id, score) of the best picture, or None. allow_emoji=False looks in the line icons only (edit mode: emoji need a direction that allows them)."""
     words = tokens(concept)[:5]
     if not words:
         return None
     best = None
     for key, (name, tags, emoji, popularity) in pictures().items():
-        if key in used or (key.startswith("tabler:brand-") and not set(words) >= name - {"brand"}):
+        if key in used or (not allow_emoji and key.startswith("emoji:")) or (key.startswith("tabler:brand-") and not set(words) >= name - {"brand"}):
             continue
         value = score(words, name, tags)
         if value < MIN_SCORE:

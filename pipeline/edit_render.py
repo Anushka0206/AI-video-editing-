@@ -34,7 +34,7 @@ def write_project(timeline, folder, cfg, layer="front"):
         shutil.copy(ROOT / "assets" / "fonts" / name, fonts)
     html = (TEMPLATE / "base.html").read_text(encoding="utf-8")
     parts = dict(W=timeline["width"], H=timeline["height"], FPS=timeline["fps"], DURATION=timeline["duration"], FONTS=font_faces(timeline, cfg),
-                 CSS=(TEMPLATE / "style.css").read_text(encoding="utf-8"), JS=(TEMPLATE / "captions.js").read_text(encoding="utf-8") + (TEMPLATE / "graphics.js").read_text(encoding="utf-8"),
+                 CSS=(TEMPLATE / "style.css").read_text(encoding="utf-8"), JS="".join((TEMPLATE / name).read_text(encoding="utf-8") for name in ("captions.js", "graphics.js", "scenes.js")),
                  DATA=json.dumps({k: v for k, v in timeline.items() if k != "face_track"} | {"layer": layer}, ensure_ascii=False).replace("</", "<\\/"))
     html = re.sub(r"\{\{(\w+)\}\}", lambda m: str(parts[m[1]]), html)
     (project / "index.html").write_text(html, encoding="utf-8")
@@ -42,11 +42,12 @@ def write_project(timeline, folder, cfg, layer="front"):
     return project
 
 
-def layers(timeline, folder, rules, cfg, back):
-    """HyperFrames layers: front = captions and headlines over a blurred background; back = cutout backgrounds and headlines behind the person (only when the timeline has cutouts)."""
+def layers(timeline, folder, rules, cfg):
+    """HyperFrames layers: front = captions, headlines, pop-ins; back = cutout backgrounds and headlines behind the person; scene = cutaway scenes. Only the layers the timeline needs."""
     r = cfg["edit_render"]
     out = {}
-    for name in (("back",) if back else ()) + ("front",):
+    has = {e["type"] for e in timeline["events"]}
+    for name in (("back",) if "cutout" in has else ()) + (("scene",) if "scene" in has else ()) + ("front",):
         project = write_project(timeline, folder, cfg, name)
         out[name] = Path(folder) / f"layer_{name}.webm"
         render.render(project, out[name], {**rules, "render": {**rules["render"], "quality": r["layer_quality"]}}, r["workers"])

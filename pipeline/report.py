@@ -111,3 +111,34 @@ def camera_section(timeline, notes, fps):
             lines.append(f"  - shake {when(e)}: {e['reason']}")
     lines += [f"- {x}" for x in notes]
     return "\n".join(lines)
+
+
+def graphics_section(timeline, notes, fps):
+    """Cutaway scenes, pop-ins and transitions with their reasons, and what was left out."""
+    ev = timeline["events"]
+    when = lambda e: f"{e['start_frame'] / fps:.1f}-{e['end_frame'] / fps:.1f} s"
+    scenes = [e for e in ev if e["type"] == "scene"]
+    popins = [e for e in ev if e["type"] == "popin"]
+    trans = [e for e in ev if e["type"] == "transition"]
+    cut = sum(e["end_frame"] - e["start_frame"] for e in scenes) / max(1, timeline["duration_frames"])
+    lines = ["## Graphics: cutaways, pop-ins, transitions", "", f"- {len(scenes)} cutaway scene(s) ({round(cut * 100)}% of the time), {len(popins)} pop-in(s), {len(trans)} transition(s)."]
+    for e in scenes:
+        lines.append(f"  - scene {when(e)}: {e['kind']} in a {e['container']} (decor: {', '.join(e['decor'])}; motion {e['motion']['item']['name']}) - {e['reason']}"
+                     + (f" - items: {' | '.join(i['text'] for i in e.get('items', []))}" if e.get("items") else "") + (f" - number {e['number']['value']}{e['number']['unit']} {e['number']['label']}" if e.get("number") else ""))
+    for e in popins:
+        lines.append(f"  - pop-in {when(e)}: {e['kind']} {e.get('label') or e['icon']['id']} at the {e['placement']} ({e['motion']['name']}) - {e['reason']}")
+    for e in trans:
+        lines.append(f"  - transition {when(e)}: {e['kind']} ({e['role']}, {e['frames']} frames)")
+    lines += [f"- left out: {x}" for x in notes]
+    return "\n".join(lines)
+
+
+def qc_section(qc):
+    """The QC checks (Parts 15 and 26): what passed, what was fixed on its own, and what needs a person."""
+    c = qc["counts"]
+    lines = ["## Quality checks", "", f"- {c['pass']} check(s) passed, {c['auto-fixed']} problem(s) fixed automatically, {c['warn']} warning(s)" + ("." if qc["ok"] else ": look at the warnings below."), ""]
+    for status, title in (("warn", "Warnings"), ("auto-fixed", "Fixed automatically"), ("pass", "Passed")):
+        rows = [r for r in qc["results"] if r["status"] == status]
+        if rows:
+            lines += [f"**{title}**", ""] + [f"- {r['check']}: {r['reason']}" for r in rows] + [""]
+    return "\n".join(lines).rstrip()

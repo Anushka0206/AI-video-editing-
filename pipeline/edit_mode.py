@@ -7,7 +7,7 @@ Later groups add: colour and captions (C), zoom / cutout / blur (D), scenes and 
 import sys
 from collections import Counter
 
-from . import audio_energy, camera, captions, colour_scan, edit_config, edit_frames, edit_render, framing, face_report, input_check, near_face, people, report as report_md, tagger, themes, timeline as timeline_mod, zones
+from . import audio_energy, camera, captions, colour_scan, edit_config, edit_frames, edit_qc, edit_render, framing, graphics, face_report, input_check, near_face, people, report as report_md, tagger, themes, timeline as timeline_mod, zones
 from .schema import ROOT, read_json, write_json
 
 
@@ -114,30 +114,39 @@ def run(a, rules, step, analyse_cached, load_ai, load_env, transcribe, Timing):
         cam = step("D1 camera plan", framing.plan_camera, words, tags, energy, faces, faces_report, report, cfg, seed, fps, frame, total, (lambda x, y: masks.ok(x, y, fps)) if masks else None)
         heads = framing.layout_overlays(cam, theme, theme_name, frame, context, cfg, seed)
         camera = framing.camera_matrix(cam, context["source"], frame, fps)
+        busy = [(e["start_frame"], e["end_frame"]) for e in cam["cutout"] + cam["blur"]]
+        scenes, scene_notes = step("E1 cutaway scenes", graphics.plan_scenes, words, tags, theme, cfg, seed, fps, frame, total, busy, cam["personality"])
         quiet = [(e["start_frame"], e["end_frame"]) for e in cam["cutout"] + heads if e.get("headline_block")]
         cap_events, caption_notes = step("C2 caption groups", captions.build, words, tags, theme, cfg, seed, context, frames, fps, theme_name, camera, quiet)
     finally:
         frames.close()
     plan = cam.pop("plan")
-    events = cap_events + cam["zoom"] + cam["shake"] + cam["blur"] + cam["cutout"] + heads
+    spans = busy + [(e["start_frame"], e["end_frame"]) for e in scenes]
+    head_boxes = [(e["start_frame"], e["end_frame"], e["headline_block"]["box"]) for e in cam["cutout"] + heads if e.get("headline_block")]
+    popins, popin_notes = step("E2 pop-ins", graphics.plan_popins, words, tags, theme, cfg, seed, fps, frame, context, camera, cap_events, spans + [(a, z) for a, z, _ in head_boxes], head_boxes, cam["personality"], total)
+    transitions = graphics.plan_transitions(scenes, tags, words, cam["cutout"], cam["personality"], cfg, seed, fps)
+    events = cap_events + cam["zoom"] + cam["shake"] + cam["blur"] + cam["cutout"] + heads + scenes + popins + transitions
     tl = timeline_mod.build(events, fps, frame, report["duration"], a.video, seed, theme_name, theme, cfg, devanagari=captions.is_devanagari(words), source_size=context["source"], camera=cam)
+    qc = step("G1 QC (fixes the timeline where it is safe)", edit_qc.run, tl, faces_report, report, cfg)   # before rendering: the renderer reads the fixed events
     timeline_mod.save(out / "timeline.json", tl)
     write_json(out / "theme.json", dict(theme=theme_name, why=why, ranking=ranking, scan=seen))
     (out / "captions.srt").write_text(captions.srt(cap_events, words, fps, cfg), encoding="utf-8")
     if not a.no_render:
         base, mask = step("D2 framed picture", edit_frames.render, video, tl, out, cfg, masks, rules)
-        layer_files = step("C3 render layers", edit_render.layers, tl, out, rules, cfg, mask is not None)
+        layer_files = step("C3 render layers", edit_render.layers, tl, out, rules, cfg)
         step("C4 final video", edit_render.final, video, base, mask, layer_files, tl, out / "final.mp4", rules)
 
     report_md.write(out / "report.md", [report_md.input_section(report, faces_report), report_md.tagging_section(tags, words),
                                         report_md.caption_section(theme_name, why, ranking, seen, cap_events, caption_notes, words, fps),
-                                        report_md.camera_section(tl, plan.notes, fps)])
+                                        report_md.camera_section(tl, plan.notes, fps),
+                                        report_md.graphics_section(tl, scene_notes + popin_notes, fps), report_md.qc_section(qc)])
     if masks:
         masks.close()
     describe(report, faces_report)
     print(f"        theme: {theme_name} | {why}")
     print(f"        captions: {len(cap_events)} groups, contrast fixes: " + (", ".join(f"{k} x{n}" for k, n in sorted(Counter(e['contrast']['fix'] for e in cap_events).items())) or "none"))
     describe_tags(tags, words)
+    print(f"        QC: {qc['counts']['pass']} passed, {qc['fixed']} fixed, {qc['warned']} warning(s)" + "".join(f"\n        qc warning: {r['reason']}" for r in qc["results"] if r["status"] == "warn"))
     print("reports:", out)
     return 0
 

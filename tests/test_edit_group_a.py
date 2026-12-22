@@ -325,7 +325,7 @@ def test_report_md_says_the_findings_in_plain_words():
 # ---------- no magic numbers ----------
 NEW_PY = ["pipeline/audio_energy.py", "pipeline/tagger.py", "pipeline/people.py", "pipeline/report.py", "pipeline/edit_config.py", "pipeline/input_check.py", "pipeline/face_report.py", "pipeline/edit_mode.py",
           "pipeline/near_face.py", "pipeline/camera.py", "pipeline/zones.py", "pipeline/themes.py", "pipeline/colour_scan.py", "pipeline/captions.py", "pipeline/timeline.py", "pipeline/edit_render.py",
-          "pipeline/view.py", "pipeline/framing.py", "pipeline/edit_frames.py"]
+          "pipeline/view.py", "pipeline/framing.py", "pipeline/edit_frames.py", "pipeline/graphics.py", "pipeline/edit_qc.py"]
 ALLOWED = {0, 1, 2, 100}
 
 
@@ -343,7 +343,7 @@ def js_numbers(path):
 
 def test_new_modules_have_no_numeric_literals_outside_config():
     found = [hit for p in NEW_PY for hit in python_numbers(p)]
-    found += [hit for p in sorted((ROOT / "scene_kit" / "anim").glob("**/*.js")) for hit in js_numbers(p)]
+    found += [hit for p in sorted((ROOT / "scene_kit" / "anim").glob("**/*.js")) + sorted((ROOT / "templates" / "edit").glob("*.js")) for hit in js_numbers(p)]
     assert not found, "move these numbers into config/rules.yaml: " + "; ".join(f"{f}:{n} -> {v}" for f, n, v in found[:20])
 
 
