@@ -25,6 +25,7 @@ class Plan:
         self.notes = []
         self.src = (report["width"], report["height"])
         self.cap = (report["resolution"] or {}).get("zoom_cap")
+        self.extra_cuts, self.reactions, self.initial = [], [], 1.0
         self.sentences = tags["sentences"]
         self.n = len(words)
 
@@ -50,7 +51,7 @@ class Plan:
             box = shot.get("face_box") if shot else None
             if not box or box[2] - box[0] >= self.f["close_max_face_width"]:
                 name = "medium"
-        value = levels[name]
+        value = 1 + (levels[name] - 1) * self.f["intensity"]
         return min(value, self.cap) if self.cap else value
 
 
@@ -215,8 +216,11 @@ def plan_zoom(plan, occupied):  # plan.total = frames in the clip
         if k == len(plan.sentences) - 1 or any(b["type"] == "cta" and b["start_word"] == s["start_word"] for b in plan.tags["beats"]):
             add(a, "ending", target="wide", frames=f["ending_frames"], ease=f["eases"]["smooth"], sentence=k)
     # cuts of the clip: the framing alternates (wide <-> medium); no move crosses a cut
-    cuts = [plan.fr(s["start"]) for s in plan.face_shots[1:]]
-    forced = [dict(frame=c_, kind="cut", priority=pr["cut"], target="alternate", frames=0, ease="none", sentence=None) for c_ in cuts]
+    reaction_starts = {a for a, _ in plan.reactions}
+    cuts = sorted({plan.fr(s["start"]) for s in plan.face_shots[1:]} | set(plan.extra_cuts))   # shot changes and the cuts made by pause trimming
+    forced = [dict(frame=c_, kind="cut", priority=pr["cut"], target="wide" if c_ in reaction_starts else "alternate", frames=0, ease="none", sentence=None) for c_ in cuts]
+    for a, z in plan.reactions:                       # a reaction shot: kept, slowly zoomed 100 -> 108%
+        forced.append(dict(frame=a + 1, kind="reaction", priority=pr["cut"], target="reaction", frames=max(1, z - a - 1), ease="none", sentence=None))
     accepted, counts = list(forced), {}
     gap = round(f["min_gap_s"] * fps)
 
@@ -247,7 +251,7 @@ def plan_zoom(plan, occupied):  # plan.total = frames in the clip
         counts[m["sentence"]] = counts.get(m["sentence"], 0) + 1
     accepted.sort(key=lambda m: m["frame"])
     # camera feel: a slow push through every stretch longer than push_after_s with no other move
-    stretches, events, scale = [], [], plan.level("wide", 0)
+    events, scale = [], plan.initial
     last_end, alt = 0, 0
     last_shot_end = max(plan.total - 1, 0)
     names = f["cut_alternate"]
@@ -264,9 +268,14 @@ def plan_zoom(plan, occupied):  # plan.total = frames in the clip
                 emit("feel_push", a, z, scale, min(scale * (1 + amount), plan.level("close", a)), f["eases"]["push"], "a long stretch with nothing else happening: slow push-in")
                 scale = events[-1]["to_scale"]
         kind = m["kind"]
-        if kind == "cut":
+        if kind == "reaction":
+            to = min(f["reaction_zoom"], plan.cap or f["reaction_zoom"])
+            emit(kind, m["frame"], m["frame"] + m["frames"], scale, max(to, scale), "none", "a reaction shot is kept and slowly zoomed in")
+            scale = events[-1]["to_scale"]
+            m_end = m["frame"] + m["frames"]
+        elif kind == "cut":
             alt = (alt + 1) % len(names)
-            to = plan.level(names[alt], m["frame"])
+            to = plan.level(m["target"] if m["target"] in f["levels"] else names[alt], m["frame"])
             emit("cut", m["frame"], m["frame"] + 1, to, to, "none", "a cut in the clip: the framing alternates wide / medium")
             scale = to
         elif kind in ("key_point", "beat", "question", "calm", "ending"):
@@ -305,17 +314,32 @@ def plan_shake(plan):
     return [dict(type="shake", id="shake_0", start_frame=at, end_frame=at + f["shake_frames"], offsets=offsets, reason="micro shake on the key-point punch word (snappy)")]
 
 
+def reaction_shots(plan):
+    """[(start_frame, end_frame)] of shots of another person between two shots of the same person, at most reaction.max_s long (Part 22; who is not speaking is not known, so this is the usual A-B-A pattern)."""
+    r = plan.cfg["pacing"]["reaction"]
+    shots = plan.face_shots
+    out = []
+    for k in range(1, len(shots) - 1):
+        a, b, c = shots[k - 1].get("person"), shots[k].get("person"), shots[k + 1].get("person")
+        if a and c and b and a == c and a != b and shots[k]["end"] - shots[k]["start"] <= r["max_s"]:
+            out.append((plan.fr(shots[k]["start"]), plan.fr(shots[k]["end"])))
+    return out
+
+
 # ---------- the whole stage ----------
-def plan_camera(words, tags, energy, faces, face_report, report, cfg, seed, fps, frame, total_frames, mask_ok=None):
+def plan_camera(words, tags, energy, faces, face_report, report, cfg, seed, fps, frame, total_frames, mask_ok=None, extra_cuts=()):
     """dict(personality, zoom, shake, blur, cutout, face_track, notes). mask_ok(a, b) -> bool, or None without a mask model."""
     p = Plan(words, tags, energy, face_report["shots"], faces, report, cfg, seed, fps, frame)
     p.total = total_frames
+    p.extra_cuts = list(extra_cuts)
+    p.initial = p.level(cfg["pacing"]["hook"]["start_level"], 0)               # frame 0 is already zoomed (Part 14)
+    p.reactions = reaction_shots(p)
     p.personality = pick_weighted(rng(seed, "personality"), cfg["framing"]["personality_weights"])
     cuts, blurs, notes = plan_cutouts(p, mask_ok)
     occupied = [(c["start_frame"], c["end_frame"]) for c in cuts + blurs if not c.get("rising")]
     zooms, shakes = plan_zoom(p, occupied), plan_shake(p)
     track = face_track(faces, face_report["shots"], fps, total_frames, cfg)
-    return dict(plan=p, personality=p.personality, zoom=zooms, shake=shakes, blur=blurs, cutout=cuts, face_track=track, notes=notes, initial_scale=p.level("wide", 0))
+    return dict(plan=p, personality=p.personality, zoom=zooms, shake=shakes, blur=blurs, cutout=cuts, face_track=track, notes=notes, initial_scale=p.initial)
 
 
 # ---------- where the headlines and backgrounds go ----------

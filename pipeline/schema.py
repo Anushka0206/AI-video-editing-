@@ -387,12 +387,19 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
+def _plain(x):
+    """json default: a numpy number or array (float32, int64, ...) becomes a Python number or list."""
+    if hasattr(x, "tolist"):
+        return x.tolist()
+    raise TypeError(f"Object of type {type(x).__name__} is not JSON serializable")
+
+
 def write_json(path, model):
     if isinstance(model, BaseModel):
         exclude = {"scenes"} if isinstance(model, Plan) and model.version == 1 else None
         text = model.model_dump_json(indent=1, exclude=exclude)
     else:
-        text = json.dumps(model, ensure_ascii=False, indent=1)
+        text = json.dumps(model, ensure_ascii=False, indent=1, default=_plain)
     Path(path).write_text(text, encoding="utf-8")
 
 

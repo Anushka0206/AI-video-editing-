@@ -400,7 +400,7 @@ def test_a_caption_really_renders_on_a_video(tmp_path):
     rules = schema.load_rules()
     from pipeline import edit_frames
     base, mask = edit_frames.render(video, tl, tmp_path, CFG, None, rules)
-    layer = edit_render.layers(tl, tmp_path, rules, CFG, False)
+    layer = edit_render.layers(tl, tmp_path, rules, CFG)
     out = edit_render.final(video, base, mask, layer, tl, tmp_path / "final.mp4", rules)
     still = edit_render.still(out, 0.9, tmp_path / "s.png")
     import cv2

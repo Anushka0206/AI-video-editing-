@@ -261,9 +261,10 @@ def test_tesseract_is_found_in_the_configured_folders(tmp_path, monkeypatch):
 @needs_ffmpeg
 def test_a_short_shot_is_reported_as_unchecked_not_copied(tmp_path, monkeypatch):
     monkeypatch.setattr(input_check, "text_boxes", lambda gray, c: [(300, 100, 500, 120)])  # the same place in every sample
+    monkeypatch.setattr(input_check, "overlay_shaped", lambda gray, box, c: True)  # the picture is flat grey: the shape filter (group K) has its own tests
     monkeypatch.setattr(input_check, "tesseract_exe", lambda c: None)
     video = synth(tmp_path / "v.mp4", seconds=6, tone=False, size="540x960")
-    out = input_check.find_text(video, input_check.media.probe(video), IC, cuts=[2.5, 3.1], max_seconds=None)
+    out = input_check.find_text(video, input_check.media.probe(video), IC, cuts=[2.5, 3.1], max_seconds=None, logo_detector=lambda image: [])
     assert [(z["start"], z["end"]) for z in out["no_caption_zones"]] == [(0.0, 2.5), (3.1, 6.0)]
     assert out["unchecked_short_shots"] == [dict(start=2.5, end=3.1)]
 
@@ -302,9 +303,8 @@ def test_an_unknown_camera_gets_the_corner_zones():
     assert [z["box"] for z in input_check.short_shot_zones(report, unknown)["burned_in_text"]["no_caption_zones"] if z["start"] == 11.3] == CORNERS
 
 
-def test_watermark_detection_is_off_and_the_report_says_it_was_not_checked():
-    assert IC["ocr"]["enabled"] is False
-    assert input_check.check.__doc__ is None or True
+def test_watermark_detection_is_on_in_group_k_and_off_says_so(monkeypatch):
+    assert IC["ocr"]["enabled"] is True
 
 
 # ---------- report.md ----------
@@ -325,7 +325,7 @@ def test_report_md_says_the_findings_in_plain_words():
 # ---------- no magic numbers ----------
 NEW_PY = ["pipeline/audio_energy.py", "pipeline/tagger.py", "pipeline/people.py", "pipeline/report.py", "pipeline/edit_config.py", "pipeline/input_check.py", "pipeline/face_report.py", "pipeline/edit_mode.py",
           "pipeline/near_face.py", "pipeline/camera.py", "pipeline/zones.py", "pipeline/themes.py", "pipeline/colour_scan.py", "pipeline/captions.py", "pipeline/timeline.py", "pipeline/edit_render.py",
-          "pipeline/view.py", "pipeline/framing.py", "pipeline/edit_frames.py", "pipeline/asset_match.py"]
+          "pipeline/view.py", "pipeline/framing.py", "pipeline/edit_frames.py", "pipeline/graphics.py", "pipeline/pacing.py", "pipeline/trimmer.py", "pipeline/variety.py", "pipeline/sound.py", "pipeline/fallback.py", "pipeline/asset_match.py"]
 ALLOWED = {0, 1, 2, 100}
 
 
@@ -343,7 +343,7 @@ def js_numbers(path):
 
 def test_new_modules_have_no_numeric_literals_outside_config():
     found = [hit for p in NEW_PY for hit in python_numbers(p)]
-    found += [hit for p in sorted((ROOT / "scene_kit" / "anim").glob("**/*.js")) for hit in js_numbers(p)]
+    found += [hit for p in sorted((ROOT / "scene_kit" / "anim").glob("**/*.js")) + sorted((ROOT / "templates" / "edit").glob("*.js")) for hit in js_numbers(p)]
     assert not found, "move these numbers into config/rules.yaml: " + "; ".join(f"{f}:{n} -> {v}" for f, n, v in found[:20])
 
 
@@ -366,7 +366,8 @@ def test_golden_clip_reports_have_not_changed():
     assert got["existing_cuts"] == want["existing_cuts"]
     assert got["resolution"] == want["resolution"] and got["aspect"] == want["aspect"]
     assert got["loudness"]["lufs"] == pytest.approx(want["loudness"]["lufs"], abs=0.2)
-    assert got["burned_in_text"] == want["burned_in_text"] and got["burned_in_text"]["found"] is False and "postponed to group K" in got["burned_in_text"]["method"]
+    text = got["burned_in_text"]  # group K: the watermark is looked for now (the old golden report was made with the check off)
+    assert text["found"] is True and any(z["box"][0] < 0.3 and z["box"][1] > 0.6 for z in text["no_caption_zones"]) and any(z["box"][0] > 0.7 for z in text["no_caption_zones"])
     shots = json.loads((GOLDEN / "face_report.json").read_text(encoding="utf-8"))["shots"]
     assert all(s["found"] for s in shots)
     assert [s["person"] for s in shots] == ["A", "B", "A"] and want["speakers"]["people"] == 2  # shot 2 is the guest

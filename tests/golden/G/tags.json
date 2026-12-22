@@ -1,0 +1,141 @@
+{
+ "topic": "",
+ "niche": "general",
+ "overall_mood": "neutral",
+ "beats": [
+  {
+   "type": "hook",
+   "start_word": 0,
+   "end_word": 0
+  },
+  {
+   "type": "problem",
+   "start_word": 1,
+   "end_word": 6
+  }
+ ],
+ "key_point": {
+  "start_word": 0,
+  "end_word": 0
+ },
+ "sentences": [
+  {
+   "start_word": 0,
+   "end_word": 0,
+   "kind": "statement",
+   "energy": 4,
+   "emotion": "neutral",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": [],
+   "punch": null,
+   "headline": null
+  },
+  {
+   "start_word": 1,
+   "end_word": 1,
+   "kind": "statement",
+   "energy": 2,
+   "emotion": "neutral",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": [],
+   "punch": null,
+   "headline": null
+  },
+  {
+   "start_word": 2,
+   "end_word": 2,
+   "kind": "statement",
+   "energy": 3,
+   "emotion": "neutral",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": [],
+   "punch": null,
+   "headline": null
+  },
+  {
+   "start_word": 3,
+   "end_word": 3,
+   "kind": "statement",
+   "energy": 3,
+   "emotion": "neutral",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": [],
+   "punch": null,
+   "headline": null
+  },
+  {
+   "start_word": 4,
+   "end_word": 4,
+   "kind": "statement",
+   "energy": 3,
+   "emotion": "neutral",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": [],
+   "punch": null,
+   "headline": null
+  },
+  {
+   "start_word": 5,
+   "end_word": 5,
+   "kind": "statement",
+   "energy": 3,
+   "emotion": "neutral",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": [],
+   "punch": null,
+   "headline": null
+  },
+  {
+   "start_word": 6,
+   "end_word": 6,
+   "kind": "statement",
+   "energy": 2,
+   "emotion": "neutral",
+   "visualizable": false,
+   "visual_idea": null,
+   "visual_type": "none",
+   "words": [],
+   "objects": [],
+   "headline_words": [],
+   "punch_candidates": [],
+   "punch": null,
+   "headline": null
+  }
+ ],
+ "source": "sound only (no transcript)",
+ "warnings": [
+  "Captions need a transcript - upload an .srt or type the text."
+ ],
+ "usage": [],
+ "ai_answers": []
+}

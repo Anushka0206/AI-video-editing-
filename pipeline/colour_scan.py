@@ -71,19 +71,29 @@ def scan(video, shots, face_shots, cfg=None, segmenter="auto"):
     return dict(colours=out, frames=seen)
 
 
+def distances(seen, all_themes, cfg):
+    """{theme: hue distance (degrees) of its accent from the nearest colour of the video that has a hue; half the circle when the video has none}."""
+    c = cfg["accent"]
+    hues = [x["hue"] for x in seen["colours"] if x["has_hue"]]
+    far = c["hue_circle"] / 2
+    return {n: min((themes.hue_distance(themes.hue_of(t["accent"]), h, c["hue_circle"]) for h in hues), default=far) for n, t in all_themes.items()}
+
+
 def choose(seen, all_themes, podcast_likely, seed, cfg=None):
     """(theme name, ranking, note). The theme whose accent is furthest (in hue) from every colour of the video that has a hue; ties within tie_degrees are drawn with the seed."""
     cfg = cfg or load()
     c = cfg["accent"]
-    pool = {n: t for n, t in all_themes.items() if podcast_likely and c["family_for_podcast"] in t["family"]} or all_themes
+    wanted = cfg.get("theme_pool")                      # a direction names its themes
+    pool = {n: t for n, t in all_themes.items() if n in wanted} if wanted else {}
+    pool = pool or {n: t for n, t in all_themes.items() if podcast_likely and c["family_for_podcast"] in t["family"]} or all_themes
     hues = [x["hue"] for x in seen["colours"] if x["has_hue"]]
     far = c["hue_circle"] / 2   # nothing in the picture has a hue: every theme is equally good
     score = {n: min((themes.hue_distance(themes.hue_of(t["accent"]), h, c["hue_circle"]) for h in hues), default=far) for n, t in pool.items()}
     best = max(score.values())
     near = sorted(n for n, s in score.items() if s >= best - c["tie_degrees"])
-    name = pick_weighted(rng(seed, "theme"), {n: 1 for n in near})
+    name = pick_weighted(rng(seed, "theme"), {n: cfg.get("theme_weights", {}).get(n, 1) for n in near})
     ranking = [dict(theme=n, accent=pool[n]["accent"], hue_distance=round(s, cfg["precision"])) for n, s in sorted(score.items(), key=lambda kv: -kv[1])]
     why = (f"{name}: its accent (hue {round(themes.hue_of(pool[name]['accent']))}°) is {round(score[name])}° away from the nearest colour of the video "
            f"({', '.join(f'{x['source']} {round(x['hue'])}°' for x in seen['colours'] if x['has_hue']) or 'the video has no colour with a hue'})"
-           + (f"; pool = podcast themes" if pool is not all_themes else ""))
+           + ("; pool = the direction's themes" if wanted and pool is not all_themes else "; pool = podcast themes" if pool is not all_themes else ""))
     return name, ranking, why

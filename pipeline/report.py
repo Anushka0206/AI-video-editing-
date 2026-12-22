@@ -1,4 +1,6 @@
 """Part 27 (so far only the input part): report.md in plain words, next to the other files of the run. Later groups add their own sections."""
+from collections import Counter
+
 from .edit_config import load
 
 
@@ -110,4 +112,104 @@ def camera_section(timeline, notes, fps):
         elif e["type"] == "shake":
             lines.append(f"  - shake {when(e)}: {e['reason']}")
     lines += [f"- {x}" for x in notes]
+    return "\n".join(lines)
+
+
+def graphics_section(timeline, notes, fps):
+    """Cutaway scenes, pop-ins and transitions with their reasons, and what was left out."""
+    ev = timeline["events"]
+    when = lambda e: f"{e['start_frame'] / fps:.1f}-{e['end_frame'] / fps:.1f} s"
+    scenes = [e for e in ev if e["type"] == "scene"]
+    popins = [e for e in ev if e["type"] == "popin"]
+    trans = [e for e in ev if e["type"] == "transition"]
+    cut = sum(e["end_frame"] - e["start_frame"] for e in scenes) / max(1, timeline["duration_frames"])
+    lines = ["## Graphics: cutaways, pop-ins, transitions", "", f"- {len(scenes)} cutaway scene(s) ({round(cut * 100)}% of the time), {len(popins)} pop-in(s), {len(trans)} transition(s)."]
+    for e in scenes:
+        lines.append(f"  - scene {when(e)}: {e['kind']} in a {e['container']} (decor: {', '.join(e['decor'])}; motion {e['motion']['item']['name']}) - {e['reason']}"
+                     + (f" - items: {' | '.join(i['text'] for i in e.get('items', []))}" if e.get("items") else "") + (f" - number {e['number']['value']}{e['number']['unit']} {e['number']['label']}" if e.get("number") else ""))
+    for e in popins:
+        lines.append(f"  - pop-in {when(e)}: {e['kind']} {e.get('label') or e['icon']['id']} at the {e['placement']} ({e['motion']['name']}) - {e['reason']}")
+    for e in trans:
+        lines.append(f"  - transition {when(e)}: {e['kind']} ({e['role']}, {e['frames']} frames)")
+    lines += [f"- left out: {x}" for x in notes]
+    return "\n".join(lines)
+
+
+def pacing_section(info, notes, fps):
+    """Pause trimming, the hook checklist, pacing fixes, ending and reaction shots."""
+    lines = ["## Pacing, hook, ending", ""]
+    if info["trim"]:
+        t = info["trim"]
+        lines.append(f"- Pause trimming: {t['cuts']} cut(s), {t['saved_s']} s saved; pauses kept longer: " + (", ".join(f"{a:.1f}-{b:.1f} s kept {k} s" for a, b, k in t["kept"] if k != min(x[2] for x in t["kept"])) or "none") + ".")
+    else:
+        lines.append("- Pause trimming: off (--trim-pauses switches it on).")
+    lines.append("- Hook checklist (first 3 s):")
+    lines += [f"  - {rule}: {result}" for rule, result in info["hook"]]
+    gaps = info["gaps"]
+    fixed = [g for g in gaps if g["fix"] != "none"]
+    lines.append(f"- Pacing: {len(gaps)} stretch(es) were longer than their energy allows; {len(fixed)} fixed" + "".join(f"; {g['from'] / fps:.1f}-{g['to'] / fps:.1f} s {g['fix']}" for g in fixed) + ".")
+    lines.append(f"- {info['calm_dropped']} optional event(s) dropped just before the key point.")
+    lines.append(f"- Loudness rules: " + (", ".join(info["loud"]) or "nothing to add") + ".")
+    e = info["ending"]
+    lines.append(f"- Ending: {e['hold_s']} s after the last word ({'ok' if e['ok'] else 'too short'}); captions in the ending keep only the CTA verb as emphasis.")
+    lines.append("- Reaction shots (the other person between two shots of the same person): " + (", ".join(f"{a:.1f}-{b:.1f} s" for a, b in info["reactions"]) or "none") + ".")
+    lines += [f"- {x}" for x in notes]
+    return "\n".join(lines)
+
+
+def look_section(L, similar, note, top_n):
+    """The direction and why, the theme, the personality, and whether the look was reshuffled because of the history."""
+    top = L["ranking"][:top_n]
+    lines = ["## Look (direction)", "", f"- Direction: **{L['name']}**, motion personality {L['personality']}, caption entry {L['entry']}, theme {L['theme_name']}, seed {L['seed']}."]
+    lines.append("- Directions by score: " + "; ".join(f"{r['direction']} {r['score']} ({r['why'].strip('; ') or 'no match'})" if r.get("score") is not None else f"{r['direction']} ({r['why']})" for r in top) + ".")
+    if similar is not None:
+        lines.append(f"- Similarity to the recent runs of this video: {similar:.2f} (reshuffled above the limit).")
+    if note:
+        lines.append(f"- {note}")
+    return "\n".join(lines)
+
+
+def sound_section(timeline, plan, fps):
+    """Group I: the sound events and the music chosen, in plain words."""
+    s = timeline.get("sound") or {}
+    if not s.get("enabled") or not plan:
+        return "## Sound\n\n- Off: the voice only (no sfx, no music)."
+    ev = [e for e in timeline["events"] if e["type"] == "sfx_hook"]
+    m = s["music"]
+    lines = ["## Sound", "", f"- Family **{s['family']}** (motion personality {s.get('personality')}); {len(ev)} sfx. Music bed: **{m['track']}** ({m['bpm']} BPM; {m['why']}); {m['level_db']} dB under the voice, {m['duck_db']} dB while words are spoken.",
+             f"- Key point at frame {s['key_frame']}: riser before it, hit on it" + (", the bed drops out just before it." if s["key_frame"] is not None else ".")]
+    lines += [f"  - {e['sfx']} at {e['anchor_frame'] / fps:.2f} s (file starts frame {e['start_frame']}, {e['gain_db']} dB): {e['reason']}" for e in ev]
+    return "\n".join(lines + [f"- {x}" for x in plan["notes"]])
+
+
+def fallback_section(tags, spans, cfg):
+    f = cfg["fallback"]
+    lines = ["## Edit from the sound alone", "", f"- **{f['warning']}**", f"- {len(spans)} phrases found by loudness (a pause of {f['pause_s']} s or more ends a phrase); the first is the hook, the loudest is the key point, the last gets the ending move.",
+             "- Made: camera moves from phrase energy. Not made: captions, pop-ins, word colours, headlines, cutouts with text."]
+    for k, (a, b, db) in enumerate(spans):
+        lines.append(f"  - phrase {k}: {a:.1f}-{b:.1f} s, {round(db, cfg['precision'])} dB, energy {tags['sentences'][k]['energy']}")
+    return "\n".join(lines)
+
+
+def warnings_all(report, tags_warnings, notes, cfg):
+    """Every warning of the run in one list: input check, tagger, no transcript, a cutout mask that fell back to a blurred background."""
+    words = cfg["fallback"]["mask_note_words"]
+    out = list(report["warnings"]) + list(tags_warnings) + [n for n in notes if any(w in n for w in words)]
+    return list(dict.fromkeys(out))
+
+
+def summary_section(report, faces_report, timeline, fps, theme_name, why, notes, tags_warnings, no_text, cfg, trim=None):
+    """Part 27, the top of report.md: direction, edit summary, warnings."""
+    ev, labels = timeline["events"], cfg["report_summary"]["labels"]
+    count = Counter(e["type"] for e in ev)
+    sp = report["speakers"]
+    lines = ["## Summary", "", "### Direction", "",
+             f"- Theme **{theme_name}**: {why}. Motion personality: {timeline.get('personality')}.",
+             f"- Podcast / interview style: {_say(report['podcast_likely'])}; people: {sp['people']}."]
+    lines += ["", "### What was made", ""]
+    lines.append(f"- Cuts made: {trim['cuts'] if trim else 0}, seconds saved: {trim['seconds_saved'] if trim else 0}" + ("" if trim else " (pause trimming off)") + ".")
+    lines += [f"- {labels[t].capitalize()}: {count.get(t, 0)}" for t in labels]
+    lines += ["", "### Warnings", ""]
+    ws = warnings_all(report, tags_warnings, notes, cfg)
+    lines += [f"- {w}" for w in ws] or ["- none"]
     return "\n".join(lines)

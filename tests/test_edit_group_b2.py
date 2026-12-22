@@ -280,7 +280,7 @@ def test_the_example_file_is_valid_and_documented():
 
 
 # ---------- markers in config/rules.yaml ----------
-MARKERS = ("# from EDITING_RULES.md", "# default, untuned", "# tuned_on: clip.mp4 only")
+MARKERS = ("# from EDITING_RULES.md", "# from PROJECT_MASTER.md", "# default, untuned", "# tuned_on: clip.mp4 only")
 
 
 def rule_lines():
@@ -307,7 +307,7 @@ def test_every_number_in_rules_yaml_says_where_it_comes_from():
 
 def test_rules_yaml_still_parses_with_the_new_sections():
     c = yaml.safe_load((ROOT / "config" / "rules.yaml").read_text(encoding="utf-8"))
-    assert c["input_check"]["ocr"]["enabled"] is False and c["dev"]["confirm_live_ai"] is True and c["tagger"]["headline_max_runs"] == 2
+    assert c["input_check"]["ocr"]["enabled"] is True and c["dev"]["confirm_live_ai"] is True and c["tagger"]["headline_max_runs"] == 2
     assert c["near_face"]["prompts"] == ["microphone", "lapel microphone", "hand", "mobile phone", "logo"]
 
 

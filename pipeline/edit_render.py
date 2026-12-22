@@ -7,8 +7,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import compose, media, render
-from .schema import ROOT, write_json
+from . import compose, media, render, sound
+from .schema import ROOT, _plain, write_json
 
 TEMPLATE = ROOT / "templates" / "edit"
 
@@ -34,19 +34,20 @@ def write_project(timeline, folder, cfg, layer="front"):
         shutil.copy(ROOT / "assets" / "fonts" / name, fonts)
     html = (TEMPLATE / "base.html").read_text(encoding="utf-8")
     parts = dict(W=timeline["width"], H=timeline["height"], FPS=timeline["fps"], DURATION=timeline["duration"], FONTS=font_faces(timeline, cfg),
-                 CSS=(TEMPLATE / "style.css").read_text(encoding="utf-8"), JS=(TEMPLATE / "captions.js").read_text(encoding="utf-8") + (TEMPLATE / "graphics.js").read_text(encoding="utf-8"),
-                 DATA=json.dumps({k: v for k, v in timeline.items() if k != "face_track"} | {"layer": layer}, ensure_ascii=False).replace("</", "<\\/"))
+                 CSS=(TEMPLATE / "style.css").read_text(encoding="utf-8"), JS="".join((TEMPLATE / name).read_text(encoding="utf-8") for name in ("captions.js", "graphics.js", "scenes.js")),
+                 DATA=json.dumps({k: v for k, v in timeline.items() if k != "face_track"} | {"layer": layer}, ensure_ascii=False, default=_plain).replace("</", "<\\/"))
     html = re.sub(r"\{\{(\w+)\}\}", lambda m: str(parts[m[1]]), html)
     (project / "index.html").write_text(html, encoding="utf-8")
     write_json(project / "meta.json", dict(id="edit", name="edit"))
     return project
 
 
-def layers(timeline, folder, rules, cfg, back):
-    """HyperFrames layers: front = captions and headlines over a blurred background; back = cutout backgrounds and headlines behind the person (only when the timeline has cutouts)."""
+def layers(timeline, folder, rules, cfg):
+    """HyperFrames layers: front = captions, headlines, pop-ins; back = cutout backgrounds and headlines behind the person; scene = cutaway scenes. Only the layers the timeline needs."""
     r = cfg["edit_render"]
     out = {}
-    for name in (("back",) if back else ()) + ("front",):
+    has = {e["type"] for e in timeline["events"]}
+    for name in (("back",) if "cutout" in has else ()) + (("scene",) if "scene" in has else ()) + ("front",):
         project = write_project(timeline, folder, cfg, name)
         out[name] = Path(folder) / f"layer_{name}.webm"
         render.render(project, out[name], {**rules, "render": {**rules["render"], "quality": r["layer_quality"]}}, r["workers"])
@@ -54,7 +55,18 @@ def layers(timeline, folder, rules, cfg, back):
 
 
 def final(video, base, mask, layer_files, timeline, out, rules):
-    """The framed picture (base.mp4), the person over the back layer (mask.mp4), the front layer, the source's own audio."""
+    """The framed picture (base.mp4), the person over the back layer (mask.mp4), the front layer, the source's own audio; then mix_audio() adds the sound design."""
+    composed = compose_video(video, base, mask, layer_files, timeline, Path(out).with_name(Path(out).stem + "_nomix" + Path(out).suffix), rules)
+    mix_audio(composed, out, timeline, rules)
+    return out
+
+
+def mix_audio(composed, out, timeline, rules=None):
+    """Group I: sfx_hook events + the music bed (ducked under speech) + loudness. Reads only timeline.json and the composed video's audio. Returns the numbers for the report."""
+    return sound.mix_audio(composed, out, timeline, rules)
+
+
+def compose_video(video, base, mask, layer_files, timeline, out, rules):
     cfg, info = rules["export"], media.probe(video)
     files = dict(layer_files)
     if mask:
@@ -73,4 +85,10 @@ def still(video, seconds, out, width=None):
     """One frame of a finished video as a PNG."""
     cmd = ["ffmpeg", "-y", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(video), "-frames:v", "1"] + (["-vf", f"scale={width}:-2"] if width else []) + [str(out)]
     media.run(cmd)
+    return out
+
+
+def preview(video, out, width, height):
+    """A small copy of a finished video for choosing between variants."""
+    media.run(["ffmpeg", "-y", "-v", "error", "-i", str(video), "-vf", f"scale={width}:{height}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-c:a", "copy", str(out)])
     return out
