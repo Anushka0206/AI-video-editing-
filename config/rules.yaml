@@ -318,6 +318,69 @@ contrast:              # Part 20: per caption group, over the time it is on scre
   luma: {r: 0.2126, g: 0.7152, b: 0.0722, offset: 0.05, srgb_knee: 0.04045, srgb_div: 12.92, srgb_off: 0.055, srgb_scale: 1.055, srgb_gamma: 2.4}   # WCAG 2.1 relative luminance # from EDITING_RULES.md
 
 edit_render:
+  base_crf: 12          # quality of the framed picture and mask files between steps (they are re-encoded once at the end) # default, untuned
   layer_quality: draft  # HyperFrames quality for the caption layer # default, untuned
   workers: 2            # default, untuned
   stills_width: 540     # width of saved frames, 0 = full size # default, untuned
+
+framing:               # Parts 5, 6, 7, 12: zoom, person cutout, background blur, camera feel
+  personality_weights: {snappy: 1, smooth: 1}   # motion personality, drawn with the seed until directions exist (group H) # default, untuned
+  levels: {wide: 1.0, medium: 1.12, close: 1.25}   # zoom levels as a scale of the frame # from EDITING_RULES.md
+  close_max_face_width: 0.30   # close only if the face box is narrower than this share of the frame width # from EDITING_RULES.md
+  punch_in_frames: [5, 6]      # from EDITING_RULES.md
+  punch_lead_frames: 2         # starts this many frames before the word # from EDITING_RULES.md
+  punch_out_delay_s: [0.5, 1.0]   # from EDITING_RULES.md
+  punch_out_frames: [12, 18]   # from EDITING_RULES.md
+  push_amount: 0.05            # a slow push over a high-energy sentence # from EDITING_RULES.md
+  push_min_energy: 4           # from EDITING_RULES.md
+  calm_max_energy: 2           # from EDITING_RULES.md
+  smooth_in_frames: 15         # a zoom that is not a punch eases over this many frames (smooth personality, beat and question moves) # default, untuned
+  ending_frames: 30            # the slow zoom out at the end # default, untuned
+  min_gap_s: 1.5               # between zoom changes # from EDITING_RULES.md
+  max_changes_per_sentence: 1  # from EDITING_RULES.md
+  max_changes_energy5: 2       # a sentence of energy 5 may have this many # default, untuned
+  max_energy: 5                # from EDITING_RULES.md
+  priority: {cut: 6, key_point: 5, punch: 4, beat: 3, question: 2, push: 2, calm: 1, ending: 1}   # who wins when two moves are too close # default, untuned
+  eases: {punch: "power3.out", smooth: "power2.inOut", out: "power2.inOut", push: "none", jump: "none"}   # default, untuned
+  cut_alternate: [wide, medium]   # at every cut in the clip the framing alternates between these # from EDITING_RULES.md
+  feel:
+    push_after_s: 4              # a stretch longer than this with no other event gets a slow push # from EDITING_RULES.md
+    push_amount: [0.03, 0.05]    # from EDITING_RULES.md
+    shake_px: [2, 3]             # from EDITING_RULES.md
+    shake_pattern: [[1, 0], [-1, 1], [1, -1], [-1, 0]]   # direction of each shake frame; times shake_px # default, untuned
+    shake_frames: 4              # from EDITING_RULES.md
+    shake_personalities: [snappy]   # from EDITING_RULES.md
+    track_window_frames: 10      # the face track is a moving average over this many frames # from EDITING_RULES.md
+    track_max_speed: 0.02        # most the frame centre may move in one frame, as a share of the frame width # default, untuned
+  blur:
+    px: [16, 28]                 # from EDITING_RULES.md
+    ramp_in_frames: 6            # from EDITING_RULES.md
+    ramp_out_frames: 8           # from EDITING_RULES.md
+    min_s: 0.8                   # from EDITING_RULES.md
+    min_weight: 0.05             # lowest share of background pixels under a blur kernel; avoids dividing by 0 inside the person # default, untuned
+    rising_px: 20                # blur before a reveal grows 0 to this # from EDITING_RULES.md
+    rising_min_energy_gain: 1    # the sentence before the key point is "rising" if its energy is below the key point's by this much or more # default, untuned
+  cutout:
+    length_s: [1.5, 4]           # from EDITING_RULES.md
+    gap_s: [10, 12]              # at most 1 cutout per this many seconds # from EDITING_RULES.md
+    max_per_minute: 4            # from EDITING_RULES.md
+    minute_s: 60                 # seconds in a minute # default, untuned
+    face_top_min: 0.30           # text_behind needs the head top lower than this share of the height # from EDITING_RULES.md
+    mask_iou_min: 0.9            # mask quality: frame-to-frame overlap # from EDITING_RULES.md
+    mask_check_pairs: 3          # how many frame pairs are compared # default, untuned
+    hook_window_s: 3             # the hook headline lives in the first seconds # from EDITING_RULES.md
+    kinds_by_use: {hook: [text_behind], key_point: [text_behind, cutout_on_bg], beat: [cutout_on_bg], shown: [cutout_shrink]}   # from EDITING_RULES.md
+    shrink_scale: 0.6            # cutout_shrink: the person at this share of the frame # from EDITING_RULES.md
+    shrink_anchor: [0.5, 0.74]   # where the shrunk person sits (centre, shares of the frame) # default, untuned
+    headline_max_words: 4        # from EDITING_RULES.md
+    enter_frames: 6              # default, untuned
+    exit_frames: 8               # blur dissolve out # default, untuned
+    bg_blobs: 3                  # cutout_on_bg: soft accent shapes # default, untuned
+    bg_blob_size: [0.35, 0.6]    # share of the frame width # default, untuned
+    mask_smooth: 0.5             # a frame's person mask is mixed with the last one by this much # default, untuned
+    text_gap: 0.02               # space between the headline and the head, share of the height # default, untuned
+    mask_threshold: 0.5          # the person mask is binarised here to compare two frames # default, untuned
+    on_bg_scale: 0.82            # cutout_on_bg: the person at this share of the frame, standing on the bottom edge # default, untuned
+    bg_blob_alpha: 0.35          # default, untuned
+    headline_anim: {from: {scale: 0.8, opacity: 0}, duration: 0.25, ease: "back.out(1.7)", fade_s: 0.12}   # default, untuned
+    headline_lines: 2            # a headline may use this many lines # default, untuned

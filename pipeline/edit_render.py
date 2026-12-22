@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import media, render
+from . import compose, media, render
 from .schema import ROOT, write_json
 
 TEMPLATE = ROOT / "templates" / "edit"
@@ -22,8 +22,8 @@ def font_faces(timeline, cfg):
     return "\n".join(css)
 
 
-def write_project(timeline, folder, cfg):
-    project = Path(folder) / "project_edit"
+def write_project(timeline, folder, cfg, layer="front"):
+    project = Path(folder) / f"project_edit_{layer}"
     if project.exists():
         shutil.rmtree(project)
     fonts = project / "assets" / "fonts"
@@ -34,29 +34,34 @@ def write_project(timeline, folder, cfg):
         shutil.copy(ROOT / "assets" / "fonts" / name, fonts)
     html = (TEMPLATE / "base.html").read_text(encoding="utf-8")
     parts = dict(W=timeline["width"], H=timeline["height"], FPS=timeline["fps"], DURATION=timeline["duration"], FONTS=font_faces(timeline, cfg),
-                 CSS=(TEMPLATE / "style.css").read_text(encoding="utf-8"), JS=(TEMPLATE / "captions.js").read_text(encoding="utf-8"),
-                 DATA=json.dumps(timeline, ensure_ascii=False).replace("</", "<\\/"))
+                 CSS=(TEMPLATE / "style.css").read_text(encoding="utf-8"), JS=(TEMPLATE / "captions.js").read_text(encoding="utf-8") + (TEMPLATE / "graphics.js").read_text(encoding="utf-8"),
+                 DATA=json.dumps({k: v for k, v in timeline.items() if k != "face_track"} | {"layer": layer}, ensure_ascii=False).replace("</", "<\\/"))
     html = re.sub(r"\{\{(\w+)\}\}", lambda m: str(parts[m[1]]), html)
     (project / "index.html").write_text(html, encoding="utf-8")
     write_json(project / "meta.json", dict(id="edit", name="edit"))
     return project
 
 
-def caption_layer(timeline, folder, rules, cfg):
-    project = write_project(timeline, folder, cfg)
-    out = Path(folder) / "captions_layer.webm"
+def layers(timeline, folder, rules, cfg, back):
+    """HyperFrames layers: front = captions and headlines over a blurred background; back = cutout backgrounds and headlines behind the person (only when the timeline has cutouts)."""
     r = cfg["edit_render"]
-    render.render(project, out, {**rules, "render": {**rules["render"], "quality": r["layer_quality"]}}, r["workers"])
+    out = {}
+    for name in (("back",) if back else ()) + ("front",):
+        project = write_project(timeline, folder, cfg, name)
+        out[name] = Path(folder) / f"layer_{name}.webm"
+        render.render(project, out[name], {**rules, "render": {**rules["render"], "quality": r["layer_quality"]}}, r["workers"])
     return out
 
 
-def final(video, layer, timeline, out, rules):
-    """The source scaled to cover the frame, the caption layer on top, the source's own audio."""
+def final(video, base, mask, layer_files, timeline, out, rules):
+    """The framed picture (base.mp4), the person over the back layer (mask.mp4), the front layer, the source's own audio."""
     cfg, info = rules["export"], media.probe(video)
-    W, H, fps = timeline["width"], timeline["height"], timeline["fps"]
-    graph = (f"[0:v]fps={fps},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=gbrp[base];"
-             f"[1:v]setpts=PTS-STARTPTS[front];[base][front]overlay=format=gbrp:eof_action=pass,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]")
-    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(video), "-c:v", "libvpx-vp9", "-i", str(layer), "-filter_complex", graph, "-map", "[v]", "-map", "0:a:0?",
+    files = dict(layer_files)
+    if mask:
+        files["mask"] = mask
+    graph = compose.filter_graph(files) + f",scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]"
+    fps = timeline["fps"]
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(base)] + compose.layer_inputs(files) + ["-i", str(video), "-filter_complex", graph, "-map", "[v]", "-map", f"{len(files) + 1}:a:0?",
            "-t", str(timeline["duration"]), "-c:v", "libx264", "-preset", cfg["preset"], "-crf", str(cfg["crf"]), "-maxrate", cfg["maxrate"], "-bufsize", cfg["bufsize"],
            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-r", str(fps)]
     cmd += ["-c:a", "copy"] if info["audio"] and info["audio"]["codec_name"] == "aac" else ["-c:a", "aac", "-b:a", cfg["audio_bitrate"]]

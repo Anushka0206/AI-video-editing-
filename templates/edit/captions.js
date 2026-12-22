@@ -1,5 +1,5 @@
   // caption_group events: every word is there from the start of its group at "unspoken" opacity and becomes fully visible when it starts
-  P.events.filter(e => e.type === "caption_group").forEach(e => {
+  P.events.filter(e => e.type === "caption_group" && P.layer === "front").forEach(e => {
     const [x0, y0, x1, y1] = e.box, f = e.fix_style || {};
     const g = el("group", root);
     g.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;font-family:${P.font_stack};letter-spacing:${P.letter_spacing}em;line-height:${P.line_height}`;

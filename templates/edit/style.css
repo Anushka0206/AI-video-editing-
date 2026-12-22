@@ -5,3 +5,9 @@
 .group .w { position:relative; display:inline-block; }
 .group .w .chip { position:absolute; left:-.16em; right:-.16em; top:.04em; bottom:-.02em; border-radius:.22em; z-index:0; }
 .group .w .t { position:relative; z-index:1; }
+/* cutout and headline events */
+.bg { position:absolute; left:0; top:0; right:0; bottom:0; opacity:0; visibility:hidden; overflow:hidden; }
+.bg .blob { position:absolute; border-radius:50%; }
+.headline { position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; visibility:hidden; white-space:nowrap; }
+.headline .hl { display:flex; align-items:baseline; justify-content:center; white-space:nowrap; }
+.headline .hw { display:inline-block; }

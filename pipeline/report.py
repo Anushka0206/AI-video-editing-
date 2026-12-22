@@ -90,3 +90,24 @@ def caption_section(theme, why, ranking, seen, events, notes, words, fps):
         lines.append(f"- {len(low)} group(s) could not be checked (no frame read behind them).")
     lines += [f"- {x}" for x in notes]
     return "\n".join(lines)
+
+
+def camera_section(timeline, notes, fps):
+    """Every camera move with the reason it was made, in plain words."""
+    ev = timeline["events"]
+    zooms = [e for e in ev if e["type"] == "zoom"]
+    lines = ["## Camera: zoom, blur, cutouts", "", f"- Motion personality: **{timeline.get('personality')}** (drawn with the seed); {len(zooms)} zoom moves, {sum(e['type'] == 'shake' for e in ev)} shake, {sum(e['type'] == 'blur' for e in ev)} blur, {sum(e['type'] == 'cutout' for e in ev)} cutout."]
+    when = lambda e: f"{e['start_frame'] / fps:.1f}-{e['end_frame'] / fps:.1f} s"
+    for e in zooms:
+        lines.append(f"  - zoom {when(e)}: {e['kind']} {e['from_scale']} -> {e['to_scale']} ({e['ease']}): {e['reason']}")
+    for e in ev:
+        if e["type"] == "blur":
+            lines.append(f"  - blur {when(e)}: {e['px']} px: {e['reason']}")
+        elif e["type"] == "cutout":
+            lines.append(f"  - cutout {when(e)}: {e['kind']} ({e['use']}) headline \"{e.get('headline')}\"")
+        elif e["type"] == "headline":
+            lines.append(f"  - headline {when(e)}: \"{e['text']}\" ({e['reason']})")
+        elif e["type"] == "shake":
+            lines.append(f"  - shake {when(e)}: {e['reason']}")
+    lines += [f"- {x}" for x in notes]
+    return "\n".join(lines)

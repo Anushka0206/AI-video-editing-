@@ -168,11 +168,21 @@ def cover_map(src_w, src_h, W, H):
     return s, (src_w * s - W) / 2, (src_h * s - H) / 2
 
 
-def to_frame(box, src, W, H):
-    """A 0..1 box of the source -> pixels of the frame."""
-    s, ox, oy = cover_map(src[0], src[1], W, H)
+def to_frame(box, src, W, H, M=None):
+    """A 0..1 box of the source -> pixels of the frame. M = the camera warp (2x3) at that moment; without it the plain cover scaling."""
+    if M is None:
+        s, ox, oy = cover_map(src[0], src[1], W, H)
+        M = [[s, 0, -ox], [0, s, -oy]]
+    (a, _, tx), (_, d, ty) = M
     x0, y0, x1, y1 = box
-    return [x0 * src[0] * s - ox, y0 * src[1] * s - oy, x1 * src[0] * s - ox, y1 * src[1] * s - oy]
+    return [x0 * src[0] * a + tx, y0 * src[1] * d + ty, x1 * src[0] * a + tx, y1 * src[1] * d + ty]
+
+
+def sample_cameras(camera, t0, t1, fps, count):
+    """The camera warps at `count` moments between t0 and t1 (seconds); [None] = no camera (the plain cover scaling)."""
+    if camera is None:
+        return [None]
+    return [camera(round(t * fps)) for t in np.linspace(t0, t1, count)]
 
 
 def _hit(a, b):
@@ -180,7 +190,7 @@ def _hit(a, b):
     return ax0 < bx1 and bx0 < ax1 and ay0 < by1 and by0 < ay1
 
 
-def keep_clear(t0, t1, shots, zones, src, W, H, margin):
+def keep_clear(t0, t1, shots, zones, src, W, H, margin, cams=(None,)):
     """Boxes in frame pixels a caption must not cover between t0 and t1: faces, microphones and other objects at the face, manual and found zones."""
     out = []
     for s in shots:
@@ -190,15 +200,15 @@ def keep_clear(t0, t1, shots, zones, src, W, H, margin):
             out += [(o["label"], o["box"]) for o in s["near_face"] if not o["uncertain"]]
     out += [(z["source"].split(":")[0] if z["source"].startswith("manual") else "zone", z["box"]) for z in zones if z["start"] < t1 and z["end"] > t0]
     pad = margin * H
-    return [(name, [a - pad if k < 2 else a + pad for k, a in enumerate(to_frame(box, src, W, H))]) for name, box in out]
+    return [(name, [a - pad if k < 2 else a + pad for k, a in enumerate(to_frame(box, src, W, H, M))]) for name, box in out for M in cams]
 
 
-def place(width, height, t0, t1, shots, zones, src, cfg):
+def place(width, height, t0, t1, shots, zones, src, cfg, cams=(None,)):
     """(centre_y px, position name, notes). Default lower third; the upper area when the face is low; the nearest free height when something is in the way."""
     p = cfg["captions"]["place"]
     W, H = cfg["_frame"]
     lo, hi = p["safe_top"] * H + height / 2, (1 - p["safe_bottom"]) * H - height / 2
-    clear = keep_clear(t0, t1, shots, zones, src, W, H, p["avoid_margin"])
+    clear = keep_clear(t0, t1, shots, zones, src, W, H, p["avoid_margin"], cams)
     pad = p["block_pad"] * H
     x0 = (W - width) / 2
 
@@ -243,16 +253,20 @@ def _lin_lut(knee, div, off, scale, gamma, top):
     return np.where(v <= knee, v / div, ((v + off) / scale) ** gamma)
 
 
-def background_stats(frames, rect, src, t0, t1, cfg):
+def background_stats(frames, rect, src, t0, t1, cfg, camera=None, fps=None):
     """(mean, std) of the relative luminance of the pixels in rect (frame pixels) over the time the group is on screen. None when no frame could be read."""
     W, H = cfg["_frame"]
     s, ox, oy = cover_map(src[0], src[1], W, H)
     rx0, ry0, rx1, ry1 = rect
-    x0, y0, x1, y1 = (max(0, round(v)) for v in ((rx0 + ox) / s, (ry0 + oy) / s, (rx1 + ox) / s, (ry1 + oy) / s))
     luma = cfg["contrast"]["luma"]
     lut = _lin_lut(luma["srgb_knee"], luma["srgb_div"], luma["srgb_off"], luma["srgb_scale"], luma["srgb_gamma"], cfg["contrast"]["max_channel"])
     values = []
     for t in np.linspace(t0, t1, cfg["contrast"]["samples"]):
+        if camera is None:
+            a, tx, d, ty = s, -ox, s, -oy
+        else:   # the caption is over another part of the source when the camera has zoomed
+            (a, _, tx), (_, d, ty) = camera(round(t * fps))
+        x0, y0, x1, y1 = (max(0, round(v)) for v in ((rx0 - tx) / a, (ry0 - ty) / d, (rx1 - tx) / a, (ry1 - ty) / d))
         img = frames.frame(t)
         if img is None or x1 <= x0 or y1 <= y0:
             continue
@@ -333,8 +347,9 @@ def fix_style(fix, theme, cfg):
 
 
 # ---------- the whole stage ----------
-def build(words, tags, theme, cfg, seed, context, frames, fps, theme_name=None):
-    """caption_group events for timeline.json (times in frames), and notes.
+def build(words, tags, theme, cfg, seed, context, frames, fps, theme_name=None, camera=None, quiet=()):
+    """caption_group events for timeline.json (times in frames), and notes. camera = frame -> warp of the zoom (placement and contrast follow it); quiet = [(start_frame, end_frame)]
+    where a headline or cutout owns the screen: no captions start there and the one before it ends at its start.
     context = dict(shots=face_report shots, zones=no-caption zones, source=(width, height))."""
     cfg = dict(cfg, _frame=(context["frame"][0], context["frame"][1]))
     W, H = cfg["_frame"]
@@ -355,11 +370,16 @@ def build(words, tags, theme, cfg, seed, context, frames, fps, theme_name=None):
         end = round((last.end + c["hold_s"]) * fps)
         end = max(start + 1, min(end, nxt) if nxt is not None else end)
         w, h = block_size(g, cfg)
+        hit = next((q for q in quiet if q[0] <= start < q[1]), None)
+        if hit:
+            notes.append(f"caption group {n} ({words[g['idx'][0]].text}...) not shown: a headline is on screen")
+            continue
+        end = min([end] + [q[0] for q in quiet if start < q[0] < end])
         t0, t1 = start / fps, end / fps
-        y, position, warn = place(w, h, t0, t1, context["shots"], context["zones"], context["source"], cfg)
+        y, position, warn = place(w, h, t0, t1, context["shots"], context["zones"], context["source"], cfg, sample_cameras(camera, t0, t1, fps, cfg["contrast"]["samples"]))
         rect = [(W - w) / 2, y - h / 2, (W + w) / 2, y + h / 2]
         plain = {e["colour"] for e in g["words"] if not e["box"]}
-        look = assess(background_stats(frames, rect, context["source"], t0, t1, cfg), plain or {"text_on_video"}, theme, cfg) if frames else dict(fix="none", ratio_before=None, ratio_after=None)
+        look = assess(background_stats(frames, rect, context["source"], t0, t1, cfg, camera, fps), plain or {"text_on_video"}, theme, cfg) if frames else dict(fix="none", ratio_before=None, ratio_after=None)
         pill = look["fix"] == "pill"
         events.append(dict(
             type="caption_group", id=f"caption_{n}", start_frame=start, end_frame=end, theme=theme_name, position=position, centre_y=round(y, cfg["precision"]),

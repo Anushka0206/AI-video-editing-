@@ -398,8 +398,10 @@ def test_a_caption_really_renders_on_a_video(tmp_path):
     ev2 = [dict(e, box=[10, 300, 260, 380], words=[dict(w, px=22) for w in e["words"]]) for e in tl["events"]]
     tl["events"] = ev2
     rules = schema.load_rules()
-    layer = edit_render.caption_layer(tl, tmp_path, rules, CFG)
-    out = edit_render.final(video, layer, tl, tmp_path / "final.mp4", rules)
+    from pipeline import edit_frames
+    base, mask = edit_frames.render(video, tl, tmp_path, CFG, None, rules)
+    layer = edit_render.layers(tl, tmp_path, rules, CFG, False)
+    out = edit_render.final(video, base, mask, layer, tl, tmp_path / "final.mp4", rules)
     still = edit_render.still(out, 0.9, tmp_path / "s.png")
     import cv2
     image, plain = cv2.imread(str(still)), cv2.imread(str(edit_render.still(video, 0.9, tmp_path / "p.png", 270)))

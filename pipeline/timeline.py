@@ -5,13 +5,14 @@ from .schema import read_json, write_json
 ORDER = ("start_frame", "end_frame")
 
 
-def build(events, fps, size, duration_s, source, seed, theme_name, theme, cfg, devanagari=False):
+def build(events, fps, size, duration_s, source, seed, theme_name, theme, cfg, devanagari=False, source_size=None, camera=None):
     typo = cfg["captions"]["typography"]
     stack = ("Hindi", "Sans") if devanagari else ("Sans", "Hindi")   # the second family is used for glyphs the first does not have
     return dict(
         version=1, fps=fps, width=size[0], height=size[1], duration_frames=round(duration_s * fps), source=str(source), seed=seed, theme=theme_name, roles={r: theme[r] for r in cfg["theme"]["roles"]},
         font_stack=", ".join(f'"{n}"' for n in stack), pop_scale=cfg["captions"]["pop_scale"], pop_s=cfg["captions"]["pop_s"], duration=round(duration_s, cfg["precision"]),
         fonts=dict(latin=cfg["captions"]["fonts"]["latin"], devanagari=cfg["captions"]["fonts"]["devanagari"]), letter_spacing=typo["letter_spacing"], line_height=typo["line_height"], word_gap=typo["word_gap"],
+        source_size=list(source_size or size), initial_scale=(camera or {}).get("initial_scale", 1.0), personality=(camera or {}).get("personality"), face_track=(camera or {}).get("face_track", []),
         events=sorted(events, key=lambda e: (e["start_frame"], e["end_frame"], e["id"])))
 
 

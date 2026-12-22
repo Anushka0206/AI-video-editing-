@@ -68,6 +68,7 @@ Checked on Windows 11 with Python 3.12: the smoke render and one complete run (s
 - Objects at the face (microphone, hand, phone) come from YOLO-World: `pip install ultralytics`, then `python fetch_model.py yoloworld`. Without them a dark-blob fallback is used and the report says so.
 - Watermark / text detection is postponed to group K (`input_check.ocr.enabled: false`).
 - Every number is in config/rules.yaml and carries a marker: `# from EDITING_RULES.md`, `# default, untuned` or `# tuned_on: clip.mp4 only`. Re-tune the last kind on `samples/eval/` (12+ clips): `python tools/eval_inputs.py`.
+- Camera (group D): `framing:` in config/rules.yaml. The planner (`pipeline/framing.py`) writes `zoom`, `shake`, `blur`, `cutout` and `headline` events with a reason each to `timeline.json`; `pipeline/edit_frames.py` draws every frame (zoom, shake, face track, person mask) into `base.mp4` and `mask.mp4`; HyperFrames draws a `back` layer (behind the person) and a `front` layer (captions); FFmpeg stacks them. Cutouts and blur need the person-mask model (`python fetch_model.py modnet`); without it the report says so and there are none. Captions are placed and checked for contrast where the zoom puts the face, and are off while a headline is on screen.
 
 ### Manual override: `samples/<video>.zones.json`
 A file next to the video (for `samples/clip.mp4`: `samples/clip.zones.json`) always wins over detection. See `samples/zones.example.json` (its values are an example, not defaults):
