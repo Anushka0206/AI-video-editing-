@@ -621,3 +621,67 @@ variety:               # PROJECT_MASTER section 6: a different professional look
   report_top: 3                  # directions listed in report.md # default, untuned
   preview_width: 540             # --variants previews # from PROJECT_MASTER.md
   preview_height: 960            # from PROJECT_MASTER.md
+sound:                 # Group I (PROJECT_MASTER.md section 8): sfx_hook events, a music bed, ducking, the final mix. All sounds are made here with numpy (pipeline/sound.py generate) and live in assets/sound/
+  enabled: true
+  folder: assets/sound
+  sample_rate: 48000    # the mix runs at this rate # default, untuned
+  music_sample_rate: 16000   # the music files are stored at this rate and resampled for the mix # default, untuned
+  eps: 1.0e-9           # default, untuned
+  pcm_scale: 32767      # 16-bit wav files # default, untuned
+  db_per_decade: 20     # the dB formula, a constant # default, untuned
+  log_base: 10          # the dB formula, a constant # default, untuned
+  semitones_per_octave: 12   # a constant # default, untuned
+  noise_seed_bits: 32   # default, untuned
+  peak_norm: 0.9        # every generated file is scaled to this peak # default, untuned
+  min_pulse_s: 0.001    # shortest time step used when a sound has an attack of 0 # default, untuned
+  target_lufs: -14      # final loudness # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+  true_peak_db: -1      # final true peak, at most # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+  limiter: {margin_db: 1, attack_ms: 7, release_ms: 60, step: 2, passes: 6, settle_div: 4}   # peak limiter under the true-peak ceiling; the gain is corrected up to `passes` times by the missing loudness times `step` # default, untuned
+  loudness_range: 11    # loudnorm LRA setting # default, untuned
+  loudness_tolerance_lu: 1   # the finished mix must be this close to the target # default, untuned
+  channels: 2           # the finished file is stereo # default, untuned
+  silent_voice_db: -20  # voice level used when the source has no audio or no speech # default, untuned
+  speech_merge_gap_s: 0.25   # words closer than this are one stretch of speech # default, untuned
+  sfx:
+    min_gap_s: 0.3      # at most 1 sfx per this many seconds # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    gain_db: [-24, -18] # level under the voice # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    minute_s: 60        # default, untuned
+    personality_family: {snappy: sharp, smooth: soft, minimal: minimal}   # the motion personality picks the sfx family # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    family: {sharp: {allow: [whoosh, pop, hit, riser], max_per_minute: 24, time_scale: 0.8, bright: 1.4}, soft: {allow: [whoosh, pop, hit, riser], max_per_minute: 12, time_scale: 1.5, bright: 0.6}, minimal: {allow: [hit, riser], max_per_minute: 4, time_scale: 1.0, bright: 0.8}}   # sharp = snappy, soft airy = smooth, minimal = very few # default, untuned
+    map: {"zoom:punch_in": hit, "zoom:key_point": hit, "zoom:push": whoosh, "zoom:beat": whoosh, "zoom:question": whoosh, "popin": pop, "pop_in": pop, "transition:whip_pan": whoosh, "transition": whoosh, "cutout": hit}   # event type or type:kind -> sound # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    priority: [hit, riser, whoosh, pop]   # when two sounds are too close the first of these wins # default, untuned
+    key_hit: hit        # the sound on the key point
+    key_riser: riser    # the sound before the key point
+    riser_end_gap_s: 0.3   # the riser ends this long before the key point # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    key_point_marker: key_point   # zoom kind that marks the key point in timeline.json
+    whoosh: {kind: sweep, length_s: 0.6, peak_at: 0.5, f_start: 400, f_end: 6000, anchor_peak: true}   # filtered noise that rises and falls; the loudest moment lands on the frame # default, untuned
+    pop: {kind: blip, length_s: 0.18, attack_s: 0.002, f_start: 900, f_end: 300, decay_s: 0.05, anchor_peak: false}   # a short falling-pitch blip # default, untuned
+    hit: {kind: thump, length_s: 0.5, attack_s: 0.002, f_start: 160, f_end: 45, decay_s: 0.14, noise_mix: 0.5, noise_cut_hz: 1200, noise_decay_s: 0.04, anchor_peak: false}   # a low thump with a short noise burst # default, untuned
+    riser: {kind: rise, length_s: 1.0, f_start: 300, f_end: 5000, curve: 2, sine_mix: 0.3, anchor_peak: true}   # noise and a tone rising and growing; ends on the frame # default, untuned
+  music:
+    start_s: 0          # the bed starts at the hook # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    level_db: -22       # under the voice # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    duck_db: -30        # under the voice while words are spoken # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    attack_s: 0.08      # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    release_s: 0.3      # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    duck_lead_s: 0.08   # the duck starts this long before a word, so the full duck is there when the word starts # default, untuned
+    control_hz: 1000    # the duck is worked out at this rate and drawn smooth # default, untuned
+    drop_before_key: true   # the bed drops out just before the key point # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    drop_before_s: 0.3  # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    drop_ramp_s: 0.05   # default, untuned
+    return_s: 0.25      # the bed comes back this long after the key point starts # default, untuned
+    fade_in_s: 0.3      # default, untuned
+    fade_out_s: 1.0     # fade out over the last second # from EDITING_RULES.md (PROJECT_MASTER.md section 8)
+    history_file: output/_history/music.json
+    history_len: 2      # the last tracks are not used again while there is another match # default, untuned
+    bpm_by_energy: {low: [60, 90], mid: [80, 110], high: [100, 130]}   # default, untuned
+    energy_bands: {low: [1, 2], mid: [2, 4], high: [4, 5]}   # video energy (mean sentence energy) -> band # default, untuned
+    beats_per_bar: 4    # default, untuned
+    bars: 8             # default, untuned
+    xfade_s: 0.4        # chords cross-fade this long, so the loop has no click # default, untuned
+    harmonics: 4        # default, untuned
+    lowpass_hz: 1800    # default, untuned
+    chords: {minor: [0, 3, 7], major: [0, 4, 7]}   # semitones above the chord root # default, untuned
+    kick: {f_start: 110, f_end: 48, decay_s: 0.12, length_s: 0.3}   # the soft pulse under the pad # default, untuned
+    tracks: {calm_minor: {moods: [calm, serious, thoughtful, reflective, sad, emotional], bpm: 72, energy: [1, 2], root_hz: 110, chord: minor, progression: [0, 8, 5, 7, 0, 8, 3, 7], pulse: 0.0}, drive_minor: {moods: [serious, inspiring, intense, motivational, determined], bpm: 92, energy: [2, 4], root_hz: 98, chord: minor, progression: [0, 5, 8, 7, 0, 5, 3, 7], pulse: 0.5}, warm_major: {moods: [warm, friendly, hopeful, inspiring, positive, educational], bpm: 96, energy: [2, 4], root_hz: 110, chord: major, progression: [0, 5, 7, 5, 0, 9, 7, 5], pulse: 0.25}, upbeat_major: {moods: [upbeat, fun, happy, playful, energetic, excited], bpm: 112, energy: [3, 5], root_hz: 123, chord: major, progression: [0, 7, 9, 5, 0, 7, 9, 5], pulse: 0.6}, urgent_minor: {moods: [urgent, intense, angry, dramatic, energetic, serious], bpm: 124, energy: [4, 5], root_hz: 98, chord: minor, progression: [0, 0, 8, 7, 0, 0, 8, 10], pulse: 0.8}}   # default, untuned
+    pad_gain: 1.0       # default, untuned

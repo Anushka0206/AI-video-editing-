@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import compose, media, render
+from . import compose, media, render, sound
 from .schema import ROOT, write_json
 
 TEMPLATE = ROOT / "templates" / "edit"
@@ -55,7 +55,18 @@ def layers(timeline, folder, rules, cfg):
 
 
 def final(video, base, mask, layer_files, timeline, out, rules):
-    """The framed picture (base.mp4), the person over the back layer (mask.mp4), the front layer, the source's own audio."""
+    """The framed picture (base.mp4), the person over the back layer (mask.mp4), the front layer, the source's own audio; then mix_audio() adds the sound design."""
+    composed = compose_video(video, base, mask, layer_files, timeline, Path(out).with_name(Path(out).stem + "_nomix" + Path(out).suffix), rules)
+    mix_audio(composed, out, timeline, rules)
+    return out
+
+
+def mix_audio(composed, out, timeline, rules=None):
+    """Group I: sfx_hook events + the music bed (ducked under speech) + loudness. Reads only timeline.json and the composed video's audio. Returns the numbers for the report."""
+    return sound.mix_audio(composed, out, timeline, rules)
+
+
+def compose_video(video, base, mask, layer_files, timeline, out, rules):
     cfg, info = rules["export"], media.probe(video)
     files = dict(layer_files)
     if mask:

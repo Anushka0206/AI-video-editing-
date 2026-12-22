@@ -95,6 +95,7 @@ def main():
     ap.add_argument("--variants", type=int, default=0, help="edit mode: K different directions with one AI call; writes preview_1..K.mp4 (540x960)")
     ap.add_argument("--direction", help="edit mode: use this direction from scene_kit/directions.json (an explicit --seed repeats a run exactly)")
     ap.add_argument("--trim-pauses", action="store_true", help="edit mode: cut long pauses (also on when trim_pauses_default is true in config/rules.yaml)")
+    ap.add_argument("--no-sound", action="store_true", help="edit mode: no sfx and no music bed; the voice only")
     ap.add_argument("--no-render", action="store_true", help="edit mode: write timeline.json and the reports but do not render final.mp4")
     ap.add_argument("--upscale", action="store_true", help="edit mode: upscale a low-resolution source with realesrgan-ncnn-vulkan, if installed")
     a = ap.parse_args()

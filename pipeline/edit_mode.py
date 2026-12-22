@@ -7,7 +7,7 @@ Later groups add: colour and captions (C), zoom / cutout / blur (D), scenes and 
 import sys
 from collections import Counter
 
-from . import audio_energy, camera, captions, colour_scan, edit_config, edit_frames, edit_render, framing, graphics, pacing, trimmer, variety, face_report, input_check, near_face, people, report as report_md, tagger, themes, timeline as timeline_mod, zones
+from . import audio_energy, camera, captions, colour_scan, edit_config, edit_frames, edit_render, framing, graphics, pacing, trimmer, variety, face_report, input_check, near_face, people, report as report_md, sound, tagger, themes, timeline as timeline_mod, zones
 from .schema import ROOT, read_json, write_json
 
 
@@ -175,6 +175,11 @@ def run(a, rules, step, analyse_cached, load_ai, load_env, transcribe, Timing):
             notes_f.append("ending: " + ending["note"])
         pacing_info = dict(hook=hook_rows, loud=loud_done, gaps=pace_done, calm_dropped=calm_n, ending=ending, reactions=[(a / fps, z / fps) for a, z in plan.reactions], trim=trim_plan and dict(saved_s=trim_plan["saved_s"], cuts=len(trim_plan["cuts"]), kept=trim_plan["kept"]))
         tl = timeline_mod.build(events, fps, frame, report["duration"], a.video, seed, theme_name, theme, cfg, devanagari=captions.is_devanagari(words), source_size=context["source"], camera=cam)
+        sound_plan = None
+        if not getattr(a, "no_sound", False) and cfg["sound"]["enabled"]:
+            sound_plan = step("I1 sound plan", sound.apply, tl, words, tags, cfg, sound.history(cfg))
+        else:
+            tl["sound"] = dict(enabled=False)
         timeline_mod.save(out / "timeline.json", tl)
         write_json(out / "theme.json", dict(theme=theme_name, why=why, ranking=ranking, scan=seen))
         (out / "captions.srt").write_text(captions.srt(cap_events, words, fps, cfg), encoding="utf-8")
@@ -187,7 +192,9 @@ def run(a, rules, step, analyse_cached, load_ai, load_env, transcribe, Timing):
                                             report_md.caption_section(theme_name, why, ranking, seen, cap_events, caption_notes, words, fps),
                                             report_md.camera_section(tl, plan.notes, fps),
                                             report_md.graphics_section(tl, scene_notes + popin_notes, fps),
-                                            report_md.pacing_section(pacing_info, notes_f, fps), report_md.look_section(L, similar, variant_note, cfg["variety"]["report_top"])])
+                                            report_md.pacing_section(pacing_info, notes_f, fps), report_md.sound_section(tl, sound_plan, fps), report_md.look_section(L, similar, variant_note, cfg["variety"]["report_top"])])
+        if sound_plan and not a.no_render:
+            sound.remember(tl["sound"]["music"]["track"], cfg)
         if masks:
             masks.close()
         describe(report, faces_report)
