@@ -384,3 +384,27 @@ framing:               # Parts 5, 6, 7, 12: zoom, person cutout, background blur
     bg_blob_alpha: 0.35          # default, untuned
     headline_anim: {from: {scale: 0.8, opacity: 0}, duration: 0.25, ease: "back.out(1.7)", fade_s: 0.12}   # default, untuned
     headline_lines: 2            # a headline may use this many lines # default, untuned
+
+asset_match:            # pipeline/asset_match.py: a transcript word or phrase -> a real library asset, or None
+  threshold: 0.55       # best score below this = no asset (no icon is better than a wrong one) # default, untuned
+  max_words: 5          # only the first this many content words of the phrase are used # default, untuned
+  score_name: 1.0       # the word is in the icon's name # default, untuned
+  score_synonym_name: 0.9   # the first synonym of the word is in the icon's name # default, untuned
+  score_tag: 0.65       # the word is one of the icon's tags # default, untuned
+  score_other_synonym_name: 0.6   # a later synonym is in the icon's name # default, untuned
+  score_synonym_tag: 0.4          # a synonym is one of the icon's tags # default, untuned
+  extra_name_penalty: 0.18        # per word in the icon's name that nobody asked for # default, untuned
+  exact_name_bonus: 0.3           # the icon's whole name is covered by the phrase # default, untuned
+  exact_name_min_cover: 0.5       # ...and at least this share of the phrase is covered # default, untuned
+  short_phrase_words: 3           # a phrase this short is named by its last word, so a strong last word is enough # default, untuned
+  short_phrase_floor: 0.8         # the score a strong last word gives a short phrase # default, untuned
+  strong_hit: 0.9                 # what counts as a strong word hit # default, untuned
+  context_boost: 0.06             # per surrounding word that agrees with the icon's tags (never makes a match by itself) # default, untuned
+  context_boost_max: 0.12         # the most the surrounding words can add # default, untuned
+  min_stem_length: 3              # words are cut back only when longer than this # default, untuned
+  rank_decimals: 3                # scores closer than this count as a tie (then the simpler icon, then the alphabet) # default, untuned
+  fuzzy_cutoff: 0.85              # a word not in the index matches an indexed word this close in spelling (difflib ratio) # default, untuned
+  fuzzy_weight: 0.8               # a spelling-close match counts this share of an exact one # default, untuned
+  fuzzy_candidates: 3             # how many spelling-close words are tried # default, untuned
+  index_dir: scene_kit/index      # one saved index file per library, written by tools/build_icon_index.py
+  cache_dir: output/asset_cache   # SVG files written from the library's real path data, one folder per source
