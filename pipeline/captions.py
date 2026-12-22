@@ -14,7 +14,7 @@ import numpy as np
 from PIL import ImageFont
 
 from . import themes
-from .edit_config import load, pick_range, rng
+from .edit_config import load, pick_range, pick_weighted, rng
 from .schema import ROOT
 
 DEVANAGARI = re.compile(r"([\u0900-\u097F\u200C\u200D\uA8E0-\uA8FF]+)")
@@ -342,6 +342,9 @@ def build(words, tags, theme, cfg, seed, context, frames, fps, theme_name=None):
     r = rng(seed, "typography")
     picks = dict(caption_px=pick_range(r, c["typography"]["caption_px"]), emphasis_scale=pick_range(r, c["typography"]["emphasis_scale"]))
     roles = roles_of(tags)
+    anim = c["animation"]
+    motion = dict(entry_name=pick_weighted(rng(seed, "caption_animation"), anim["entry_weights"]))
+    motion.update(entry=anim["entry"][motion["entry_name"]], exit=anim["exit"], word=anim["word"], punch=anim["punch"], box_wipe_s=anim["box_wipe_s"])
     max_width = W * (1 - 2 * c["place"]["safe_side"])
     groups = [g for idx in build_groups(words, cfg) for g in fit_groups(idx, words, roles, picks, max_width, cfg)]
     events, notes = [], []
@@ -361,7 +364,7 @@ def build(words, tags, theme, cfg, seed, context, frames, fps, theme_name=None):
         events.append(dict(
             type="caption_group", id=f"caption_{n}", start_frame=start, end_frame=end, theme=theme_name, position=position, centre_y=round(y, cfg["precision"]),
             box=[round(v, cfg["precision"]) for v in rect], lines=[[g["idx"][k] for k in line] for line in g["lines"]], contrast=look, fix_style=fix_style(look["fix"], theme, cfg),
-            text_colour=theme["text_on_light" if pill else "text_on_video"], unspoken_opacity=c["unspoken_opacity"], notes=warn,
+            text_colour=theme["text_on_light" if pill else "text_on_video"], unspoken_opacity=c["unspoken_opacity"], notes=warn, animation=motion,
             words=[dict(i=e["i"], text=e["text"], role=e["role"], colour_role="text_on_light" if pill else e["colour"], colour=theme["text_on_light" if pill else e["colour"]],
                         box_role=None if pill else e["box"], box_colour=None if pill or not e["box"] else theme[e["box"]], px=round(e["px"], cfg["precision"]), weight=e["weight"],
                         start_frame=round(words[e["i"]].start * fps) - c["lead_frames"], end_frame=round(words[e["i"]].end * fps)) for e in g["words"]]))

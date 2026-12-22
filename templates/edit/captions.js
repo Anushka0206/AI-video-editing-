@@ -23,11 +23,20 @@
         spans[i] = { cell, w };
       });
     });
-    tl.set(g, { autoAlpha: 1 }, sec(e.start_frame));
-    tl.set(g, { autoAlpha: 0 }, sec(e.end_frame));
+    const A = e.animation, on = sec(e.start_frame), off = sec(e.end_frame), out = Math.min(A.exit.duration, Math.max(0, off - on));
+    tl.set(g, { autoAlpha: 1 }, on);
+    tl.fromTo(g, A.entry.from, { scale: 1, y: 0, opacity: 1, duration: A.entry.duration, ease: A.entry.ease, immediateRender: false }, on);
+    tl.to(g, { ...A.exit.to, duration: out, ease: A.exit.ease }, off - out);
+    tl.set(g, { autoAlpha: 0 }, off);
     e.words.forEach(w => {
-      const { cell } = spans[w.i];
-      tl.set(cell, { opacity: 1 }, sec(Math.max(w.start_frame, e.start_frame)));
-      if (w.role) tl.fromTo(cell, { scale: 1 }, { scale: P.pop_scale, duration: P.pop_s, yoyo: true, repeat: 1, ease: "sine.out", immediateRender: false }, sec(Math.max(w.start_frame, e.start_frame)));
+      const { cell } = spans[w.i], at = sec(Math.max(w.start_frame, e.start_frame));
+      tl.set(cell, { opacity: 1 }, at);
+      if (w.role === "punch") {
+        tl.fromTo(cell, A.punch.from, { scale: 1, y: 0, duration: A.punch.duration, ease: A.punch.ease, immediateRender: false }, at);
+        if (w.box_colour) tl.fromTo(cell.querySelector(".chip"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: A.box_wipe_s, ease: "power2.out", immediateRender: false }, at);
+      } else {
+        tl.fromTo(cell, A.word.from, { scale: 1, y: 0, duration: A.word.duration, ease: A.word.ease, immediateRender: false }, at);
+        if (w.role) tl.fromTo(cell, { scale: 1 }, { scale: P.pop_scale, duration: P.pop_s, yoyo: true, repeat: 1, ease: "sine.out", immediateRender: false }, at + A.word.duration);
+      }
     });
   });

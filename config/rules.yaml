@@ -246,6 +246,16 @@ captions:              # Parts 2.3, 3, 4: caption_group events
   colour_priority: [punch, number, keyword, negative, positive, question_word, action]   # who keeps a colour when more than 2 are tagged # from EDITING_RULES.md
   number_marks: ["%", "$", "₹", k, lakh, crore]  # a number with one of these (or 2+ digits) gets the number roll later (group E): marked here
   number_roll_digits: 2 # from EDITING_RULES.md
+  animation:            # caption motion. The entry preset is drawn once per video with the seed; every preset is data, a new one is a new entry here.
+    entry_weights: {pop: 5, slide_up: 3, fade_scale: 2}   # default, untuned
+    entry:
+      pop: {from: {scale: 0.85, y: 14, opacity: 0}, duration: 0.18, ease: "back.out(1.7)"}   # default, untuned
+      slide_up: {from: {scale: 1, y: 46, opacity: 0}, duration: 0.24, ease: "power3.out"}   # default, untuned
+      fade_scale: {from: {scale: 0.94, y: 0, opacity: 0}, duration: 0.16, ease: "power2.out"}   # default, untuned
+    exit: {to: {scale: 0.97, y: -8, opacity: 0}, duration: 0.1, ease: "power2.in"}   # default, untuned
+    word: {from: {scale: 0.9, y: 10}, duration: 0.14, ease: "back.out(2)"}   # every word as it is said # default, untuned
+    punch: {from: {scale: 1.55, y: 0}, duration: 0.22, ease: "back.out(2.4)"}   # the punch word slams in # default, untuned
+    box_wipe_s: 0.14    # the accent box behind a punch word wipes in over this long # default, untuned
   pop_scale: 1.08       # a tagged word swells to this size when it is said # default, untuned
   pop_s: 0.09           # seconds, each way # default, untuned
   time_units: {hour_ms: 3600000, minute_ms: 60000, second_ms: 1000}   # for captions.srt # default, untuned
