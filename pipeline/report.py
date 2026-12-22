@@ -213,3 +213,14 @@ def summary_section(report, faces_report, timeline, fps, theme_name, why, notes,
     ws = warnings_all(report, tags_warnings, notes, cfg)
     lines += [f"- {w}" for w in ws] or ["- none"]
     return "\n".join(lines)
+
+
+def qc_section(qc):
+    """The QC checks (Parts 15 and 26): what passed, what was fixed on its own, and what needs a person."""
+    c = qc["counts"]
+    lines = ["## Quality checks", "", f"- {c['pass']} check(s) passed, {c['auto-fixed']} problem(s) fixed automatically, {c['warn']} warning(s)" + ("." if qc["ok"] else ": look at the warnings below."), ""]
+    for status, title in (("warn", "Warnings"), ("auto-fixed", "Fixed automatically"), ("pass", "Passed")):
+        rows = [r for r in qc["results"] if r["status"] == status]
+        if rows:
+            lines += [f"**{title}**", ""] + [f"- {r['check']}: {r['reason']}" for r in rows] + [""]
+    return "\n".join(lines).rstrip()
