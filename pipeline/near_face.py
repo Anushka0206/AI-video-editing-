@@ -104,8 +104,11 @@ def load_detector(cfg=None, prompts=None, min_conf=None):
     path = _model_ok(c)
     if path is None:
         return None
-    model = YOLOWorld(str(path))
-    model.set_classes(list(prompts or c["prompts"]))
+    try:
+        model = YOLOWorld(str(path))
+        model.set_classes(list(prompts or c["prompts"]))
+    except (ImportError, ModuleNotFoundError):  # the text encoder (CLIP) is not installed: same as no detector, the callers fall back
+        return None
 
     def detect(frame):
         h, w = frame.shape[:2]
@@ -121,6 +124,8 @@ def load_mesh(cfg=None):
     try:
         import mediapipe as mp
     except ImportError:
+        return None
+    if not hasattr(mp, "solutions"):  # newer mediapipe releases no longer ship the old solutions API: same as no mediapipe, the callers fall back
         return None
     sol = mp.solutions.face_mesh
     lips = sorted({i for pair in sol.FACEMESH_LIPS for i in pair})

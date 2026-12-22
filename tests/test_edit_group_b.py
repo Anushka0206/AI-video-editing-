@@ -111,11 +111,9 @@ needs_words = pytest.mark.skipif(not WORDS.exists(), reason="samples/clip.words.
     ("too many objects", lambda r: r["sentences"][0].update(objects=[{"i": 4, "name": "a", "kind": "thing"}] * 4), "more than 3 objects"),
     ("visualizable without a type", lambda r: r["sentences"][4].update(visual_type="none"), "visualizable"),
     ("visualizable without an idea", lambda r: r["sentences"][4].update(visual_idea=None), "visualizable"),
-    ("seven headline words", lambda r: r["sentences"][0].update(headline_words=[1, 2, 3, 4, 5, 6, 7]), "at most 6"),
     ("a headline word outside its sentence", lambda r: r["sentences"][0].update(headline_words=[60]), "outside the sentence"),
     ("headline words out of order", lambda r: r["sentences"][0].update(headline_words=[5, 3]), "order of the talk"),
     ("a headline word twice", lambda r: r["sentences"][0].update(headline_words=[3, 3]), "unique"),
-    ("three separate runs of headline words", lambda r: r["sentences"][0].update(headline_words=[1, 3, 5]), "3 separate runs"),
     ("the AI writing the headline text itself", lambda r: r["sentences"][0].update(headline="Take action"), "headline"),
     ("a key point across two sentences", lambda r: r.update(key_point={"start_word": 100, "end_word": 110}), "key_point"),
     ("an unknown field", lambda r: r.update(mood="x"), "mood"),
@@ -136,6 +134,15 @@ def test_small_things_are_fixed_with_a_note_not_rejected():
     assert issues == [] and len(notes) == 2
     assert (tags.key_point.start_word, tags.key_point.end_word) == (103, 115)
     assert tags.sentences[0].visual_type == "none" 
+
+
+@needs_words
+def test_a_headline_that_is_too_long_or_scattered_is_dropped_not_the_whole_answer():
+    for bad in ([1, 2, 3, 4, 5, 6, 7], [1, 3, 5]):
+        raw = fixture()
+        raw["sentences"][0]["headline_words"] = bad
+        tags, issues, notes = tagger.check(raw, clip_words())
+        assert issues == [] and tags.sentences[0].headline_words == [] and any("headline_words" in n and "dropped" in n for n in notes), (bad, issues, notes)
 
 
 def talk_tags(spoken, **sentence):

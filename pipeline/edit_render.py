@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 from . import compose, media, render, sound
-from .schema import ROOT, write_json
+from .schema import ROOT, _plain, write_json
 
 TEMPLATE = ROOT / "templates" / "edit"
 
@@ -35,7 +35,7 @@ def write_project(timeline, folder, cfg, layer="front"):
     html = (TEMPLATE / "base.html").read_text(encoding="utf-8")
     parts = dict(W=timeline["width"], H=timeline["height"], FPS=timeline["fps"], DURATION=timeline["duration"], FONTS=font_faces(timeline, cfg),
                  CSS=(TEMPLATE / "style.css").read_text(encoding="utf-8"), JS="".join((TEMPLATE / name).read_text(encoding="utf-8") for name in ("captions.js", "graphics.js", "scenes.js")),
-                 DATA=json.dumps({k: v for k, v in timeline.items() if k != "face_track"} | {"layer": layer}, ensure_ascii=False).replace("</", "<\\/"))
+                 DATA=json.dumps({k: v for k, v in timeline.items() if k != "face_track"} | {"layer": layer}, ensure_ascii=False, default=_plain).replace("</", "<\\/"))
     html = re.sub(r"\{\{(\w+)\}\}", lambda m: str(parts[m[1]]), html)
     (project / "index.html").write_text(html, encoding="utf-8")
     write_json(project / "meta.json", dict(id="edit", name="edit"))

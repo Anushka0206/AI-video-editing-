@@ -195,12 +195,12 @@ def check(raw, words, cfg=None):
             s.visual_type = "none"
             notes.append(f"{at}: visual_type set to none because it is not visualizable")
         hw = s.headline_words
-        if len(hw) > t["headline_max_words"]:
-            issues.append(f"{at}.headline_words has {len(hw)} words, at most {t['headline_max_words']}")
         if len(set(hw)) != len(hw) or hw != sorted(hw):
             issues.append(f"{at}.headline_words must be unique and in the order of the talk")
-        elif len(_runs(hw)) > t["headline_max_runs"]:
-            issues.append(f"{at}.headline_words has {len(_runs(hw))} separate runs of words, at most {t['headline_max_runs']}: choose words that follow each other")
+        elif len(hw) > t["headline_max_words"] or len(_runs(hw)) > t["headline_max_runs"]:
+            # a headline is a decoration: one that is too long or too scattered is dropped (the code then picks the words itself), it never costs the whole answer
+            notes.append(f"{at}.headline_words had {len(hw)} words in {len(_runs(hw))} runs (at most {t['headline_max_words']} words, {t['headline_max_runs']} runs): dropped, the headline is chosen by code")
+            s.headline_words = []
     inside = next((s for s in tags.sentences if s.start_word <= tags.key_point.start_word and tags.key_point.end_word <= s.end_word), None)
     if inside is None:
         issues.append("key_point must lie inside one sentence")

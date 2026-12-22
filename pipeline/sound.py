@@ -255,6 +255,17 @@ def plan(events, fps, duration_s, cfg, seed, personality, key_s, spans, mood, en
     return dict(events=out, sound=block, notes=notes)
 
 
+def _plain(x):
+    """json default: a numpy number becomes a Python number."""
+    if isinstance(x, np.integer):
+        return int(x)
+    if isinstance(x, np.floating):
+        return float(x)
+    if isinstance(x, np.ndarray):
+        return x.tolist()
+    raise TypeError(f"{type(x).__name__} is not JSON serializable")
+
+
 def apply(tl, words, tags, cfg=None, history=()):
     """Adds the sfx_hook events and the `sound` block to a timeline (in place). words: objects with .start/.end. Returns the plan."""
     c = sound_cfg(cfg)
@@ -262,6 +273,7 @@ def apply(tl, words, tags, cfg=None, history=()):
     energy = sum(x["energy"] for x in sentences) / len(sentences) if sentences else sorted(c["music"]["energy_bands"].values())[0][0]
     key = tags.get("key_point")
     p = plan(tl["events"], tl["fps"], tl["duration"], cfg, tl["seed"], tl.get("personality"), words[key["start_word"]].start if key else None, [(w.start, w.end) for w in words], tags.get("overall_mood"), energy, history)
+    p = json.loads(json.dumps(p, default=_plain))  # numpy numbers (float32...) are not JSON: timeline.json must be able to hold the plan
     tl["events"] = sorted(tl["events"] + p["events"], key=lambda e: (e["start_frame"], e["end_frame"], e["id"]))
     tl["sound"] = p["sound"]
     return p

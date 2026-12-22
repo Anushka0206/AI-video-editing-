@@ -284,7 +284,10 @@ def logo_zones(video, info, cfg, edges, max_seconds=None, detector=None):
     detector(frame) -> [dict(label, conf, box 0..1)]; without ultralytics or the model file the check is skipped and says so."""
     c = cfg["ocr"]["logo"]
     if detector is None:
-        detector = near_face.load_detector(None, c["prompts"], c["min_conf"])
+        try:
+            detector = near_face.load_detector(None, c["prompts"], c["min_conf"])
+        except Exception as e:  # a missing text encoder (CLIP) must not stop the run: the check is skipped and the report says so
+            return [], f"YOLO-World logo check skipped ({type(e).__name__}: {e})"
     if detector is None:
         return [], "YOLO-World logo check skipped (ultralytics or the model file is missing)"
     span = min(info["duration"], max_seconds or info["duration"])
