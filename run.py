@@ -93,6 +93,7 @@ def main():
     ap.add_argument("--stills", action="store_true", help="save 3 finished frames instead of encoding the video")
     ap.add_argument("--encode", type=Path, help="run folder made with --stills")
     ap.add_argument("--trim-pauses", action="store_true", help="edit mode: cut long pauses (also on when trim_pauses_default is true in config/rules.yaml)")
+    ap.add_argument("--no-sound", action="store_true", help="edit mode: no sfx and no music bed; the voice only")
     ap.add_argument("--no-render", action="store_true", help="edit mode: write timeline.json and the reports but do not render final.mp4")
     ap.add_argument("--upscale", action="store_true", help="edit mode: upscale a low-resolution source with realesrgan-ncnn-vulkan, if installed")
     a = ap.parse_args()

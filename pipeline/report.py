@@ -111,3 +111,16 @@ def camera_section(timeline, notes, fps):
             lines.append(f"  - shake {when(e)}: {e['reason']}")
     lines += [f"- {x}" for x in notes]
     return "\n".join(lines)
+
+
+def sound_section(timeline, plan, fps):
+    """Group I: the sound events and the music chosen, in plain words."""
+    s = timeline.get("sound") or {}
+    if not s.get("enabled") or not plan:
+        return "## Sound\n\n- Off: the voice only (no sfx, no music)."
+    ev = [e for e in timeline["events"] if e["type"] == "sfx_hook"]
+    m = s["music"]
+    lines = ["## Sound", "", f"- Family **{s['family']}** (motion personality {s.get('personality')}); {len(ev)} sfx. Music bed: **{m['track']}** ({m['bpm']} BPM; {m['why']}); {m['level_db']} dB under the voice, {m['duck_db']} dB while words are spoken.",
+             f"- Key point at frame {s['key_frame']}: riser before it, hit on it" + (", the bed drops out just before it." if s["key_frame"] is not None else ".")]
+    lines += [f"  - {e['sfx']} at {e['anchor_frame'] / fps:.2f} s (file starts frame {e['start_frame']}, {e['gain_db']} dB): {e['reason']}" for e in ev]
+    return "\n".join(lines + [f"- {x}" for x in plan["notes"]])
