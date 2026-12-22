@@ -5,7 +5,7 @@ For every shot a few frames are looked at. A box is
   - "next to the face": it lies within a few face heights / widths of the face, so captions and pop-ins should keep away from it;
   - anything else is ignored.
 An object counts for a shot when at least min_hit_share of the frames show it; the box is the median of those frames.
-Labels listed in near_face.logo_labels are reported as uncertain and never block anything (watermark work is postponed to group K).
+Labels listed in near_face.logo_labels are reported as uncertain and never block anything near the face (the watermark check in input_check.py uses them in its own way: only where they stay put).
 
 Without ultralytics (or without the model file) load_detector() returns None and face_report falls back to its dark-blob rule.
 Tests pass a fake detector, so nothing here needs the model: detector(frame) -> [dict(label, conf, box=(x0, y0, x1, y1) as 0..1)].
@@ -94,8 +94,8 @@ def _model_ok(c):
     return path
 
 
-def load_detector(cfg=None):
-    """A function frame -> detections, or None when ultralytics or the model file is missing."""
+def load_detector(cfg=None, prompts=None, min_conf=None):
+    """A function frame -> detections, or None when ultralytics or the model file is missing. prompts / min_conf override the face-side defaults (the watermark check asks for logos)."""
     c = (cfg or load())["near_face"]
     try:
         from ultralytics import YOLOWorld
@@ -105,11 +105,11 @@ def load_detector(cfg=None):
     if path is None:
         return None
     model = YOLOWorld(str(path))
-    model.set_classes(list(c["prompts"]))
+    model.set_classes(list(prompts or c["prompts"]))
 
     def detect(frame):
         h, w = frame.shape[:2]
-        result = model.predict(frame, conf=c["min_conf"], verbose=False)[0]
+        result = model.predict(frame, conf=min_conf or c["min_conf"], verbose=False)[0]
         return [dict(label=result.names[int(k)], conf=float(s), box=(x0 / w, y0 / h, x1 / w, y1 / h))
                 for (x0, y0, x1, y1), s, k in zip(result.boxes.xyxy.tolist(), result.boxes.conf.tolist(), result.boxes.cls.tolist())]
     return detect

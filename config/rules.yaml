@@ -36,8 +36,8 @@ input_check:           # Part 18
     db_per_decade: 20   # the dB formula, a constant # default, untuned
     calm_lra_lu: 4      # a calm, even speaker (Part 21): the edit needs more visual events # from EDITING_RULES.md
     eps: 1.0e-9         # default, untuned
-  ocr:                  # POSTPONED to group K (PROJECT_MASTER.md section 4, item 8): the code stays, it is off
-    enabled: false
+  ocr:                  # watermark and burned-in text (group K, PROJECT_MASTER.md section 4, item 8)
+    enabled: true
     sample_fps: 3       # default, untuned
     max_frames: 120     # default, untuned
     min_samples: 3      # samples needed inside one stretch between cuts # tuned_on: clip.mp4 only
@@ -64,6 +64,37 @@ input_check:           # Part 18
     min_aspect: 1.8     # tuned_on: clip.mp4 only
     min_fill: 0.35      # tuned_on: clip.mp4 only
     min_gradient: 28    # tuned_on: clip.mp4 only
+    min_contrast: 60    # overlay-shape filter: a box needs this gap between its dark and bright pixels; flat wall and compression noise have none # default, untuned
+    contrast_low: 5     # percentile used as the dark end # default, untuned
+    contrast_high: 95   # percentile used as the bright end # default, untuned
+    min_strokes: 3      # overlay-shape filter: text has this many dark/bright changes per row on average; a smooth edge has about 2 # default, untuned
+    patch_width: 480    # cross-shot patch matching works on frames this wide # default, untuned
+    patch_min_samples: 2 # a shot needs this many samples for its median picture # default, untuned
+    patch_min_shots: 2  # the same patch must show in at least this many shots (a one-shot clip uses the per-shot check only) # default, untuned
+    patch_gradient: 40  # a pixel is "edge" in a shot when its local gradient is at least this # tuned_on: clip.mp4 only
+    patch_tol: 40       # the same patch = brightness within this across shots (after a 3 px max/min filter) # tuned_on: clip.mp4 only
+    patch_tol_kernel: 3 # default, untuned
+    patch_join_w: 9     # edge pixels this close are one patch # tuned_on: clip.mp4 only
+    patch_join_h: 5     # tuned_on: clip.mp4 only
+    patch_shot_share: 0.5 # a shot "has" the patch when this share of the patch's pixels are edge there # default, untuned
+    iou_same: 0.3       # two boxes overlapping this much are the same region # default, untuned
+    moving:             # an overlay that sits in one place for a while, then jumps somewhere else (some watermarks alternate corners)
+      residual: 40      # a pixel differs from the shot's median picture by at least this # tuned_on: clip.mp4 only
+      join_h: 1         # blobs are joined sideways only (letters into a line); joining upwards glued the handle to whatever else changed # tuned_on: clip.mp4 only
+      min_dwell_s: 1.0  # a box must be seen this long at the same place; our own captions change words faster # default, untuned
+      max_presence: 0.9 # a box that looks like an overlay in more than this share of the samples is a static region, not a moving one # default, untuned
+      pad_s: 0.5        # the zone is kept this much longer on both sides of the stretch (a sample is not an exact appearance time) # default, untuned
+    old_captions:       # someone else's captions already burned in: text in the bottom third that changes (a watermark stays)
+      bottom_share: 0.34 # the bottom third of the frame # from EDITING_RULES.md
+      min_share: 0.3    # in at least this share of the samples # default, untuned
+      skip_share: 0.6   # this many samples or more: skip our captions; fewer: move them out of the way # default, untuned
+      static_overlap: 0.5 # a box this much on a static region is a watermark, not a caption # default, untuned
+    logo:               # YOLO-World "logo" prompt: a logo that sits at the same place in many frames
+      enabled: true
+      prompts: [logo, social media icon, watermark]
+      samples_per_shot: 3 # default, untuned
+      static_share: 0.5 # the same box (IoU) in this share of all samples = a watermark # default, untuned
+      min_conf: 0.15    # default, untuned
   upscale:
     tool: realesrgan-ncnn-vulkan
     scale: 2            # default, untuned
@@ -92,7 +123,7 @@ face_report:           # Part 19
 near_face:             # objects at the face, found with YOLO-World (open vocabulary) and sorted with face-mesh landmarks
   prompts: [microphone, lapel microphone, hand, mobile phone, logo]
   podcast_labels: [microphone, lapel microphone, dark object] # an object like this at the face is a podcast / interview signal (Part 23); "dark object" is the fallback detector
-  logo_labels: [logo]   # reported as "uncertain" and never blocking (watermark work is postponed to group K)
+  logo_labels: [logo]   # reported as "uncertain" and never blocking (input_check.find_text keeps a logo only where it stays put)
   model:
     path: models/yolov8s-worldv2.pt
     url: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8s-worldv2.pt
