@@ -725,3 +725,7 @@ fallback:              # Part 25: an edit without a transcript, from the sound a
 
 report_summary:        # Part 27
   labels: {caption_group: caption groups, zoom: zoom moves, shake: shakes, blur: blurred backgrounds, cutout: cutouts, headline: headlines, scene: cutaway scenes, popin: pop-ins} # default, untuned
+
+qc:                    # Parts 15 and 26: pipeline/edit_qc.py. Limits that the rulebook gives are read from the sections above (captions.place, contrast, graphics, motion); only what is new is here.
+  samples: 3            # frames looked at over the time an element is on screen, to find where the face is under it # default, untuned
+  tolerance_px: 0.001   # a box may stick out this far (the boxes are rounded to 4 decimals) # default, untuned
